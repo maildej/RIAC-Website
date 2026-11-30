@@ -424,11 +424,41 @@
     notYet: 'Referral {ref} is not in the portal yet. A new referral can take up to half an hour to appear here: open the link in the email again later, or reply to the email.'
   };
 
+  // CS250 1 (Dan, 30 November 2026, through the case-start chat; contract draft 35): Complete This Referral
+  // (complete.html#<reference>), the form itself for a referral RIAC opened from an office's list. {ref} and {date} are
+  // filled in by the page.
+  var COMPLETE = {
+    title: 'Complete This Referral',
+    stepName: 'Your case',
+    hint: 'Whether it is yours, and what kind of case it is.',
+    caseTypeLabel: 'What kind of case is it?',
+    has: '✓ What RIAC has',
+    needs: 'What RIAC needs',
+    held: { client: 'Client', caseNo: 'RIAC case no', ref: 'Reference', court: 'Court', docket: 'Docket no.', attorney: 'Attorney' },
+    sentBefore: 'RIAC has answers for this referral from {date}. You can send again if something has changed.',
+    mine: { key: 'complete.mine', label: 'Is this your case?', type: 'radio', inline: true, required: true, choices: [{ code: 'yes', label: 'Yes' }, { code: 'no', label: 'No' }] },
+    why: { key: 'complete.notMineWhy', label: 'What has changed?', type: 'long', required: true,
+      guidance: { eg: 'e.g. “client retained private counsel”; “reassigned to another attorney in our office”' } },
+    sendNotMine: 'Send To RIAC ›',
+    clientHint: 'RIAC has your client’s name from your office’s list.',
+    clientAsHeld: 'as RIAC has it',
+    sendNote: ['Once sent, these answers cannot be changed here. To add to them later, use ', 'Your Referrals', '.'],
+    ready: 'Getting ready to send…',
+    sentTitle: 'Answers Sent',
+    sentLede: 'Your answers have gone to your regional center, with the referral. Below is the full copy of what you sent.',
+    copyTitle: 'Answers for referral {ref}',
+    notMineSent: 'RIAC has your answer, and will look at who should have this case.',
+    notMineWhat: 'Not my case',
+    noLink: 'This link is not complete. Please open it again from RIAC’s email, or go to Your Referrals.',
+    tooMany: 'RIAC has had several sets of answers for this referral today. Please try again tomorrow, or reply to RIAC’s email.',
+    notOpen: 'Completing a referral through the website is not open yet. Please reply to RIAC’s email instead.'
+  };
+
   window.RIAC_REF = {
     CONFIG: CONFIG, CENTRES: CENTRES, PDFS: PDFS, ADVICE_FIRST: ADVICE_FIRST, CASE_TYPES: CASE_TYPES, CHOICES: CHOICES, YNU: YNU,
     STEPS: { county: COUNTY, about: ABOUT, court: COURT, client: CLIENT, immigration: IMMIGRATION },
     SECTIONS: SECTIONS, DOCS: DOCS, docKinds: docKinds, has: has, BOT_CHECK_FAILED: BOT_CHECK_FAILED, EMAIL_CHARS: EMAIL_CHARS, RECEIPT_JUNK: RECEIPT_JUNK, UPDATE_ABOUT: UPDATE_ABOUT,
     DOC_STATES: DOC_STATES, DOC_STATES_NOTE: DOC_STATES_NOTE, CHARGES: CHARGES, INFO_NEEDED: INFO_NEEDED, STILL_NEEDED: STILL_NEEDED,
-    REF_LINK: REF_LINK
+    REF_LINK: REF_LINK, COMPLETE: COMPLETE
   };
 })();

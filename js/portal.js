@@ -467,7 +467,9 @@
         dropRef();
         try { sessionStorage.setItem(OPENING_KEY, ref); } catch (e) { /* the page then gives the usual message if not found */ }
         leaving = true;
-        location.assign('add.html#' + encodeURIComponent(ref));
+        // CS250 1 (contract draft 35): a referral whose completion RIAC wants, or has had, opens Complete This Referral
+        var it = (r.body.referrals || []).filter(function (x) { return x && x.reference === ref; })[0];
+        location.assign(it && (it.completion === 'wanted' || it.completion === 'sent') ? '../complete.html#' + encodeURIComponent(ref) : 'add.html#' + encodeURIComponent(ref));
         return;
       }
       drawList(r.body);
