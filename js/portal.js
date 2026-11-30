@@ -27,7 +27,7 @@
   var SECRET_KEY = 'riac-portal-secret';
   var ASKED_KEY = 'riac-portal-asked';   // when this browser last asked for a sign-in email (W113)
   var SIGNED_KEY = 'riac-portal-signed';   // when this browser last signed in with its secret (contract draft 29)
-  var SESSION_KEY = 'riac_portal';
+  var SESSION_KEY = 'riac_portal';   // the form reads it too, to send the sign-in with a referral (RW14 2; CONFIG.portalSessionKey)
   var turnstileId = null;
 
   // ---------- Helpers ------------------------------------------------------------------------------------------------
@@ -254,7 +254,10 @@
       api('POST', '/v1/portal/session', { code: code, browserSecret: secret }).then(function (r) {
         busy = false; btn.disabled = false; btn.textContent = 'Sign In';
         if (r.status === 200 && r.body.session) { signedIn(); setSession(r.body.session); list(); return; }
-        if (r.status === 401 && r.body.error === 'code-invalid') { wrong('That code is not right. Check it and try again.'); input.focus(); input.select(); return; }
+        // W129 2 (26 November 2026; SR2's R2-D3-3, contract draft 32): the worker answers every refused code alike, wrong
+        // or no longer usable, so a stranger cannot tell whether an address uses the portal; one message, the box usable
+        // (a stray code-expired the same). It was W113 1's two, "not right" and "expired", the second greying the box.
+        if (r.status === 401) { wrong('That code did not work. Check it and try again, use the link in the email, or send another email.'); input.focus(); input.select(); return; }
         if (r.status === 400) { wrong('Please type the six digits from the email.'); input.focus(); return; }
         if (r.status === 429) { wrong('Too many tries from here. Please wait a few minutes and try again.'); return; }
         if (r.status === 0 || r.status >= 500) { wrong('RIAC could not be reached just now. Please try again in a minute or two.'); return; }
@@ -302,6 +305,16 @@
     var g = groupOf(r), words = r.status || '';
     // A closed referral's words are the database's; some already begin "Closed: ", so it is added only where they do not
     return h('span', { class: 'status' + (g === 'you' ? ' waiting' : g === 'closed' ? ' closed' : ''), text: (r.isOpen || /^closed\b/i.test(words) ? '' : 'Closed: ') + words });
+  }
+  // W128 1 (25 November 2026; Dan, with DC43 2): under the status box, what RIAC still needs from the attorney: the kinds
+  // of document it has marked still needed and the facts it still needs to know, "Still needed: 1 document, 3 details",
+  // only the parts that apply, on an open referral only; nothing when nothing is owed
+  function owedLine(r) {
+    if (!r.isOpen) return null;
+    var W = D.STILL_NEEDED, docs = knownDocs(r).filter(function (d) { return d.state === 'needed'; }).length, info = infoOwed(r).length, parts = [];
+    if (docs) parts.push(docs + ' ' + W.doc[docs === 1 ? 0 : 1]);
+    if (info) parts.push(info + ' ' + W.info[info === 1 ? 0 : 1]);
+    return parts.length ? h('span', { class: 'owed', text: W.lead + parts.join(', ') }) : null;
   }
   function marked(text, term) {   // the text, with each match of the search term marked (as text, never as HTML)
     var frag = document.createDocumentFragment();
@@ -392,7 +405,7 @@
       var received = h('td', { class: 'rcv' }, [h('div', { class: 'rcv-wide' }, [h('div', { text: fmtDay(r.receivedOn) }),
         r.closedOn ? h('div', { class: 'sub', text: 'Closed ' + fmtDay(r.closedOn) }) : null]), dates]);
       var court = h('td', null, [h('div', null, [marked(r.court, term)]), h('div', { class: 'sub' }, [marked(r.docket, term)])]);
-      tb.appendChild(h('tr', null, [client, received, court, h('td', null, [statusPill(r)]),
+      tb.appendChild(h('tr', null, [client, received, court, h('td', null, [statusPill(r), owedLine(r)]),
         // W97 1 (the owner: "a grey button with a symbol just saying send a message"); a screen reader hears whose
         h('td', { class: 'act' }, [h('a', { class: 'btn btn-msg', href: 'add.html#' + encodeURIComponent(r.reference),
           'aria-label': 'Send a message about ' + (r.clientName || r.reference) }, [symbol('i-message'), 'Send a message'])])]));
@@ -577,6 +590,17 @@
       : [h('div', { class: 'sub', text: ['Reference ' + r.reference].concat(where).join(' · ') })];
     return h('div', { class: 'which' }, [h('div', null, [clientName(r)].concat(info)), statusPill(r)]);
   }
+  // W127 1 (25 November 2026; Dan's DC43 2, contract draft 30): the facts RIAC still needs the attorney to tell it, in an
+  // orange box under the case info, each whole on a line of its own, as plain text. No answer box of their own: the
+  // attorney answers in the message, and RIAC staff close each fact. Nothing when there are none (or the key is absent).
+  function infoOwed(r) {
+    return (Array.isArray(r.information) ? r.information : []).filter(function (t) { return typeof t === 'string' && t.trim(); }).slice(0, 20);
+  }
+  function infoNeeded(r) {
+    var items = infoOwed(r);
+    if (!items.length) return null;
+    return h('div', { class: 'info-needed' }, [h('h3', { text: D.INFO_NEEDED }), h('ul', null, items.map(function (t) { return h('li', { text: t.trim() }); }))]);
+  }
   function setLimits(t) { var el = document.getElementById('add-limits'); if (el) el.textContent = t; }
   function showLimits() {
     setLimits('Up to ' + A.batch.maxFiles + ' files, ' + fmtBytes(A.batch.maxFileBytes) + ' each, ' + fmtBytes(A.batch.maxTotalBytes) + ' in all — PDF, Word (.docx), JPEG, PNG or HEIC.');
@@ -616,7 +640,7 @@
     A.kinds.forEach(function (kind) { docs.appendChild(docRow(kind, r)); });
     var err = h('div', { id: 'add-err', role: 'alert' });
     var sendBtn = h('button', { type: 'button', class: 'btn btn-navy', id: 'add-send', on: { click: function () { sendAddition(r); } } }, ['Send To RIAC']);
-    var card = h('div', { class: 'add-card' }, [h('h2', { text: 'Send RIAC a message' }), h('div', { class: 'inner ref-q' }, [which(r), about, msgField,
+    var card = h('div', { class: 'add-card' }, [h('h2', { text: 'Send RIAC a message' }), h('div', { class: 'inner ref-q' }, [which(r), infoNeeded(r), about, msgField,
       h('div', { class: 'docs-head' }, [h('span', { class: 'lab', text: 'Documents' }), ' ', h('span', { class: 'opt', text: '(optional)' })]),
       Array.isArray(r.documents) ? h('p', { class: 'doc-key', text: D.DOC_STATES_NOTE }) : null,
       h('p', { class: 'limits', id: 'add-limits', text: 'Checking the file limits…' }), docs, err,
@@ -698,6 +722,12 @@
       A.pumping = false;
       var b = {}; try { b = JSON.parse(xhr.responseText || '{}'); } catch (e) { /* */ }
       if (xhr.status === 201 && b.fileId) { f.state = 'done'; f.fileId = b.fileId; }
+      else if (xhr.status === 429 && (f.waits || 0) < 6) {   // asked to wait (SR2, R2-D3-5): pause, then the same file again
+        f.state = 'queued'; f.pct = 0; f.waits = (f.waits || 0) + 1; A.pumping = true; drawFiles();
+        var secs = Math.max(1, parseInt(xhr.getResponseHeader('Retry-After') || '5', 10) || 5);
+        setTimeout(function () { A.pumping = false; pump(); }, secs * 1000);
+        return;
+      }
       else { f.state = 'failed'; f.error = xhr.status === 415 ? 'This kind of file cannot be sent: use PDF, Word (.docx), JPEG, PNG or HEIC.' : xhr.status === 413 ? 'Too large to send.' : 'Did not upload.'; }
       drawFiles(); pump();
     };

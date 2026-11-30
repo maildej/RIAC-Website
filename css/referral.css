@@ -235,7 +235,7 @@ textarea.inbox:not(:placeholder-shown) + .inbox-hint { visibility: hidden; }
 .ref-q.ruled .dmy input.warn { border-color: var(--warn); box-shadow: 0 0 0 1px var(--warn); }
 .ref-q.ruled .qrow.has-err .dmy input { border-color: var(--bad); box-shadow: 0 0 0 1px var(--bad); }
 .dob-warn { color: var(--warn); font-weight: 600; font-size: var(--fs-small); line-height: 1.4; margin: .35rem 0 0; }
-.dob-warn:empty { display: none; }
+.dob-warn:empty { margin: 0; }   /* kept on the page while empty, so a screen reader hears the line when it appears */
 .srch { position: relative; }
 .srch .lens { position: absolute; left: .65rem; top: 50%; transform: translateY(-50%); display: grid; color: var(--muted); pointer-events: none; }
 .srch .lens svg { width: 15px; height: 15px; }
@@ -797,6 +797,8 @@ textarea.inbox:not(:placeholder-shown) + .inbox-hint { visibility: hidden; }
    outlined in its own colour (on the case info's grey panel it had melted), and green when all is well (the site's
    green, as "✓ Uploaded"); orange when waiting on the attorney, grey when closed */
 .ref-table .status { display: flex; align-items: center; justify-content: center; min-height: 2.1rem; } /* as tall as the button beside it (W65) */
+/* W128 1 (25 November 2026): under the status box, "Still needed: 1 document, 3 details", in the warning brown, centred */
+.ref-table .owed { display: block; margin-top: .35rem; font-size: var(--fs-label); font-weight: 600; color: #8a4210; text-align: center; line-height: 1.35; text-wrap: balance; }
 /* W96 1: the words centred, and a status that wraps never leaves one word alone on its last line */
 .status { display: inline-block; background: color-mix(in srgb, var(--r2) 11%, white); color: #1d5a2a; border: 1px solid color-mix(in srgb, var(--r2) 40%, white); border-left: 4px solid var(--r2); border-radius: 6px; padding: .3rem .6rem; font-size: var(--fs-label); font-weight: 600; line-height: 1.35; text-align: center; text-wrap: balance; }
 .status.waiting { background: color-mix(in srgb, var(--r5) 16%, white); border-color: color-mix(in srgb, var(--r5) 45%, white); border-left-color: var(--r5); color: #8a4210; }
@@ -859,6 +861,14 @@ mark { background: #fff3a8; color: inherit; padding: 0 .05em; }
 .which .case-line { color: var(--ink); font-weight: 600; } /* W84 2b: the case number leads, the reference beneath */
 .which .was-ref { color: var(--muted); font-size: var(--fs-note); font-style: italic; margin-top: .4rem; }
 .which .status { display: flex; align-items: center; justify-content: center; min-height: 2.1rem; }
+/* W127 1 (25 November 2026; DC43 2): what RIAC still needs the attorney to tell it, in the orange of "Still needed" and
+   Waiting on you, under the case info; each fact whole on a line of its own */
+.info-needed { background: color-mix(in srgb, var(--r5) 9%, white); border: 1px solid color-mix(in srgb, var(--r5) 45%, white); border-left: 4px solid var(--r5);
+  border-radius: 6px; padding: .65rem 1rem .75rem; margin: -.4rem 0 1.4rem; }
+.info-needed h3 { margin: 0 0 .35rem; font-family: var(--sans); font-size: var(--fs-small); font-weight: 600; color: #8a4210; line-height: 1.35; }
+.info-needed ul { margin: 0; padding-left: 1.15rem; }
+.info-needed li { font-size: var(--fs-small); color: var(--ink); line-height: 1.45; margin: .15rem 0; overflow-wrap: anywhere; }
+.info-needed li::marker { color: var(--r5); }
 /* "Report an offer" and "Report a disposition" (W83 1, W87 2b): two tick tiles of one size, each in three columns, the
    tick centred in a square first column (as far from the tile's left as from its top and bottom), the symbol and words
    centred on the tile, an empty third column as wide as the first; one above the other below 900 px */
