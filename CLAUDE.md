@@ -359,8 +359,10 @@ every key and code the pages send.
     two cards over the paper forms, the home page's two buttons are Send Us A New Case and Find Your RIAC, the noindex
     off `referral.html` and `portal/index.html`), removes the trial band and its styles, and leaves only the live worker
     in the three policies' `connect-src`. Checked by `tests\h2-check.mjs` (80, every page from 1360 to 320 px);
-    pictures `riac-handover\W\design\h2\`. **At "hard launch"**, once the worker chat confirms MODE "live": merge `main`
-    into that branch, run `h2-check.mjs` with it served on 8790, publish it to `main`, check it on nyriac.com, then
+    pictures `riac-handover\W\design\h2\`. **Brought up to date on 30 November 2026** (D93): `main` through 7fa1413
+    merged in (51c8679, no conflicts, pushed), `h2-check.mjs` 80 passed again (`PORT=8791` checks a copy served beside
+    8790). **At "hard launch"**, once the worker chat confirms MODE "live": merge `main` (and this branch's notes)
+    into that branch, run `h2-check.mjs` with it served, publish it to `main`, check it on nyriac.com, then
     update this file (the file map's "built, not yet live", the Outstanding list). From then on a local test against the
     worker on 8789 needs Playwright's `bypassCSP`, since the pages' policy no longer allows it.
 - **Testing locally:** the worker chat starts the worker on `localhost:8789` with stand-ins; serve this folder on
@@ -1825,6 +1827,20 @@ reasoning, is rule 10 of `CLAUDE.md` in `maildej/RIAC-Airtable`.
   sign-in, any files sent again, and goes (the worker chat has put to the owner letting a batch last the sign-in's 12
   hours instead); a referral refused because its files are too large for a centre reached by email now says so, with a
   link to Documents, not "too long" (`tests\q02-q03-check.mjs`).
+- **Held on this branch, waiting for Dan's picks** (30 November 2026, under the dispatcher's D93): **W130's shared
+  part** (7b00859, with fixes in 3b5dceb): on the referral form the browser's Back and Forward go through the steps as
+  they were reached, with no change to the address (each draft has an id, `S.id`, kept in its history entries; a step no
+  longer open, or a draft since cleared, is passed over; after Send, Back leaves the form as before). Option 1's trace
+  bar or option 2's Next waits for his W130 pick. **W131's groundwork** (ec9b26d, fixes in 3b5dceb): contract draft 33's
+  `portal/#referral=<reference>` (localStorage `riac_portal_open`, an hour; the line on the sign-in card, words in
+  `REF_LINK` in `js/referral-data.js`; the not-yet message; used only after the link or a sign-in just made). Whether the
+  line also shows on "Check your email" waits for his W131 pick. **A browser fact**: when the referral opens with no
+  click on the page (the emailed link's new tab, or already signed in), Chrome treats the opening as a redirect, so Back
+  does not return to Your Referrals; "‹ Back To Your Referrals" does (after a code typed in the tab, Back does). Checks
+  `tests\w130-history-check.mjs` (78) and `tests\w131-check.mjs` (123), both after a second review's five fixes.
+- **CS250, Complete This Referral** (the case-start chat's stage 2): mockup drawn 30 November 2026 and sent to that chat,
+  which puts it to Dan: `riac-handover\W\design\cs250\` (`tests\cs250-shots.mjs`); 1 recommended, the form itself for the
+  referral. Nothing built.
 - **Security review SR2 (26 November 2026)**: report in `RIAC Parked Tweaks\Security review 26 Nov 2026\SR2 findings.md`
   on the desktop. The website's part:
   - **High, R2-D5-V1, the owner's to do in Netlify:** the Netlify site behind the admin page's GitHub sign-in (its name is
