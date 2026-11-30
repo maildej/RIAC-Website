@@ -158,6 +158,15 @@
     } catch (e) { /* none */ }
   }
 
+  // W136 (b): opened by the form's Go To Your Referrals after a signed-in Send, this tab starts with a copy of that tab's
+  // sessionStorage (the sign-in). Drop the link back to that tab, and the form's answers, which stay in their own tab.
+  if (window.opener) {
+    try {
+      Object.keys(sessionStorage).forEach(function (k) { if (k.indexOf('riac-referral-draft') === 0) sessionStorage.removeItem(k); });
+    } catch (e) { /* none */ }
+    try { window.opener = null; } catch (e) { /* not settable here: nothing on this page uses it */ }
+  }
+
   function signInCard(email, message) {
     clear();
     var token = null;
