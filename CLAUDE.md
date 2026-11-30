@@ -354,6 +354,15 @@ every key and code the pages send.
   - **H1, H2:** the worker goes live first (the trial's rows deleted, MODE "live"), then on `main` **the trial commit
     is reverted** and `localhost:8789` taken out of the three policies, in one pull request; that publishes Send A Case.
     ⚠️ Worker first, so no real attorney ever meets "only a test email address can be used".
+    **H2 is ready, held** (25 November 2026, under the dispatcher's D90): branch `claude/go-live-h2`, commit 95cd9bd,
+    pushed, not merged. It reverts 4fa2fb1 (the menu and footers say Send A Case, `intake.html` is Send A Case with its
+    two cards over the paper forms, the home page's two buttons are Send Us A New Case and Find Your RIAC, the noindex
+    off `referral.html` and `portal/index.html`), removes the trial band and its styles, and leaves only the live worker
+    in the three policies' `connect-src`. Checked by `tests\h2-check.mjs` (80, every page from 1360 to 320 px);
+    pictures `riac-handover\W\design\h2\`. **At "hard launch"**, once the worker chat confirms MODE "live": merge `main`
+    into that branch, run `h2-check.mjs` with it served on 8790, publish it to `main`, check it on nyriac.com, then
+    update this file (the file map's "built, not yet live", the Outstanding list). From then on a local test against the
+    worker on 8789 needs Playwright's `bypassCSP`, since the pages' policy no longer allows it.
 - **Testing locally:** the worker chat starts the worker on `localhost:8789` with stand-ins; serve this folder on
   `localhost:8790`; the local worker writes each sign-in link to `riac-handover\RW\local-links.txt`. Test scripts
   (Playwright, from `RIAC-App\tests\case-page\node_modules`) are in `riac-handover\W\tests\`: a full criminal
@@ -1514,7 +1523,72 @@ every key and code the pages send.
   UTC; 1360 to 320 px), `every-step-check.mjs` (with `STUB_LISTS=1` when the worker chat's local worker is not running);
   `e2e.mjs` updated to type the three boxes. **Live since 24 November 2026** (the owner's "Yes, publish": `main`
   7dd05d5, Pages run 146; checked on nyriac.com: the three changed files served as published, and the Client step drawing
-  Month / Day / Year with "This makes your client 0 years old" for 04/21/2026).
+  Month / Day / Year with "This makes your client 0 years old" for 04/21/2026). **A second review** (25 November 2026, a
+  fresh reviewer, under the dispatcher's D90) found no real bug; three small fixes, nothing on screen changed, live since 25 November
+  2026 (main f52082f): the link in "The center's system did not accept the referral" puts the focus in the
+  Month box (it found the group, which cannot take it); the empty age line stays on the page (`display: none` would keep
+  a screen reader from hearing it appear); a whole date pasted into "Add a person" takes away that box's red, as typing
+  does. Its fourth point, any four-digit year passing (0985 was sent as 0985-04-21), turned out to be a fault: **the
+  worker takes a date only from 1900 to 2100** (its one rule for every date key, RW 25 November 2026) and refused it at
+  Send. So now a date of birth before 1900 stops Next ("⚠ That date is before 1900: check the year"), and so does a
+  browser date box ("Advice needed by", the next court or hearing date) outside 1900 to 2100 ("⚠ That date is not
+  between 1900 and 2100: check the year"); `DATE_MIN`, `DATE_MAX` in `js/referral.js`. A refusal of one person's answer
+  at Send names them ("Other people, Maria Example (date of birth): This is not a date."). **Live since 25 November 2026** (the owner's "Yes, publish": `main` f52082f, Pages run 147; checked on nyriac.com: the four changed files served as published, the form and the portal's sign-in drawing).
+  `cs202-check.mjs` 189 passed.
+- **W127 1** (25 November 2026; Dan's DC43 2, typed in the documents chat on 23 November: the portal shows the
+  information RIAC still needs from the attorney, as well as the documents; contract draft 30, RW): `GET
+  /v1/portal/referrals` gives each referral `information`, a list of facts in RIAC's set words ("The disposition
+  date"), 20 at most, `[]` when none, always on a closed referral, and everywhere until the base fills it. **On Send RIAC
+  a message, an orange box under the case info, "RIAC still needs to know"**, each fact whole on a line of its own with
+  an orange bullet, as plain text (a fact may hold a comma, so never split), in the orange of "Still needed" and Waiting
+  on you; nothing when there are none or the key is absent. No answer box of its own: the attorney answers in the
+  message, and RIAC staff close each fact (DC43 2). The heading is `INFO_NEEDED` in `js/referral-data.js`. Chosen over
+  a part of the case info panel ("2") and a row per fact with a "Still needed" box, as the documents ("3"). **Live since 25 November 2026** (the owner's "Yes, publish": `main` f52082f, Pages run 147; checked on nyriac.com: the four changed files served as published, the form and the portal's sign-in drawing). Pictures `riac-handover\W\design\w127\` (mockup) and `w127c\` (as built); checks `tests\w127-check.mjs`
+  (80, 1360 to 320 px).
+- **W128 1** (25 November 2026; Dan, on the first drawing: showing what is outstanding "on the card right by its status
+  seems like a good idea", but not the words "3 things to tell RIAC"): on Your Referrals, **under each status box, an
+  orange-brown line "Still needed: 1 document, 3 details"**: the kinds of document RIAC has marked still needed (W80 1's
+  `needed`) and the facts it still needs to know (W127 1), only the parts that apply ("Still needed: 1 detail", "Still
+  needed: 2 documents"), on an open referral only; nothing when nothing is owed. Centred under the box, on a computer and
+  on a phone's card. The words are `STILL_NEEDED` in `js/referral-data.js`. It works with the **Waiting on you** group
+  (W58 1), which says that something is needed while the line says what; once DC43 2's last step widens `waitingOnYou`
+  to facts owed, such a referral is grouped there too. Chosen over "RIAC needs 3 answers from you" ("2", the facts
+  alone) and "Still needed: the disposition date, and 2 more" ("3"); W128's first drawing had offered nothing in the
+  list ("a", then recommended) or "3 things to tell RIAC" ("b"). **Live since 25 November 2026** (the owner's "Yes, publish": `main` f52082f, Pages run 147; checked on nyriac.com: the four changed files served as published, the form and the portal's sign-in drawing). Pictures
+  `riac-handover\W\design\w127\W128-options.png`, `w128b\` (mockups) and `w128c\` (as built); checks
+  `tests\w128-check.mjs` (56, 1360 to 320 px). **With it, Dan's yes to a database status** (25 November 2026: "yes do
+  this"): a portal status like "Waiting for information" while facts are owed, as "Waiting for documents"; passed to the
+  receiving-side chat (RR), whose words the page shows as sent. RR put the wording for documents and facts owed together
+  to Dan (RR28); facts alone read "Waiting for information" (one line in the status box). RR builds it with the widened
+  Waiting on you, both after this page's W127 1 and W128 1 are published (they were, 25 November). **RR28 2 live in
+  RIAC's database since 25 November 2026**: while facts are owed the status reads "Waiting for information", or "Waiting
+  for docs and info" where it would have read "Waiting for documents", and Waiting on you includes facts owed, so the
+  orange box and the words agree. Both fit the status box on one line, on the list and on Send RIAC a message, from
+  1360 to 320 px (measured with stand-in data; no live referral owes a fact yet).
+- **W129 2** (26 November 2026; the security review SR2's R2-D3-3 and RW's contract draft 32): the worker answers
+  every refused sign-in code with one `401 code-invalid`, wrong or no longer usable (`code-expired` stops), because two
+  answers had told a stranger whether an address uses the portal. So **"Check your email" shows one message for a
+  refused code: "That code did not work. Check it and try again, use the link in the email, or send another email."**,
+  the label and box red, the box still usable, Sign In kept, the secret and the time kept (W113 1 had two: "That code is
+  not right…", and "This code has expired or has been tried too often…", which greyed the box, took Sign In away and
+  made Send Another Email navy). A stray `code-expired` reads the same. A browser holding no secret keeps W113 1's
+  local "expired" state (no call to the worker, so it tells nobody anything). Chosen over the worker's own words with
+  "send another email" ("1"). RW's worker change (7a9b55f2) waits for this page to be live: **tell RW then.** Pictures
+  `riac-handover\W\design\w129\`; checks `tests\w113-check.mjs` (updated: 111).
+- **RW14 2, the referral carries the portal's sign-in** (25 November 2026; Dan's pick in the worker chat; contract
+  draft 31): the portal's card and About You take the attorney's details only from referrals sent signed in, or from
+  intakes keyed in at RIAC. So **when the attorney is signed in to the portal in this tab, Send adds `Authorization:
+  Bearer <session>` to POST /v1/referrals**, and only there: never to the upload batch or the files (a sign-in there
+  makes an addition's batch, and the referral is then refused). The session is read from the tab's `sessionStorage`
+  (`CONFIG.portalSessionKey`, the same key as `js/portal.js`'s `SESSION_KEY`), so the form opened from the portal in the
+  same tab (W104 A1) carries it, and one opened in a new tab does not. An ended session refuses nothing. The answers
+  sent are unchanged. The live worker already allows the header on that call (its preflight checked, 25 November), so
+  the page can go before the worker's side. Nothing on screen changes; for an attorney with no signed-in referrals the
+  card shows the address alone and About You is not filled in, which Dan chose knowingly, and the page says nothing
+  more. Checks `tests\rw14-check.mjs` (8: signed in and not, through a batch, a file and Send). RR blanks the card
+  details of referrals sent unsigned only after this is live, so no attorney is left with a bare card before they can
+  send signed in. **Live since 25 November 2026** (the owner's "Yes, publish": `main` f7a4d38, Pages run 148; checked on
+  nyriac.com: the three changed files served as published, the form drawing); RR and RW told.
 - **All guidance is in italics** (the owner's instruction, 18 October 2026): every piece of grey
   guidance on the form, inside the boxes and out, the length notes, "Select any which apply" and
   the step hints included. Inside a box, the example and the instruction are then told apart by
@@ -1751,6 +1825,23 @@ reasoning, is rule 10 of `CLAUDE.md` in `maildej/RIAC-Airtable`.
   sign-in, any files sent again, and goes (the worker chat has put to the owner letting a batch last the sign-in's 12
   hours instead); a referral refused because its files are too large for a centre reached by email now says so, with a
   link to Documents, not "too long" (`tests\q02-q03-check.mjs`).
+- **Security review SR2 (26 November 2026)**: report in `RIAC Parked Tweaks\Security review 26 Nov 2026\SR2 findings.md`
+  on the desktop. The website's part:
+  - **High, R2-D5-V1, the owner's to do in Netlify:** the Netlify site behind the admin page's GitHub sign-in (its name is
+    `site_domain` in `admin/config.yml`) has also been building a public preview of every pull request since July,
+    and the preview of the closed PR #16 serves a private address of RIAC's that is being rotated. Fix: stop that site's
+    builds, turn off its deploy previews, delete PR #16's deploys (ideally every PR's), then check PR #16's two
+    preview links no longer answer. **Keep the site itself**: the admin page signs in through it, and a released name
+    could be claimed by anyone. If it is ever replaced, change `site_domain` in the same step. Steps given to the owner
+    25 November 2026.
+  - **Low at go-live, R2-D3-3 (with RW):** a wrong sign-in code is answered code-invalid or code-expired depending on
+    whether the address is in the portal. The real fix is the worker answering both alike; the page shows what it is
+    sent (W113 1's two messages, the owner's), so a change there waits for RW and the owner.
+  - **Note, R2-D3-5, fixed:** a file refused with 429 now pauses the upload queue for Retry-After and is sent again (six
+    waits at most), on the form and the portal; nothing on screen changes. `tests\sr2-429-check.mjs` (9).
+  - **Notes for the owner:** R2-D5-V2, nyriac.com serves the whole repository, so `CLAUDE.md` answers on RIAC's own
+    domain (the repository is public anyway; only the site's files could be published, through a Pages workflow);
+    R2-D5-4, four old branches still hold an old base ID that main's history keeps anyway (deleting them is tidying).
 - **Security review (CS5, 20 October 2026)**: report in `riac-handover\CS5\security-review.md` on the desktop. Done:
   findings 1 (download link) and 2 (Decap pinned), both **live** (pull requests #20 and #22); 4 (.doc refused), 6
   (framing), 8 (portal sign-in in the tab) and 9 (go-live checklist) on this branch, re-tested by CS5; 5, 7, 13 and 14

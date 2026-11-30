@@ -322,6 +322,9 @@
   // birth; nothing is copied from the centre's system. Other people's dates of birth have no age line (step 7: a child
   // or an elderly parent is ordinary there).
   var DOB_YOUNG = 16, DOB_OLD = 75;
+  // Every date the worker takes is a real day from 1900 to 2100 (its own rule, told us 25 November 2026); a year outside
+  // them is caught at Next rather than refused at Send
+  var DATE_MIN = 1900, DATE_MAX = 2100;
   function todayNY() {   // today's date in New York, as yyyy-mm-dd
     var p = {};
     new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date())
@@ -347,6 +350,7 @@
     if (!/^\d{1,2}$/.test(m) || !/^\d{1,2}$/.test(d) || mi < 1 || mi > 12 || dt.getUTCMonth() !== mi - 1 || dt.getUTCDate() !== di) return { err: '⚠ That date does not exist: check the month and day' };
     var iso = y + '-' + ('0' + mi).slice(-2) + '-' + ('0' + di).slice(-2), today = todayNY();
     if (iso > today) return { err: '⚠ That date is in the future: check the year' };
+    if (+y < DATE_MIN) return { err: '⚠ That date is before ' + DATE_MIN + ': check the year' };   // the worker refuses it (a slip, 0985)
     var age = +today.slice(0, 4) - +y - (today.slice(5) < iso.slice(5) ? 1 : 0);
     return { iso: iso, age: age };
   }
@@ -387,6 +391,7 @@
     var g = e.target.closest('.dmy'), v = a ? { m: a[1], d: a[2], y: a[3] } : { m: b[2], d: b[3], y: b[1] };
     ['m', 'd', 'y'].forEach(function (p) { g.querySelector('[data-dob="' + p + '"]').value = v[p]; });
     dobInput(g);
+    var ew = g.closest('.err-empty'); if (ew) clearErr(ew);   // as typing would (the "Add a person" box asked for a person)
   }
   // Holds what is typed, and the date to send once it can be sent; the age line and the year box's outline follow as it
   // is typed. A date put right takes away its error at once (W31).
@@ -795,7 +800,7 @@
   }
   function startOver() {
     Object.keys(XHRS).forEach(function (id) { var x = XHRS[id]; x.onload = x.onerror = x.onabort = null; x.abort(); });
-    XHRS = {}; FILES = {}; pumping = false;
+    XHRS = {}; FILES = {}; pumping = false; clearTimeout(pumpWait); pumpWait = null;
     pendingSend = false; pendingNote = null; chargeQuery = ''; pickQuery = {}; asking = false;
     clearTimeout(saveTimer); clearDraft();
     S = fresh();
@@ -1367,6 +1372,7 @@
 
   // Sends the queued files one at a time (contract C step 2). Without a batch they wait until the bot check makes one.
   var pumping = false;
+  var pumpWait = null;   // the pause a 429 asked for, before the next file (R2-D3-5)
   function pump() {
     if (pumping) return;
     if (!batchValid()) return;
@@ -1393,6 +1399,14 @@
       var body = {}; try { body = JSON.parse(xhr.responseText || '{}'); } catch (e) { /* not JSON */ }
       if (xhr.status === 201 && body.fileId) { f.state = 'done'; f.fileId = body.fileId; f.pct = 100; }
       else if (xhr.status === 400 && expired(body)) { f.state = 'queued'; renewBatch(); return; }
+      else if (xhr.status === 429 && (f.waits || 0) < 6) {
+        // The worker asks this address to wait before more files (security review SR2, R2-D3-5): the queue pauses for
+        // the time it gives, then sends the same file again, as Send does; it fails only after six waits
+        f.state = 'queued'; f.pct = 0; f.waits = (f.waits || 0) + 1; pumping = true; renderFiles();
+        var secs = Math.max(1, parseInt(xhr.getResponseHeader('Retry-After') || '5', 10) || 5);
+        pumpWait = setTimeout(function () { pumpWait = null; pumping = false; pump(); }, secs * 1000);
+        return;
+      }
       else {
         f.state = 'failed';
         f.retry = [413, 415, 409].indexOf(xhr.status) === -1;
@@ -1657,6 +1671,10 @@
         else if (q.type !== 'ticks' && !clean(v)) errs.push({ id: id, wid: q.type === 'radio' ? fid(q.key) : null, empty: true, text: 'answer' });
       }
       if (q.type === 'dob') { var dr = dobRead(dobPartsOf(S.dobParts[q.key], v)); if (dr.err) errs.push({ id: id, text: dr.err }); }   // CS202 3
+      if (q.type === 'date' && clean(v)) {   // the browser's date box takes years the worker refuses (0985, 20266)
+        var dy = /^(\d{4})-\d{2}-\d{2}$/.exec(v.trim());
+        if (!dy || +dy[1] < DATE_MIN || +dy[1] > DATE_MAX) errs.push({ id: id, text: '⚠ That date is not between ' + DATE_MIN + ' and ' + DATE_MAX + ': check the year' });
+      }
       if (q.type === 'email' && clean(v) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim())) errs.push({ id: id, text: 'Please enter an email address, like name@example.org.' });
       else if (q.type === 'email' && clean(v) && !/^[A-Za-z0-9._%+-]+@/.test(v.trim())) errs.push({ id: id, text: D.EMAIL_CHARS + '. Please use another address, or send your RIAC the intake form instead.' });
       if (q.type === 'charges' && chargeQuery.trim() && S.charges.length < CH.max) errs.push({ id: id, text: CH.notChosen });
@@ -1849,8 +1867,14 @@
     sending = true; render();
     post(referral, 0);
   }
+  // RW14 2 (contract draft 31): sent while signed in to the portal in this tab, the referral carries the sign-in, so the
+  // portal can take the attorney's details from it. Only on the referral itself, never on the upload batch or the files
+  // (a sign-in there makes an addition's batch, and the referral is then refused). An ended sign-in refuses nothing.
+  function portalSession() { try { return sessionStorage.getItem(CFG.portalSessionKey) || null; } catch (e) { return null; } }
   function post(referral, tries) {
-    api('POST', '/v1/referrals', { uploadId: S.batch.uploadId, referral: referral }, { 'Idempotency-Key': S.send.key }).then(function (r) {
+    var hd = { 'Idempotency-Key': S.send.key }, ps = portalSession();
+    if (ps) hd.Authorization = 'Bearer ' + ps;
+    api('POST', '/v1/referrals', { uploadId: S.batch.uploadId, referral: referral }, hd).then(function (r) {
       if (r.status === 201) { sending = false; sent(r.body); return; }
       if (r.status === 429 && tries < 6) { sendMessage(['Sending…']); setTimeout(function () { post(referral, tries + 1); }, Math.max(1, r.retryAfter || 5) * 1000); return; }
       sending = false; render();
@@ -1911,14 +1935,18 @@
   }
   function workerErrors(fields) {
     var items = fields.map(function (f) {
+      var pm = /^people\[(\d+)\]\.(\w+)$/.exec(String(f.key)), who = pm && S.people[+pm[1]];   // one person's answer: named
       f = { key: String(f.key).replace(/\[\d+\].*$/, ''), problem: f.problem };   // one charge of several: the question itself
       var q = findQuestion(f.key);
       var lab = q ? (q.labelHtml ? plain(q.label) : q.label) : f.key;
+      if (who) lab += ', ' + (who.firstName + ' ' + who.lastName).trim() + (pm[2] === 'dob' ? ' (date of birth)' : '');
       var id = fid(f.key);
       return h('li', null, [h('a', { href: '#' + id, class: 'err-link', on: { click: function (ev) {
         ev.preventDefault();
         go(stepOfKey(f.key));
-        var el = document.getElementById(id) || document.querySelector('#' + id + '-w input, #' + id + '-w textarea, #' + id + '-w select');
+        var el = document.getElementById(id);
+        if (el && el.classList.contains('dmy')) el = el.querySelector('input');   // CS202 3: a date of birth's group: its Month box
+        el = el || document.querySelector('#' + id + '-w input, #' + id + '-w textarea, #' + id + '-w select');
         if (el) { el.focus(); el.scrollIntoView({ block: 'center' }); }
       } } }, [lab + ': ' + (PROBLEMS[f.problem] || 'This answer was not accepted (' + f.problem + ').')])]);
     });
