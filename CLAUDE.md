@@ -10,7 +10,9 @@ The owner of this project is not a developer and knows little about web design o
 - When something requires action outside this folder (GitHub, Wix), give exact click-by-click steps.
 - **Show a mockup before building anything visible**, with the options side by side and a
   recommendation, and offer improvements as suggestions. Build only once the owner has chosen;
-  publishing to `main` then waits for a separate yes. A proposal copy of the site outside the
+  once built and checked it is published to `main` without asking again (the owner, 30 November 2026: whether to
+  publish completed work "is not really a decision I need to make"); ask only on a real decision (the hard launch, a
+  condition he set, a change that came out different from his pick). A proposal copy of the site outside the
   repository, served on its own local port beside the current site, works well.
 - When the owner follows a session from their phone (Remote Control), local preview links do not
   reach them: send screenshots into the chat, at phone width and full size.
@@ -253,6 +255,13 @@ repository), without sharing any of their code.
 - **Never a pill directly above or below plain left-aligned text** (the owner, 26 October 2026, with W95 2c: "a general
   design problem"): with the pill's edge on the text's edge its words look indented, with its words on the text's edge
   the pill looks off to the left, and splitting the difference looks wrong too. Make both pills, or keep them apart.
+- **The final step goes last, at the right** (the owner's every-chat rule, 30 November 2026, relayed by the dispatcher
+  as D95): in a row of buttons the one that completes (Send, Submit, Confirm, Yes, Agree) is last and at the right, Back
+  or Cancel before it; in a box, at its bottom right; wrapped on a phone, the row keeps its order, the final step at the
+  foot. So a step's Back then Next, Review and send's Back then Send, Start over's Keep My Answers then Clear Every
+  Answer, Send RIAC a message's Cancel then Send To RIAC. Rows with no final step (Send Us A New Case over Sign Out,
+  Print over Go To Your Referrals) and answer pills (Yes / No / Unknown) are not affected. Check
+  `tests\final-step-check.mjs`. Live since 30 November 2026 (`main` 038d3c2).
 - **Symbols** (`images/symbols.svg`) are drawn for this site: solid navy shapes with one orange
   detail, on a 48-unit square. The navy follows the text colour; the cream and orange come from
   `--icon-fill` and `--icon-accent`, which `.symbol` sets. A page shows one with
@@ -267,8 +276,9 @@ repository), without sharing any of their code.
 Attorneys will send a new case through a form on this site, and sign in to an attorney portal
 to see their referrals and add to them. Both were designed and then built (on the owner's "build", 18 October
 2026) by the chats "Website - [W] nyriac.com referral and portal pages (Local)" and its successor "…, continued
-(Local)"; the owner's decisions on them are coded W1, W2 and so on. **Nothing is pushed to `main` before the owner
-says yes to that push: merging is what publishes it.**
+(Local)"; the owner's decisions on them are coded W1, W2 and so on. **Pushing to `main` is what publishes it**; since 30
+November 2026 finished, checked work the owner picked goes without a separate yes (see About the owner), the hard
+launch excepted.
 
 ⚠️ **The pages send to a private worker** (a small program on Cloudflare), never straight into
 the database. The worker is built in a private repository. This repository is public, so
@@ -1606,7 +1616,10 @@ every key and code the pages send.
   form saves 250 ms after a change) wrote the answers back into the tab after Send had cleared them, so a reload after
   Send still held them; `clearDraft()` now cancels it and nothing is saved once sent. Chosen over the same tab with a
   line to print first ("a") and keeping the new tab with the button saying you will be asked to sign in ("c"). Check
-  `tests\w136-check.mjs` (44, 1360 and 390 px, signed in and not).
+  `tests\w136-check.mjs` (44, 1360 and 390 px, signed in and not). **Live since 30 November 2026**,
+  with the final step last (`main` 8ad3ea3, Pages run 150; checked on nyriac.com: the three changed files served as
+  published, the form and the portal's sign-in drawing with no errors). On `main`, until W131 is published, the portal
+  drops only the form's drafts (`riac_portal_opening` is W131's).
 - **All guidance is in italics** (the owner's instruction, 18 October 2026): every piece of grey
   guidance on the form, inside the boxes and out, the length notes, "Select any which apply" and
   the step hints included. Inside a box, the example and the instruction are then told apart by
@@ -1870,11 +1883,9 @@ reasoning, is rule 10 of `CLAUDE.md` in `maildej/RIAC-Airtable`.
   COMPLETION_BASES after the live step and Dan's yes). Check `tests\cs250-check.mjs` (116); pictures
   `riac-handover\W\design\cs250c\` (`tests\cs250c-shots.mjs`). A second review was started at 12:20 PM; if its report is
   not in `open-decisions.md`, review 5634c23 again before publishing. Mockup `design\cs250\` (`tests\cs250-shots.mjs`).
-- **Also held on this branch, 30 November 2026 (afternoon), from Dan's signed-in test relayed by RW:** the final step
-  last (376f92c; Dan's every-chat rule relayed by the dispatcher as D95: "the final step (Submit, Send, Confirm, Yes,
-  Agree) goes last, at the right; in a box, at its bottom right; wrapped on a phone, the row keeps its order": Review and
-  send's Back then Send, Start over's Keep then Clear, on a phone Back over Next and Cancel over Send To RIAC;
-  `tests\final-step-check.mjs` 68; to go into Design rules when published) and **W136 (b)** (see Settled). **Mockups out,
+- **From Dan's signed-in test relayed by RW, 30 November 2026 (afternoon):** the final step last (see Design rules) and
+  **W136 (b)** (see Settled), **both live since that afternoon** (`main` 8ad3ea3, published without W130, W131 and
+  CS250, which stay held on this branch). **Mockups out,
   waiting for Dan's picks** (`open-decisions.md`, 30 November): **W132** the Your Referrals card (1 the ruled grid,
   recommended; 2 labels over values; both without the 12-hours line, the buttons centred), **W133** the form opened from
   Send Us A New Case (1 a trace bar "‹ Back To Your Referrals" with "✓ Signed in as …", recommended; 2 a line at step 1),
