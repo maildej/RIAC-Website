@@ -1245,6 +1245,8 @@
     }
     if (clean(r.docket) && !clean(S.A['court.docket'])) S.A['court.docket'] = String(r.docket).trim().slice(0, 200);
     if (/^\d{4}-\d{2}-\d{2}$/.test(r.nextCourtDate || '') && !clean(S.A['court.nextDate'])) S.A['court.nextDate'] = r.nextCourtDate;   // once the list gives it
+    S.held = { name: S.A['court.name'] || null, notListed: S.A['court.notListed'] === true, notListedDetails: S.A['court.notListedDetails'] || null,
+      docket: S.A['court.docket'] || null, nextDate: S.A['court.nextDate'] || null };   // what was filled in, to send only what is changed
     S.prefilled = true;
     save();
   }
@@ -1358,7 +1360,8 @@
 
   function drawCourt(q) {
     heading(q, 'Court and case', 'The court, and any immediate issues.');
-    if (S.sendAs === 'completed-form') {   // W13 2
+    if (COMPLETE) { /* CS250 1: a completion is answered here; documents still go at step 8 (CS, 30 Nov) */ }
+    else if (S.sendAs === 'completed-form') {   // W13 2
       q.appendChild(h('div', { class: 'upload-on' }, ['You are sending a completed RIAC intake form. Next you give the client’s name, then upload the form at step 8, with any other documents. ',
         h('button', { type: 'button', class: 'link-btn', on: { click: function () { S.sendAs = 'questions'; S.visited = Math.min(S.visited, S.step); save(); render(); } } }, ['Answer the questions here instead ›'])]));
     } else {
@@ -1793,6 +1796,16 @@
     if (COMPLETE) {   // CS250 1 (contract draft 35): not asked of a completion, or "as RIAC has it"
       delete r.county; delete r.centre; delete r.outOfRegionReason; delete r.outOfRegionNote; delete r.attorney;
       delete r.client.firstName; delete r.client.lastName;
+      // CS (30 Nov): the court, docket and next court date go only when changed from what the list filled in, and are left
+      // out otherwise ("as RIAC has it"), so an untouched one never reads as a difference once RIAC corrects the case
+      var hd = S.held;
+      if (r.court && hd) {
+        if ((r.court.name || null) === hd.name && (r.court.notListed === true) === hd.notListed && (r.court.notListedDetails || null) === hd.notListedDetails) {
+          r.court.name = null; r.court.notListed = false; r.court.notListedDetails = null;
+        }
+        if ((r.court.docket || null) === hd.docket) r.court.docket = null;
+        if ((r.court.nextDate || null) === hd.nextDate) r.court.nextDate = null;
+      }
     }
     var rap = docState('rap-sheet');
     if (rap.status === 'attached' || rap.status === 'sent-before') {
@@ -2190,7 +2203,7 @@
     var facts = [h('dt', { text: 'Reference' }), h('dd', { text: r.reference })];
     if (COMPLETE) {   // CS250 1: the referral the answers complete, and the case
       facts.push(h('dt', { text: 'For referral' }), h('dd', { text: r.completesReference || C.ref }));
-      if (r.caseNumber) facts.push(h('dt', { text: 'RIAC case no' }), h('dd', { text: String(r.caseNumber) }));
+      if (r.caseNumber) facts.push(h('dt', { text: 'RIAC case no.' }), h('dd', { text: String(r.caseNumber) }));
     }
     facts.push(h('dt', { text: 'Sent' }), h('dd', { text: fmtWhen(sheetData.sentAt) }));
     if (r.receiptTo) {   // W48 1: where the receipt comes from, and Junk (a new sender's receipts were junked in the trial)
@@ -2330,6 +2343,7 @@
       var centre = CREF.split('-')[0];
       if (!(lists.body.centres || []).some(function (c) { return c.code === centre && c.mode === 'system'; })) { completeNote([D.COMPLETE.notOpen]); return; }
       C = { ref: CREF, centre: centre, r: r };
+      if (!clean(r.caseNumber)) { var ld = document.getElementById('page-lede'); if (ld) ld.textContent = D.COMPLETE.ledeNoCase; }
       listsArrived(lists.body);
     });
   }

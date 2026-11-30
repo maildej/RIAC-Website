@@ -434,7 +434,8 @@
     caseTypeLabel: 'What kind of case is it?',
     has: '✓ What RIAC has',
     needs: 'What RIAC needs',
-    held: { client: 'Client', caseNo: 'RIAC case no', ref: 'Reference', court: 'Court', docket: 'Docket no.', attorney: 'Attorney' },
+    held: { client: 'Client', caseNo: 'RIAC case no.', ref: 'Reference', court: 'Court', docket: 'Docket no.', attorney: 'Attorney' },
+    ledeNoCase: 'RIAC has this referral from your office’s list. Tell us what RIAC does not have yet.',   // no case opened yet (CS, 30 Nov)
     sentBefore: 'RIAC has answers for this referral from {date}. You can send again if something has changed.',
     mine: { key: 'complete.mine', label: 'Is this your case?', type: 'radio', inline: true, required: true, choices: [{ code: 'yes', label: 'Yes' }, { code: 'no', label: 'No' }] },
     why: { key: 'complete.notMineWhy', label: 'What has changed?', type: 'long', required: true,
