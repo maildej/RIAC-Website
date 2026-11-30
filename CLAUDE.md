@@ -49,6 +49,7 @@ Audience: attorneys (public defenders, assigned counsel, mandated providers) —
 | `contact.html` | Six region cards (`#region-1` … `#region-6`) with counties served and each center's contacts — the map links here |
 | `intake.html` | **Send A Case** (W2 1; the address is kept): two cards, **Send Us A New Case** (the form, orange) and **Your Referrals** (the portal's sign-in), with the paper intake forms beneath |
 | `referral.html` | **The referral form**, nine steps drawn by `js/referral.js` from `js/referral-data.js`, sent to the worker. See "The referral form and the attorney portal" |
+| `complete.html` | **Complete This Referral** (CS250 1, built 30 November 2026, held): `complete.html#<reference>`, the referral form in its completion mode (`data-mode="complete"`), opened from the portal's link for a referral whose `completion` is "wanted" or "sent". Unlisted, noindex; its menu, footer and policy are `referral.html`'s |
 | `portal/` | **Your Referrals**, the attorney portal: `index.html` (sign in by an emailed link, then the list) and `add.html` (Send RIAC A Message, W97 1; once Add To This Referral, then Send RIAC An Update), both run by `js/portal.js`. Links inside use `../` |
 | `css/style.css` | All styling, shared by every page. At the top in `:root`: the brand and region colors, and the type scale (`--fs-*`) — see "Design rules" below |
 | `css/referral.css` | The form's and the portal's own styles, loaded after `style.css` by those pages only: the step bar, the questions (each step a ruled sheet, W103 3), tick tiles, document boxes, the copy and its print, the portal's list |
@@ -194,7 +195,7 @@ The point of the command is that a chat can be closed at any moment without losi
 
 - Navigation (header) and footer are copied into each page — when editing them, update **every
   page that carries them**: `index.html`, `advisories.html`, `intake.html`, `contact.html`,
-  `request.html`, `thanks.html`, `404.html`, `referral.html`, and `portal/index.html` and `portal/add.html` (whose links start `../`).
+  `request.html`, `thanks.html`, `404.html`, `referral.html`, `complete.html` (once published), and `portal/index.html` and `portal/add.html` (whose links start `../`).
 - Pages use relative links (`advisories.html`); only `404.html` uses absolute links (`/advisories.html`) because it is served from other addresses; the portal's pages, one folder down, use `../`.
 - To publish changes: commit and push to `main` (or upload the changed files via github.com); GitHub Pages redeploys automatically in ~1 minute.
 - **Every public page carries a security policy** (a `<meta http-equiv="Content-Security-Policy">` right after
@@ -330,7 +331,7 @@ every key and code the pages send.
   open the page properly** (GitHub Pages cannot send the headers that forbid framing; security review CS5, finding 6).
 - **Go-live checklist** (security review CS5, finding 9), in the same step as the worker's MODE "live": **remove
   `http://localhost:8789` from `connect-src` in the policy of `referral.html`, `portal/index.html` and
-  `portal/add.html`**; the live pages then talk only to the live worker.
+  `portal/add.html`** (and `complete.html`, once published: the held H2 branch does not know it, so give it the Send A Case menu and footer there too); the live pages then talk only to the live worker.
 - **The trial run, then the go-live** (agreed 20 October 2026 with the worker chat and the dispatcher; the full plan,
   with every check, is `riac-handover\W\trial-plan.md` on the desktop). Each step waits for the owner's yes.
   - **S0:** the deployed worker made able to take a test referral: the case-start chat's receiving side and what the
@@ -1838,9 +1839,22 @@ reasoning, is rule 10 of `CLAUDE.md` in `maildej/RIAC-Airtable`.
   click on the page (the emailed link's new tab, or already signed in), Chrome treats the opening as a redirect, so Back
   does not return to Your Referrals; "‹ Back To Your Referrals" does (after a code typed in the tab, Back does). Checks
   `tests\w130-history-check.mjs` (78) and `tests\w131-check.mjs` (123), both after a second review's five fixes.
-- **CS250, Complete This Referral** (the case-start chat's stage 2): mockup drawn 30 November 2026 and sent to that chat,
-  which puts it to Dan: `riac-handover\W\design\cs250\` (`tests\cs250-shots.mjs`); 1 recommended, the form itself for the
-  referral. Nothing built.
+- **CS250 1, Complete This Referral: built and held** (Dan picked 1 with his changes in the case-start chat, about 12:05 PM
+  30 November 2026: "What RIAC has" as a grid, tighter than rows; "Is this your case?"; Court & case prefilled with the
+  list's court, docket and next court date, editable; contract draft 35 lets About you and the client's name be left out;
+  a picture of the built page to Dan before publishing). Commit 5634c23: `complete.html#<reference>` runs `js/referral.js`
+  with `COMPLETE` true (words `COMPLETE` in `js/referral-data.js`): step 1 "Your case" = a green "✓ What RIAC has" grid
+  (client, RIAC case no or reference, court, docket, attorney; three across, two on a phone, one at 340 px or less) and a
+  navy "What RIAC needs": "Is this your case?" (Yes / No) then "What kind of case is it?" (the six cards); no county (the
+  centre is the reference's prefix), About you skipped, the client's names not asked (sent "as RIAC has it"); the court
+  (from the centre's counties' courts, or "not listed" with the list's words) and docket prefilled once (`S.prefilled`);
+  `nextCourtDate` read if the list ever gives it (asked of RW; the list has none today). Batch `POST /v1/uploads`
+  `{ for: "completion" }` signed in, no bot check; Send to `/v1/portal/referrals/{ref}/completions`; No: "What has
+  changed?", Send To RIAC, an addition "not-my-case". Draft per referral (`riac-referral-draft-complete-<ref>`). Not
+  signed in: `portal/#referral=<ref>`; completion null: `portal/add.html#<ref>`. Inert until RIAC opens it (RW's
+  COMPLETION_BASES after the live step and Dan's yes). Check `tests\cs250-check.mjs` (116); pictures
+  `riac-handover\W\design\cs250c\` (`tests\cs250c-shots.mjs`). A second review was started at 12:20 PM; if its report is
+  not in `open-decisions.md`, review 5634c23 again before publishing. Mockup `design\cs250\` (`tests\cs250-shots.mjs`).
 - **Security review SR2 (26 November 2026)**: report in `RIAC Parked Tweaks\Security review 26 Nov 2026\SR2 findings.md`
   on the desktop. The website's part:
   - **High, R2-D5-V1, the owner's to do in Netlify:** the Netlify site behind the admin page's GitHub sign-in (its name is
