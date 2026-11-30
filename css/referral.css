@@ -712,6 +712,8 @@ textarea.inbox:not(:placeholder-shown) + .inbox-hint { visibility: hidden; }
 .sign-or::before, .sign-or::after { content: ''; flex: 1; border-top: 1px solid var(--line); }
 .sign-card .code-back { margin-bottom: 1rem; }
 .code-back .link-btn { font-weight: 400; }
+/* W131: a reference in a sentence never breaks across lines */
+.ref-nowrap { white-space: nowrap; }
 
 /* The signed-in person, in the cream "Your Referrals" card (W98 1; W65 A's card of its own before; W112 1 the layout):
    under a thin rule, the fields two by two, each a small capitalised label over its value (as the list's column

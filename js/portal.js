@@ -158,6 +158,44 @@
     } catch (e) { /* none */ }
   }
 
+  // ---------- A referral's link (W131; contract draft 33, Dan's CS238 3) -----------------------------------------------
+  // https://nyriac.com/portal/#referral=<reference>, in the opening email to an attorney, opens the portal at that
+  // referral, keeping the place through sign-in. Only the reference is kept, which opens nothing by itself, in this
+  // browser (localStorage: the emailed sign-in link opens a new tab, and works only in the browser that asked), for an
+  // hour; it is taken out once used and on signing out. The referral is found in the attorney's own list, never by asking
+  // the worker about the reference, so trying references learns nothing. One jump, and the referral's page already has
+  // "‹ Back To Your Referrals", so no trace bar (CS220 3).
+  var OPEN_KEY = 'riac_portal_open';
+  var OPENING_KEY = 'riac_portal_opening';   // this tab is opening the referral from a link (sessionStorage), for its message
+  var REF_RE = /^R\d{1,2}-(\d{6}|\d{2}\.\d{2}\.\d{2})-\d{6}$/;   // the worker's isReference
+  function takeRefLink() {
+    var m = location.hash.match(/^#referral=(.*)$/);
+    if (!m) return false;
+    history.replaceState(null, '', location.pathname);
+    var ref = '';
+    try { ref = decodeURIComponent(m[1]); } catch (e) { /* mangled: ignored */ }
+    if (!REF_RE.test(ref)) return false;   // anything else is ignored, and the page opens as usual
+    try { localStorage.setItem(OPEN_KEY, JSON.stringify({ reference: ref, at: Date.now() })); } catch (e) { /* storage blocked: the list opens */ }
+    return true;
+  }
+  function heldRef() {   // the reference kept from a link in the last hour, or null (an older one is forgotten)
+    try {
+      var o = JSON.parse(localStorage.getItem(OPEN_KEY) || 'null');
+      if (o && typeof o.reference === 'string' && REF_RE.test(o.reference) && typeof o.at === 'number' && Date.now() - o.at < 3600000) return o.reference;
+      localStorage.removeItem(OPEN_KEY);
+    } catch (e) { /* none */ }
+    return null;
+  }
+  function dropRef() { try { localStorage.removeItem(OPEN_KEY); } catch (e) { /* none */ } }
+  function withRef(words, ref) {   // the words, the reference kept on one line
+    var i = words.indexOf('{ref}');
+    return i === -1 ? [words] : [words.slice(0, i), h('span', { class: 'ref-nowrap', text: ref }), words.slice(i + 5)];
+  }
+  function refLine() {   // on the sign-in card while a place is kept: shown whatever address is typed
+    var ref = heldRef(), W = D.REF_LINK;
+    return ref ? h('p', { class: 'tinted ref-line' }, [h('strong', null, withRef(W.lead, ref)), W.rest]) : null;
+  }
+
   function signInCard(email, message) {
     clear();
     var token = null;
@@ -168,7 +206,7 @@
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') ask(); });
     var back = heldAsk() ? h('p', { class: 'tinted code-back' }, ['Asked for a sign-in email in the last 15 minutes? ',   // W113 a
       h('button', { type: 'button', class: 'link-btn', on: { click: function () { checkEmail(''); } } }, ['Type the code from it ›'])]) : null;
-    var card = h('div', { class: 'sign-card ref-q' }, [h('h2', { text: 'Sign in' }), back,
+    var card = h('div', { class: 'sign-card ref-q' }, [h('h2', { text: 'Sign in' }), refLine(), back,
       h('div', { class: 'field' }, [h('label', { for: 'si-email', text: 'Your email address' }),
         h('span', { class: 'desc', text: 'Use the email address you put on your referrals.' }), input]),   // W53 1
       bot, msg, btn,
@@ -420,6 +458,13 @@
     api('GET', '/v1/portal/referrals').then(function (r) {
       if (r.status === 401) { signInCard('', 'You have been signed out. Please sign in again.'); return; }
       if (r.status !== 200) { clear(); app.appendChild(h('div', { class: 'empty-note', text: 'Your referrals cannot be shown just now. Please try again in a few minutes.' })); return; }
+      var ref = heldRef();
+      if (ref) {   // W131: signed in with a place kept: the referral opens as a step after Your Referrals, so Back returns here
+        dropRef();
+        try { sessionStorage.setItem(OPENING_KEY, ref); } catch (e) { /* the page then gives the usual message if not found */ }
+        location.assign('add.html#' + encodeURIComponent(ref));
+        return;
+      }
       drawList(r.body);
     });
   }
@@ -515,7 +560,7 @@
   }
 
   function signOut() {
-    api('POST', '/v1/portal/sign-out').then(function () { endSession(); signInCard('', 'You are signed out.'); });
+    api('POST', '/v1/portal/sign-out').then(function () { endSession(); dropRef(); signInCard('', 'You are signed out.'); });
   }
   // W112 1: an office as the lists name it ("Onondaga County - Hiscock Legal Aid Society") shown as the list writes a
   // court, "Hiscock Legal Aid Society (Onondaga County)"; after a name that already ends in brackets, a comma instead
@@ -565,6 +610,8 @@
     if (!session()) { location.replace('./'); return; }
     var ref = '';
     try { ref = decodeURIComponent(location.hash.slice(1)); } catch (e) { /* a mangled link: "not in your list" (W-Q09) */ }
+    var opening = null;   // W131: opened from a referral's link in an email, not from the list
+    try { opening = sessionStorage.getItem(OPENING_KEY); sessionStorage.removeItem(OPENING_KEY); } catch (e) { /* none */ }
     clear();
     app.appendChild(h('p', { class: 'under-card', text: 'Loading…' }));
     api('GET', '/v1/portal/referrals').then(function (r) {
@@ -572,6 +619,8 @@
       var found = r.status === 200 && (r.body.referrals || []).filter(function (x) { return x.reference === ref; })[0];
       clear();
       app.appendChild(h('a', { class: 'back-link', href: './', text: '‹ Back To Your Referrals' }));
+      // W131: from a link, the same message whether the referral has not reached the portal yet or is not this address's
+      if (!found && opening && opening === ref && r.status === 200) { app.appendChild(h('div', { class: 'empty-note' }, withRef(D.REF_LINK.notYet, ref))); return; }
       if (!found) { app.appendChild(h('div', { class: 'empty-note', text: 'This referral is not in your list. Go back to Your Referrals and choose it there.' })); return; }
       drawAdd(found);
       api('POST', '/v1/uploads', {}).then(function (b) {
@@ -831,7 +880,10 @@
 
   if (PAGE === 'add') addPage();
   else {
+    takeRefLink();   // W131: a referral's link keeps its place, then the page opens as usual
     if (!fromLink()) list();
-    window.addEventListener('hashchange', fromLink);   // the link opened in a tab already showing this page
+    window.addEventListener('hashchange', function () {   // a link opened in a tab already showing this page
+      if (takeRefLink()) list(); else fromLink();
+    });
   }
 })();

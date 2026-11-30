@@ -416,11 +416,19 @@
   var INFO_NEEDED = 'RIAC still needs to know';
   // W128 1: under each status box on the list, "Still needed: 1 document, 3 details" (only the parts that apply)
   var STILL_NEEDED = { lead: 'Still needed: ', doc: ['document', 'documents'], info: ['detail', 'details'] };
+  // W131 (contract draft 33, Dan's CS238 3): the portal opened from a referral's link in an email. {ref} is the reference.
+  // The line on the sign-in card is shown whatever address is typed, so it says nothing about any address.
+  var REF_LINK = {
+    lead: 'Signing in opens referral {ref}.',
+    rest: ' If no email comes, the referral may not be in the portal yet: try again in half an hour.',
+    notYet: 'Referral {ref} is not in the portal yet. A new referral can take up to half an hour to appear here: open the link in the email again later, or reply to the email.'
+  };
 
   window.RIAC_REF = {
     CONFIG: CONFIG, CENTRES: CENTRES, PDFS: PDFS, ADVICE_FIRST: ADVICE_FIRST, CASE_TYPES: CASE_TYPES, CHOICES: CHOICES, YNU: YNU,
     STEPS: { county: COUNTY, about: ABOUT, court: COURT, client: CLIENT, immigration: IMMIGRATION },
     SECTIONS: SECTIONS, DOCS: DOCS, docKinds: docKinds, has: has, BOT_CHECK_FAILED: BOT_CHECK_FAILED, EMAIL_CHARS: EMAIL_CHARS, RECEIPT_JUNK: RECEIPT_JUNK, UPDATE_ABOUT: UPDATE_ABOUT,
-    DOC_STATES: DOC_STATES, DOC_STATES_NOTE: DOC_STATES_NOTE, CHARGES: CHARGES, INFO_NEEDED: INFO_NEEDED, STILL_NEEDED: STILL_NEEDED
+    DOC_STATES: DOC_STATES, DOC_STATES_NOTE: DOC_STATES_NOTE, CHARGES: CHARGES, INFO_NEEDED: INFO_NEEDED, STILL_NEEDED: STILL_NEEDED,
+    REF_LINK: REF_LINK
   };
 })();
