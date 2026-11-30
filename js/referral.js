@@ -852,11 +852,13 @@
     if (hint) q.appendChild(h('p', { class: 'hint', text: hint }));
   }
 
-  function go(i) {
+  function go(i, fromHistory) {
+    var moved = i !== S.step;
     ERRORS = null; asking = false;
     S.step = i;
     S.visited = Math.max(S.visited, i);
     save();
+    if (moved && !fromHistory) histPush(i);
     render();
     var hd = document.getElementById('step-heading');
     app.scrollIntoView({ block: 'start' });
@@ -868,6 +870,43 @@
     if (errs.length) { setErrors(errs); return; }
     go(nx);
   }
+
+  // W130, the part shared by every option (Dan's rule, CS220 3: "the user uses the back button to retrace their steps
+  // exactly"): the browser's Back goes back through the steps one at a time, as they were reached (Next, Back, the step
+  // bar, Change, a link from a refusal), rather than leaving the form. Each step reached is an entry in the tab's history,
+  // with no change to the address; Back and Forward draw the step that entry holds, but never one not reached yet,
+  // skipped, or past a stop (the step bar's rule). After Send there is no step to go back to, so Back leaves the form, as
+  // it always did. refN counts the form's entries, so that leaving knows how far to go.
+  var histN = 0, finished = false;
+  function histPush(i) {
+    histN++;
+    try { history.pushState({ refStep: i, refN: histN }, ''); } catch (e) { /* history unavailable: Back leaves, as before */ }
+  }
+  function reachable(i) {
+    var stop = stopped();
+    i = Math.min(i, S.visited, STEP_IDS.length - 1);
+    if (stop !== -1) i = Math.min(i, stop);
+    while (i > 0 && skipped(STEP_IDS[i])) i--;
+    return Math.max(i, 0);
+  }
+  try {
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';   // go() puts the step at the top itself
+    var hs = history.state;
+    histN = hs && typeof hs.refN === 'number' ? hs.refN : 0;   // a reload keeps its place in the tab's history
+    history.replaceState({ refStep: S.step, refN: histN }, '');
+  } catch (e) { /* history unavailable */ }
+  window.addEventListener('popstate', function (e) {
+    var st = e.state;
+    if (!st || typeof st.refStep !== 'number' || !LISTS) return;   // a jump within the page (#…), or still loading
+    var was = histN;
+    histN = st.refN || 0;
+    if (finished) { history.go(-(histN + 1)); return; }
+    var i = reachable(st.refStep);
+    if (i !== S.step) go(i, true);
+    else if (i !== st.refStep) {   // an entry with nothing to show now (from before Start over, say): pass over it
+      if (histN < was) history.back(); else if (histN > was) history.forward();
+    }
+  });
 
   // W31, the owner's change: an answer still to give is outlined in red, with no words; only an answer that is there
   // but cannot be used (an email address, a choice not from the list, a file) says why beside it. No list at the top:
@@ -1849,7 +1888,7 @@
     for (var i = 0; i < STEP_IDS.length - 1; i++) {
       if (skipped(STEP_IDS[i])) continue;
       var errs = validate(STEP_IDS[i]);
-      if (errs.length) { S.step = i; save(); setErrors(errs); return; }
+      if (errs.length) { if (i !== S.step) histPush(i); S.step = i; save(); setErrors(errs); return; }
     }
     if (!batchValid() || busyFiles()) {
       pendingSend = true;
@@ -1971,6 +2010,7 @@
     var sheetData = { reference: r.reference, sentAt: r.sentAt, receiptTo: r.receiptTo, delivery: r.delivery };
     var sheet = copySheet({ sent: sheetData });
     clearDraft();
+    finished = true;   // W130: Back now leaves the form, as it always did after Send
     var head = document.getElementById('page-title'), lede = document.getElementById('page-lede');
     if (head) head.textContent = 'Referral Sent';
     if (lede) lede.textContent = 'Your referral has gone to your regional center. Below is the full copy of what you sent.';
