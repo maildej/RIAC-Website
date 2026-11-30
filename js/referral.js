@@ -25,6 +25,21 @@
     return;
   }
 
+  // CS250 1 (Dan, 30 November 2026, through the case-start chat; contract draft 35): Complete This Referral,
+  // complete.html#<reference>, is this form for a referral RIAC opened from an office's list. Signed in to the portal in
+  // this tab; what RIAC holds (client, court, docket, attorney) read-only at the top of step 1, which asks "Is this your
+  // case?" (No: what has changed, then Send, an addition "not-my-case") before the case type; no county (the centre is the
+  // referral's own), About you skipped (the signed-in address), the client's name as RIAC has it; the court, docket and
+  // next court date filled in from the list and changeable. Sent to the referral's completions, its batch signed in with
+  // no bot check. Its draft is kept apart from a new referral's, one per referral.
+  var REF_RE = /^R\d{1,2}-(\d{6}|\d{2}\.\d{2}\.\d{2})-\d{6}$/;   // the worker's isReference
+  var COMPLETE = app.getAttribute('data-mode') === 'complete';
+  var CREF = '';
+  if (COMPLETE) { try { CREF = decodeURIComponent(location.hash.slice(1)); } catch (e) { CREF = ''; } if (!REF_RE.test(CREF)) CREF = ''; }
+  var C = null;   // the referral being completed, once the portal's list has it: { ref, centre, r }
+  var DRAFT_KEY = COMPLETE ? CFG.draftKey + '-complete-' + CREF : CFG.draftKey;
+  var HELD_KEYS = ['court.name', 'court.notListed', 'court.notListedDetails', 'court.docket', 'court.nextDate'];
+
   var STEP_IDS = ['county', 'about', 'court', 'client', 'immigration', 'casetype', 'people', 'documents', 'check'];
   var LISTS = null;               // GET /v1/lists
   var FILES = {};                 // File objects by local id; kept in memory only
@@ -41,7 +56,7 @@
   }
   function load() {
     try {
-      var s = JSON.parse(sessionStorage.getItem(CFG.draftKey) || 'null');
+      var s = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || 'null');
       if (!s || s.v !== 1) return null;
       // Some browsers bring a closed tab's storage back (reopening it, or restarting where they left off), so on a shared
       // computer a half-filled referral could reach the next person: a draft untouched for 12 hours is dropped (W-S06)
@@ -61,10 +76,10 @@
     clearTimeout(saveTimer);
     saveTimer = setTimeout(function () {
       S.at = Date.now();
-      try { sessionStorage.setItem(CFG.draftKey, JSON.stringify(S)); } catch (e) { /* storage full or blocked: carry on */ }
+      try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify(S)); } catch (e) { /* storage full or blocked: carry on */ }
     }, 250);
   }
-  function clearDraft() { try { sessionStorage.removeItem(CFG.draftKey); } catch (e) { /* ignore */ } }
+  function clearDraft() { try { sessionStorage.removeItem(DRAFT_KEY); } catch (e) { /* ignore */ } }
 
   // ---------- Small DOM helpers (user text always goes in as text, never as HTML) ------------------------------
 
@@ -106,6 +121,7 @@
     return c ? c.centre : null;
   }
   function receivingCentre() {
+    if (COMPLETE) return C ? C.centre : null;   // CS250 1: the referral's own centre
     if (S.route.outside || S.route.conflict) return S.route.centre;
     return countyCentre();
   }
@@ -116,16 +132,19 @@
   function caseType() { return S.A['case.caseType'] || null; }
   function caseTypeInfo() { return D.CASE_TYPES.filter(function (t) { return t.code === caseType(); })[0] || null; }
   function skipped(id) {
+    if (COMPLETE && id === 'about') return true;   // CS250 1: the attorney is the signed-in address
     if (S.sendAs === 'completed-form' && (id === 'immigration' || id === 'casetype' || id === 'people')) return true;
     return false;
   }
   function stopped() {   // the form cannot go on past this step: the center is not online, or private counsel (W7, W12)
     if (!routeReady()) return 0;
+    if (COMPLETE) return S.A['complete.mine'] === 'no' ? 0 : -1;   // CS250 1: not my case: nothing else is asked
     if (S.A['attorney.officeType'] === 'private') return 1;
     return -1;
   }
   function stepName(i) {
     if (STEP_IDS[i] === 'casetype') { var t = caseTypeInfo(); return t ? t.step : 'Case type'; }
+    if (COMPLETE && i === 0) return D.COMPLETE.stepName;
     return ['County', 'About you', 'Court & case', 'Client', 'Immigration', '', 'Other people', 'Documents', 'Review and send'][i];
   }
   function nextIndex(i, dir) {
@@ -138,7 +157,8 @@
 
   function visible(q) {
     if (q.way && q.way !== S.sendAs) return false;
-    if (q.show && !q.show(S.A, { county: S.route.outside ? null : S.route.county })) return false;
+    if (COMPLETE && (q.key === 'client.firstName' || q.key === 'client.lastName')) return false;   // CS250 1: as RIAC has it
+    if (q.show && !q.show(S.A, { county: COMPLETE ? receivingCentre() : S.route.outside ? null : S.route.county })) return false;
     return true;
   }
   function stepQuestions(id) {
@@ -195,7 +215,17 @@
   function lens() { return h('span', { class: 'lens', 'aria-hidden': 'true', html: LENS }); }
   function iceSym(small) { return h('span', { class: 'ice-sym' + (small ? ' sm' : ''), 'aria-hidden': 'true', html: ICE }); }
 
-  function hintOf(q) { return q.list === 'courts' ? 'The courts of ' + S.route.county + ' County: choose from the list, or type part of the name.' : q.guidance || q.help || null; }
+  function hintOf(q) {
+    if (q.list === 'courts') return COMPLETE ? 'Choose from the list, or type part of the name.' : 'The courts of ' + S.route.county + ' County: choose from the list, or type part of the name.';
+    return q.guidance || q.help || null;
+  }
+  function courtOptions() {   // the county's courts; in a completion (CS250 1), those of every county of the referral's centre
+    if (!LISTS) return [];
+    if (!COMPLETE) return LISTS.courts[S.route.county] || [];
+    var out = [];
+    LISTS.counties.forEach(function (c) { if (c.centre === receivingCentre()) (LISTS.courts[c.name] || []).forEach(function (n) { if (out.indexOf(n) === -1) out.push(n); }); });
+    return out;
+  }
   function describedBy(q, id) {
     var ids = [];
     if (q.desc || q.descList) ids.push(fid(q.key) + '-d');
@@ -225,7 +255,7 @@
     var v = S.A[q.key], by = describedBy(q, id), max = limitOf(q);
     if (q.type === 'date') return [h('input', { type: 'date', id: id, value: v || '', 'data-key': q.key, 'aria-describedby': by })];
     if (q.type === 'search') {
-      var opts = q.list === 'offices' ? (LISTS ? LISTS.offices : []) : (LISTS && LISTS.courts[S.route.county]) || [];
+      var opts = q.list === 'offices' ? (LISTS ? LISTS.offices : []) : courtOptions();
       return [h('div', { class: 'srch' }, [lens(), h('input', { type: 'search', id: id, list: id + '-list', value: v || '', autocomplete: 'off', 'data-key': q.key, maxlength: '200', 'aria-describedby': by })]),
         h('datalist', { id: id + '-list' }, opts.map(function (o) { return h('option', { value: o }); }))];
     }
@@ -425,7 +455,7 @@
   var pickOpen = null;  // the key whose list opens once the step is drawn again (after Change)
   var PICK_NL = { offices: 'My office is not listed', courts: 'The court is not listed, or is outside New York' };
   var TICK_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.6 L6.4 11.8 L13 4.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  function pickOptions(q) { return q.list === 'offices' ? (LISTS ? LISTS.offices : []) : (LISTS && LISTS.courts[S.route.county]) || []; }
+  function pickOptions(q) { return q.list === 'offices' ? (LISTS ? LISTS.offices : []) : courtOptions(); }
   function pickParts(q, o) {
     if (q.list === 'offices') { var m = o.match(/^(.+? County) - (.+)$/); return m ? { name: m[2], place: m[1] } : { name: o, place: '' }; }
     return { name: o.replace(/ \([^)]+ County\)$/, ''), place: '' };
@@ -783,7 +813,7 @@
   // W111 1: "Start over" (the overnight review's W-S06: a half-filled referral can come back after the tab is closed)
   var asking = false;
   function begun() {
-    var given = S.signIn ? S.signIn.keys : [];   // W104: the sign-in's details are not answers given
+    var given = (S.signIn ? S.signIn.keys : []).concat(COMPLETE ? HELD_KEYS : []);   // W104: the sign-in's details are not answers given (CS250 1: nor the list's)
     return S.visited > 0 || !!S.route.county || S.route.outside || S.people.length > 0 || S.charges.length > 0 || allFiles().length > 0 ||
       Object.keys(S.dobParts).some(function (k) { return dobTyped(S.dobParts[k]); }) ||
       Object.keys(S.A).some(function (k) { var v = S.A[k]; if (given.indexOf(k) !== -1) return false; return v !== '' && v !== null && v !== undefined && v !== false && !(Array.isArray(v) && !v.length); });
@@ -804,6 +834,7 @@
     pendingSend = false; pendingNote = null; chargeQuery = ''; pickQuery = {}; asking = false;
     clearTimeout(saveTimer); clearDraft();
     S = fresh();
+    prefillHeld();   // CS250 1: the list's court and docket again
     histPush(0);   // W130: a new draft, so the steps before Start over are passed over
     go(0);
   }
@@ -1129,6 +1160,7 @@
   }
 
   function drawCounty(q) {
+    if (COMPLETE) { drawYourCase(q); return; }
     heading(q, 'Case type and county', 'The kind of case, and the county that decides which regional center receives your referral.');
     var sheet = drawList(D.STEPS.county, q);
     var words = countyWords();
@@ -1156,6 +1188,116 @@
         h('span', { class: 'g', text: S.route.outside ? 'Choose the center nearest to you, or the one you usually work with.' : 'Because ' + centreOf(cc).short + ' has a conflict with your client.' })], other));
     }
     q.appendChild(actions());
+  }
+
+  // ---------- CS250 1: Complete This Referral's step 1, and "not my case" ------------------------------------------
+
+  function refWords(words, ref) {   // the words, the reference kept on one line
+    var i = words.indexOf('{ref}');
+    return i === -1 ? [words] : [words.slice(0, i), h('span', { class: 'ref-nowrap', text: ref }), words.slice(i + 5)];
+  }
+  function fmtLongDay(iso) {
+    try { return new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', dateStyle: 'long' }).format(new Date(iso + 'T12:00:00Z')); } catch (e) { return iso; }
+  }
+  // What RIAC has, read-only, as a grid (Dan: "tighter than rows"): each label over its value, only what the list gives
+  function heldGrid() {
+    var r = C.r, W = D.COMPLETE.held, cells = [];
+    function cell(lab, val) { val = clean(val); if (val) cells.push(h('div', { class: 'hf' }, [h('dt', { text: lab }), h('dd', { text: val })])); }
+    cell(W.client, r.clientName);
+    if (clean(r.caseNumber)) cell(W.caseNo, r.caseNumber); else cell(W.ref, C.ref);
+    cell(W.court, r.court);
+    cell(W.docket, r.docket);
+    cell(W.attorney, r.attorneyName);
+    return h('section', { class: 'sec' }, [h('h3', { class: 'sec-h ok' }, [h('span', { text: D.COMPLETE.has })]), h('dl', { class: 'held-grid' }, cells)]);
+  }
+  function drawYourCase(q) {
+    var W = D.COMPLETE;
+    heading(q, W.stepName, W.hint);
+    if (C.r.completion === 'sent') {
+      q.appendChild(h('p', { class: 'sent-before', text: C.r.completedOn && /^\d{4}-\d{2}-\d{2}$/.test(C.r.completedOn)
+        ? W.sentBefore.replace('{date}', fmtLongDay(C.r.completedOn)) : W.sentBefore.replace(' from {date}', '') }));
+    }
+    var sheet = h('div', { class: 'sheet' }, [heldGrid()]);
+    var sec = h('section', { class: 'sec' }, [h('h3', { class: 'sec-h', text: W.needs })]);
+    sec.appendChild(field(W.mine));
+    var no = S.A['complete.mine'] === 'no';
+    if (no) sec.appendChild(field(W.why));
+    else {   // the case type, as Send Us A New Case asks it
+      var tmp = h('div');
+      Array.prototype.slice.call(drawList(D.STEPS.county, tmp).querySelectorAll('.qrow')).forEach(function (row) { sec.appendChild(row); });
+      var lab = sec.querySelector('#' + fid('case.caseType') + '-l');   // the plan's words for it (the mockup Dan picked)
+      if (lab && lab.firstChild && lab.firstChild.nodeType === 3) lab.firstChild.nodeValue = W.caseTypeLabel;
+    }
+    sheet.appendChild(sec);
+    q.appendChild(sheet);
+    if (!no) { q.appendChild(actions()); return; }
+    q.appendChild(h('div', { id: 'send-msg', 'aria-live': 'polite' }));
+    q.appendChild(h('div', { class: 'ref-actions' }, [h('span', { class: 'spacer' }),
+      h('button', { type: 'button', class: 'btn btn-navy', id: 'send-btn', disabled: sending, on: { click: sendNotMine } }, [sending ? 'Sending…' : W.sendNotMine])]));
+  }
+  // The list's court, docket and next court date, once, changeable as any answer (CS's ruling with Dan's pick)
+  function prefillHeld() {
+    if (!C || S.prefilled) return;
+    var r = C.r, court = clean(r.court);
+    if (court && !clean(S.A['court.name']) && !clean(S.A['court.notListedDetails'])) {
+      if (courtOptions().indexOf(court) !== -1) S.A['court.name'] = court;
+      else { S.A['court.notListed'] = true; S.A['court.notListedDetails'] = court.slice(0, 1000); }
+    }
+    if (clean(r.docket) && !clean(S.A['court.docket'])) S.A['court.docket'] = String(r.docket).trim().slice(0, 200);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(r.nextCourtDate || '') && !clean(S.A['court.nextDate'])) S.A['court.nextDate'] = r.nextCourtDate;   // once the list gives it
+    S.prefilled = true;
+    save();
+  }
+  // "Is this your case?" No: an addition about "not-my-case", the reason its message, no files (contract draft 35)
+  function sendNotMine() {
+    if (sending) return;
+    var errs = validate('county');
+    if (errs.length) { setErrors(errs); return; }
+    var ps = portalSession();
+    if (!ps) { completeRefused({ status: 401, body: {} }); return; }
+    var msg = clean(S.A['complete.notMineWhy']);
+    if (!S.notMine || S.notMine.body !== msg) { S.notMine = { key: uuid(), body: msg }; save(); }
+    sending = true; render();
+    api('POST', '/v1/uploads', {}, { Authorization: 'Bearer ' + ps }).then(function (b) {
+      if (b.status !== 201) return b;
+      return api('POST', '/v1/portal/referrals/' + encodeURIComponent(C.ref) + '/additions', { uploadId: b.body.uploadId, addition: { about: 'not-my-case', message: msg } },
+        { Authorization: 'Bearer ' + ps, 'Idempotency-Key': S.notMine.key });
+    }).then(function (r) {
+      sending = false;
+      if (r.status === 201) { notMineSent(r.body, msg); return; }
+      render();
+      completeRefused(r);
+    });
+  }
+  function notMineSent(body, msg) {
+    var W = D.COMPLETE;
+    clearDraft();
+    finished = true;   // W130: Back now leaves the page
+    app.textContent = '';
+    var junk = D.RECEIPT_JUNK + (body.receiptFrom ? ', and mark it “Not junk”.' : '.');
+    var card = h('div', { class: 'add-card' }, [h('h2', null, [h('span', { class: 'tick', 'aria-hidden': 'true', text: '✓' }), 'Sent to RIAC']),
+      h('div', { class: 'inner' }, [
+        h('p', { text: (body.receivedAt ? 'Received ' + fmtWhen(body.receivedAt) + '. ' : '') + W.notMineSent }),
+        body.receiptTo ? h('p', { class: 'add-receipt' }, [h('strong', { text: 'Receipt: ' }), 'emailed to ' + body.receiptTo + '.',
+          h('span', { class: 'receipt-note' }, body.receiptFrom ? ['It comes from ', h('strong', { text: body.receiptFrom }), '. ' + junk] : [junk])]) : null,
+        h('p', null, [h('strong', { text: 'What you sent: ' }), h('span', { class: 'about-tag', text: W.notMineWhat })]),
+        h('p', { class: 'copy-rows' }, [h('span', { class: 'pre', text: msg })]),
+        h('div', { class: 'add-actions' }, [h('a', { class: 'btn btn-navy', href: 'portal/', text: 'Back To Your Referrals' })])])]);
+    app.appendChild(card);
+    S = fresh();
+    var hd = card.querySelector('h2'); if (hd) { hd.setAttribute('tabindex', '-1'); hd.focus(); }
+  }
+  // A completion's or "not my case"'s refusal, in words (the rest as Send Us A New Case's)
+  function completeRefused(r) {
+    var W = D.COMPLETE, signIn = 'portal/#referral=' + encodeURIComponent(C ? C.ref : CREF);
+    if (r.status === 0) { sendMessage(['It may not have been sent: the connection failed. Check your connection and press Send again; it will not arrive twice.'], true); return; }
+    if (r.status === 401) { sendMessage(['You have been signed out. ', h('a', { href: signIn, text: 'Sign in again ›' }), ' Your answers are kept in this tab.'], true); return; }
+    if (r.status === 404) { sendMessage(refWords(D.REF_LINK.notYet, C.ref), true); return; }
+    if (r.status === 429) { sendMessage([W.tooMany], true); return; }
+    if (r.status === 503 && r.body.error === 'daily-limit') { showDailyLimit(); return; }
+    if (r.status === 503) { sendMessage([typeof r.body.message === 'string' && r.body.message.length < 300 ? r.body.message : W.notOpen], true); return; }
+    if (r.status === 400 && r.body.error === 'invalid') { workerErrors(r.body.fields || []); return; }
+    sendMessage(['It could not be sent just now. Please try again in a few minutes; it will not arrive twice.'], true);
   }
 
   // ---------- Steps 2 to 5 ---------------------------------------------------------------------------------------
@@ -1228,7 +1370,7 @@
   }
 
   function drawClient(q) {
-    heading(q, 'Your client', 'Their name as it appears on their documents, if you know it.');
+    heading(q, 'Your client', COMPLETE ? D.COMPLETE.clientHint : 'Their name as it appears on their documents, if you know it.');
     drawList(D.STEPS.client, q);
     q.appendChild(actions());
   }
@@ -1314,10 +1456,10 @@
 
   function drawDocuments(q) {
     heading(q, 'Documents', 'For each document, attach it now or say where it is. Files go only to the center.');
-    var bc = h('div', { class: 'bot-check', id: 'bot-check' });
+    var bc = h('div', { class: 'bot-check' + (COMPLETE ? ' none' : ''), id: 'bot-check' });
     q.appendChild(bc);
     var lim = S.batch && batchValid() ? S.batch : null;
-    q.appendChild(h('p', { class: 'limits', id: 'limits' }, lim ? limitsText(lim) : ['Checking that you are not a robot, then the file limits show here…']));
+    q.appendChild(h('p', { class: 'limits', id: 'limits' }, lim ? limitsText(lim) : [COMPLETE ? 'The file limits show here in a moment…' : 'Checking that you are not a robot, then the file limits show here…']));
     if (modeOf(receivingCentre()) === 'email') {
       q.appendChild(h('p', { class: 'desc', text: 'This center receives referrals by email, so the files travel inside the email. Larger files can be sent to the center directly after Send.' }));
     }
@@ -1495,8 +1637,9 @@
   function startBotCheck() {
     var box = document.getElementById('bot-check');
     if (!box) return;
-    if (batchValid()) { box.classList.add('done'); box.appendChild(h('p', { class: 'desc', text: '✓ Checked that you are not a robot.' })); pump(); return; }
-    if (batchInFlight) { box.appendChild(h('p', { class: 'desc', text: 'Checking…' })); return; }
+    if (batchValid()) { if (!COMPLETE) { box.classList.add('done'); box.appendChild(h('p', { class: 'desc', text: '✓ Checked that you are not a robot.' })); } pump(); return; }
+    if (batchInFlight) { if (!COMPLETE) box.appendChild(h('p', { class: 'desc', text: 'Checking…' })); return; }
+    if (COMPLETE) { onToken(null); return; }   // CS250 1: a completion's batch is made signed in, with no bot check
     loadTurnstile(function () {
       var target = document.getElementById('bot-check');
       if (!target || target.childElementCount) return;
@@ -1519,10 +1662,10 @@
   function onToken(token) {
     if (batchInFlight || batchValid()) return;
     batchInFlight = true;
-    var body = { turnstile: token };
-    if (S.route.outside || S.route.conflict) body.centre = S.route.centre;
-    if (!S.route.outside) body.county = S.route.county;
-    api('POST', '/v1/uploads', body).then(function (r) {
+    var body = COMPLETE ? { for: 'completion' } : { turnstile: token }, ps = COMPLETE ? portalSession() : null;
+    if (!COMPLETE && (S.route.outside || S.route.conflict)) body.centre = S.route.centre;
+    if (!COMPLETE && !S.route.outside) body.county = S.route.county;
+    api('POST', '/v1/uploads', body, ps ? { Authorization: 'Bearer ' + ps } : null).then(function (r) {
       batchInFlight = false;
       if (r.status === 201) {
         S.batch = { uploadId: r.body.uploadId, expiresAt: r.body.expiresAt, maxFiles: r.body.maxFiles, maxFileBytes: r.body.maxFileBytes,
@@ -1535,6 +1678,8 @@
         pump();
       } else if (r.status === 503 && r.body.error === 'daily-limit') {
         stopPending(); showDailyLimit();
+      } else if (COMPLETE && r.status === 401) {
+        stopPending(); setLimits(['You have been signed out. ', h('a', { href: 'portal/#referral=' + encodeURIComponent(C.ref), text: 'Sign in again ›' }), ' Your answers are kept in this tab.']);
       } else if (r.status === 403) {
         stopPending(); setLimits(['The check that you are not a robot did not pass. Please reload the page and try again.']);
       } else {
@@ -1645,6 +1790,10 @@
       anythingElse: clean(S.A.anythingElse)
     };
     if (r.criminal && S.charges.length) r.criminal.charges = S.charges.map(chargeOut);   // W101 1a: only when chosen
+    if (COMPLETE) {   // CS250 1 (contract draft 35): not asked of a completion, or "as RIAC has it"
+      delete r.county; delete r.centre; delete r.outOfRegionReason; delete r.outOfRegionNote; delete r.attorney;
+      delete r.client.firstName; delete r.client.lastName;
+    }
     var rap = docState('rap-sheet');
     if (rap.status === 'attached' || rap.status === 'sent-before') {
       r.rapSheetComplete = S.A.rapSheetComplete || null;
@@ -1669,6 +1818,13 @@
   function validate(sid, dry) {
     var errs = [];
     if (sid === 'county') {
+      if (COMPLETE) {   // CS250 1: "Is this your case?", then the case type (Yes) or what has changed (No)
+        var mine = S.A['complete.mine'];
+        if (!mine) errs.push({ id: fid('complete.mine') + '-0', wid: fid('complete.mine'), empty: true, text: 'answer' });
+        else if (mine === 'no') { if (!clean(S.A['complete.notMineWhy'])) errs.push({ id: fid('complete.notMineWhy'), empty: true, text: 'answer' }); }
+        else if (!caseType()) errs.push({ id: fid('case.caseType') + '-0', wid: fid('case.caseType'), empty: true, text: 'answer' });
+        return errs;
+      }
       if (!caseType()) errs.push({ id: fid('case.caseType') + '-0', wid: fid('case.caseType'), empty: true, text: 'answer' });   // W90 2
       if (!S.route.outside && !S.route.county) errs.push({ id: 'f-county', empty: true, text: 'county' });
       else if ((S.route.outside || S.route.conflict) && !S.route.centre) errs.push({ id: 'f-centre', empty: true, text: 'center' });
@@ -1760,14 +1916,18 @@
     var secs = [];
     var rc = receivingCentre();
     var words = countyWords();
-    var county = rowsFor(D.STEPS.county).concat([[words.label, S.route.outside ? words.outside : S.route.county || '—'], ['Center', centreOf(rc).name]]);
-    if (S.route.conflict) { county.push(['Reason for this center', 'The county’s own center has a conflict']); if (clean(S.A.outOfRegionNote)) county.push(['About the conflict', S.A.outOfRegionNote.trim()]); }
-    secs.push(['Case type & county', county, 0]);
-    secs.push(['About you', rowsFor(D.STEPS.about), 1]);
+    if (COMPLETE) {   // CS250 1: step 1 is "Your case"; no county, center or About you
+      secs.push([D.COMPLETE.stepName, [[D.COMPLETE.mine.label, 'Yes']].concat(rowsFor(D.STEPS.county)), 0]);
+    } else {
+      var county = rowsFor(D.STEPS.county).concat([[words.label, S.route.outside ? words.outside : S.route.county || '—'], ['Center', centreOf(rc).name]]);
+      if (S.route.conflict) { county.push(['Reason for this center', 'The county’s own center has a conflict']); if (clean(S.A.outOfRegionNote)) county.push(['About the conflict', S.A.outOfRegionNote.trim()]); }
+      secs.push(['Case type & county', county, 0]);
+      secs.push(['About you', rowsFor(D.STEPS.about), 1]);
+    }
     var court = rowsFor(D.STEPS.court);
     court.unshift(['How it is sent', S.sendAs === 'completed-form' ? 'A completed RIAC intake form, attached' : 'Answered on this form']);
     secs.push(['Court & case', court, 2]);
-    secs.push(['Client', rowsFor(D.STEPS.client), 3]);
+    secs.push(['Client', (COMPLETE && clean(C.r.clientName) ? [['Client', C.r.clientName.trim() + ' (' + D.COMPLETE.clientAsHeld + ')']] : []).concat(rowsFor(D.STEPS.client)), 3]);
     if (!skipped('immigration')) secs.push(['Immigration', rowsFor(D.STEPS.immigration), 4]);
     if (!skipped('casetype') && caseTypeInfo()) secs.push([caseTypeInfo().step, rowsFor(D.SECTIONS[caseType()] || []), 5]);
     if (!skipped('people')) {
@@ -1806,7 +1966,8 @@
     sheet.appendChild(h('div', { class: 'copy-head' }, [h('span', { class: 'mark' }, [h('img', { src: 'images/riac-mark.svg', alt: '' })]),
       h('span', { class: 'org' }, ['Regional Immigration Assistance Centers', h('small', { text: 'nyriac.com' })]), h('span', { class: 'ref' }, ref)]));
     var rc = receivingCentre();
-    sheet.appendChild(h('h2', { class: 'copy-title', text: (opts.sent && opts.sent.delivery === 'email' ? 'Referral emailed to ' : 'Referral to ') + centreOf(rc).name }));
+    sheet.appendChild(h('h2', { class: 'copy-title', text: COMPLETE ? D.COMPLETE.copyTitle.replace('{ref}', C.ref) + ', to ' + centreOf(rc).name
+      : (opts.sent && opts.sent.delivery === 'email' ? 'Referral emailed to ' : 'Referral to ') + centreOf(rc).name }));
     sheet.appendChild(h('p', { class: 'copy-sub', text: opts.sent
       ? 'Sent ' + fmtWhen(opts.sent.sentAt) + '.' + (opts.sent.receiptTo ? ' A receipt went to ' + opts.sent.receiptTo + '.' : '')
       : opts.daily ? 'Your answers, to print or save and send with the intake form.'
@@ -1864,15 +2025,16 @@
   function drawCheck(q) {
     heading(q, 'Review and send', null);
     q.appendChild(copySheet({}));
-    var check = batchValid() ? [] : [h('div', { class: 'bot-check', id: 'bot-check' }),
-      h('p', { class: 'limits', id: 'limits', text: pendingSend && pendingNote ? pendingNote : 'Before Send, one more check that you are not a robot.' })];
+    var check = batchValid() ? [] : [h('div', { class: 'bot-check' + (COMPLETE ? ' none' : ''), id: 'bot-check' }),
+      h('p', { class: 'limits', id: 'limits', text: pendingSend && pendingNote ? pendingNote : COMPLETE ? '' : 'Before Send, one more check that you are not a robot.' })];
     if (check.length) setTimeout(startBotCheck, 0);
     var c = centreOf(receivingCentre());
     var email = modeOf(receivingCentre()) === 'email';
     var waiting = sendWaiting();
     q.appendChild(h('div', { class: 'sendarea' }, [
       adviceFirst(),
-      h('p', null, email ? ['Once sent, this referral cannot be changed here. To add to it later, contact the center directly.']
+      h('p', null, COMPLETE ? [D.COMPLETE.sendNote[0], h('a', { href: 'portal/', text: D.COMPLETE.sendNote[1] }), D.COMPLETE.sendNote[2]]
+        : email ? ['Once sent, this referral cannot be changed here. To add to it later, contact the center directly.']
         : ['Once sent, this referral cannot be changed here. To add to it later, use ', h('a', { href: 'portal/', text: 'Your Referrals' }), '.'])]
       .concat(check, [
       h('div', { id: 'send-msg', 'aria-live': 'polite' }),
@@ -1898,7 +2060,7 @@
     }
     if (!batchValid() || busyFiles()) {
       pendingSend = true;
-      if (!batchValid()) { pendingNote = 'One more check that you are not a robot, then the referral is sent.'; renewBatch(); }
+      if (!batchValid()) { pendingNote = COMPLETE ? D.COMPLETE.ready : 'One more check that you are not a robot, then the referral is sent.'; renewBatch(); }
       else { render(); sendMessage(['Waiting for the files to finish uploading, then sending…']); }
       return;
     }
@@ -1919,13 +2081,15 @@
   function post(referral, tries) {
     var hd = { 'Idempotency-Key': S.send.key }, ps = portalSession();
     if (ps) hd.Authorization = 'Bearer ' + ps;
-    api('POST', '/v1/referrals', { uploadId: S.batch.uploadId, referral: referral }, hd).then(function (r) {
+    var path = COMPLETE ? '/v1/portal/referrals/' + encodeURIComponent(C.ref) + '/completions' : '/v1/referrals';
+    api('POST', path, COMPLETE ? { uploadId: S.batch.uploadId, completion: referral } : { uploadId: S.batch.uploadId, referral: referral }, hd).then(function (r) {
       if (r.status === 201) { sending = false; sent(r.body); return; }
-      if (r.status === 429 && tries < 6) { sendMessage(['Sending…']); setTimeout(function () { post(referral, tries + 1); }, Math.max(1, r.retryAfter || 5) * 1000); return; }
+      if (r.status === 429 && tries < 6 && !(COMPLETE && (r.retryAfter || 0) > 30)) { sendMessage(['Sending…']); setTimeout(function () { post(referral, tries + 1); }, Math.max(1, r.retryAfter || 5) * 1000); return; }
       sending = false; render();
       if (r.status === 0) { sendMessage(['Your referral may not have been sent: the connection failed. Check your connection and press Send again; it will not arrive twice.'], true); return; }
       if (r.status === 400 && expired(r.body)) { pendingSend = true; pendingNote = 'The upload had expired. One more check that you are not a robot, then the files and the referral are sent again.'; renewBatch(); return; }
       if (r.status === 400 && r.body.error === 'invalid') { workerErrors(r.body.fields || []); return; }
+      if (COMPLETE && ([401, 404, 429].indexOf(r.status) !== -1 || (r.status === 503 && r.body.error !== 'daily-limit'))) { completeRefused(r); return; }
       // Two refusals share 413: the files too large for a centre reached by email, and the answers too long (W-Q03)
       if (r.status === 413 && ((r.body.fields || [])[0] || {}).problem === 'too-large-for-email') {
         sendMessage([PROBLEMS['too-large-for-email'] + ' ', h('a', { href: '#', class: 'err-link', on: { click: function (ev) { ev.preventDefault(); go(STEP_IDS.indexOf('documents')); } } },
@@ -2013,16 +2177,22 @@
   function sent(r) {
     var code = receivingCentre(), c = centreOf(code);
     var email = r.delivery === 'email';
-    var sheetData = { reference: r.reference, sentAt: r.sentAt, receiptTo: r.receiptTo, delivery: r.delivery };
+    var sheetData = { reference: r.reference, sentAt: r.sentAt || r.receivedAt, receiptTo: r.receiptTo, delivery: r.delivery || 'system' };
     var sheet = copySheet({ sent: sheetData });
     clearDraft();
     finished = true;   // W130: Back now leaves the form, as it always did after Send
     var head = document.getElementById('page-title'), lede = document.getElementById('page-lede');
-    if (head) head.textContent = 'Referral Sent';
-    if (lede) lede.textContent = 'Your referral has gone to your regional center. Below is the full copy of what you sent.';
-    document.title = 'Referral Sent — RIAC';
+    if (head) head.textContent = COMPLETE ? D.COMPLETE.sentTitle : 'Referral Sent';
+    if (lede) lede.textContent = COMPLETE ? D.COMPLETE.sentLede : 'Your referral has gone to your regional center. Below is the full copy of what you sent.';
+    document.title = (COMPLETE ? D.COMPLETE.sentTitle : 'Referral Sent') + ' — RIAC';
+    var back = document.querySelector('.complete-back'); if (back) back.parentNode.removeChild(back);   // CS250 1: this page is now the only copy (Your Referrals opens in a new tab below)
     app.textContent = '';
-    var facts = [h('dt', { text: 'Reference' }), h('dd', { text: r.reference }), h('dt', { text: 'Sent' }), h('dd', { text: fmtWhen(r.sentAt) })];
+    var facts = [h('dt', { text: 'Reference' }), h('dd', { text: r.reference })];
+    if (COMPLETE) {   // CS250 1: the referral the answers complete, and the case
+      facts.push(h('dt', { text: 'For referral' }), h('dd', { text: r.completesReference || C.ref }));
+      if (r.caseNumber) facts.push(h('dt', { text: 'RIAC case no' }), h('dd', { text: String(r.caseNumber) }));
+    }
+    facts.push(h('dt', { text: 'Sent' }), h('dd', { text: fmtWhen(sheetData.sentAt) }));
     if (r.receiptTo) {   // W48 1: where the receipt comes from, and Junk (a new sender's receipts were junked in the trial)
       var junk = D.RECEIPT_JUNK + (r.receiptFrom ? ', and mark it “Not junk”.' : '.');
       facts.push(h('dt', { text: 'Receipt' }), h('dd', null, ['emailed to ' + r.receiptTo,
@@ -2047,17 +2217,17 @@
     }
     app.appendChild(card);
     app.appendChild(sheet);
-    printFooter(r.reference);
+    printFooter(r.reference, COMPLETE ? 'Answers' : 'Referral');
     S = fresh();
     Object.keys(FILES).forEach(function (k) { delete FILES[k]; });
     var hd = card.querySelector('h2'); if (hd) { hd.setAttribute('tabindex', '-1'); hd.focus(); }
   }
-  function printFooter(ref) {   // W30 1: "Referral R2-…" at the foot of every printed page
+  function printFooter(ref, label) {   // W30 1: "Referral R2-…" at the foot of every printed page
     var sheet = Array.prototype.filter.call(document.styleSheets, function (s) { return s.href && /referral\.css/.test(s.href); })[0];
     if (!sheet) return;
     try {
       // Letters, digits, hyphens and dots only: the dots are in the references made since CS157 2 (R2-11.17.26-327574)
-      sheet.insertRule('@page { @bottom-left { content: "Referral ' + String(ref).replace(/[^A-Za-z0-9.-]/g, '') + '"; font: 9pt "Source Sans 3", sans-serif; color: #5b6878; } }', sheet.cssRules.length);
+      sheet.insertRule('@page { @bottom-left { content: "' + (label || 'Referral') + ' ' + String(ref).replace(/[^A-Za-z0-9.-]/g, '') + '"; font: 9pt "Source Sans 3", sans-serif; color: #5b6878; } }', sheet.cssRules.length);
     } catch (e) { /* a browser without page margin boxes prints without the reference in the footer */ }
   }
 
@@ -2127,21 +2297,44 @@
 
   // ---------- Start ------------------------------------------------------------------------------------------------
 
-  render();
-  api('GET', '/v1/lists').then(function (r) {
-    if (r.status !== 200 || !r.body.counties) {
+  function cannotLoad() {
       app.textContent = '';
       app.appendChild(h('div', { class: 'result-card' }, [h('h2', { text: 'The form cannot load just now' }), h('div', { class: 'inner' }, [
         h('p', { text: 'Please try again in a few minutes, or send your regional center the intake form instead.' }), pdfButtons(),
         h('p'), h('a', { href: 'contact.html', text: 'Find your RIAC ›' })])]));
-      return;
-    }
-    LISTS = r.body;
+  }
+  function listsArrived(body) {
+    LISTS = body;
     LISTS.courts = LISTS.courts || {};
     LISTS.offices = LISTS.offices || [];
     if (S.batch && !batchValid()) S.batch = null;
-    takePrefill();
+    if (COMPLETE) prefillHeld(); else takePrefill();
     if (histWait) { var hw = histWait; histWait = null; if (live(hw)) { S.step = hw.refStep; save(); } }   // W130: Back pressed while loading
     render();
-  });
+  }
+  // CS250 1: a completion loads the attorney's own list beside the form's lists, and finds the referral there, never by
+  // asking the worker about the reference. Not signed in in this tab: the portal's sign-in, keeping the place (W131).
+  // Nothing to complete (the list's completion not "wanted" or "sent"): the referral's own page.
+  function completeNote(kids) { app.textContent = ''; app.appendChild(h('div', { class: 'empty-note' }, kids)); }
+  function startComplete() {
+    if (!CREF) { completeNote([D.COMPLETE.noLink]); return; }
+    var ps = portalSession(), signIn = 'portal/#referral=' + encodeURIComponent(CREF);
+    if (!ps) { location.replace(signIn); return; }
+    Promise.all([api('GET', '/v1/lists'), api('GET', '/v1/portal/referrals', null, { Authorization: 'Bearer ' + ps })]).then(function (x) {
+      var lists = x[0], mine = x[1];
+      if (mine.status === 401) { location.replace(signIn); return; }
+      if (lists.status !== 200 || !lists.body.counties || mine.status !== 200) { cannotLoad(); return; }
+      var r = (mine.body.referrals || []).filter(function (y) { return y && y.reference === CREF; })[0];
+      if (!r) { completeNote(refWords(D.REF_LINK.notYet, CREF)); return; }
+      if (r.completion !== 'wanted' && r.completion !== 'sent') { location.replace('portal/add.html#' + encodeURIComponent(CREF)); return; }
+      var centre = CREF.split('-')[0];
+      if (!(lists.body.centres || []).some(function (c) { return c.code === centre && c.mode === 'system'; })) { completeNote([D.COMPLETE.notOpen]); return; }
+      C = { ref: CREF, centre: centre, r: r };
+      listsArrived(lists.body);
+    });
+  }
+
+  render();
+  if (COMPLETE) startComplete();
+  else api('GET', '/v1/lists').then(function (r) { if (r.status !== 200 || !r.body.counties) { cannotLoad(); return; } listsArrived(r.body); });
 })();
