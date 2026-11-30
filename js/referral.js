@@ -56,15 +56,16 @@
       return s;
     } catch (e) { return null; }
   }
-  var saveTimer = null;
+  var saveTimer = null, finished = false;   // finished: sent, so nothing more is saved
   function save() {
     clearTimeout(saveTimer);
+    if (finished) return;   // sent: nothing is kept (a save queued before Send once wrote the answers back, found with W136)
     saveTimer = setTimeout(function () {
       S.at = Date.now();
       try { sessionStorage.setItem(CFG.draftKey, JSON.stringify(S)); } catch (e) { /* storage full or blocked: carry on */ }
     }, 250);
   }
-  function clearDraft() { try { sessionStorage.removeItem(CFG.draftKey); } catch (e) { /* ignore */ } }
+  function clearDraft() { clearTimeout(saveTimer); try { sessionStorage.removeItem(CFG.draftKey); } catch (e) { /* ignore */ } }
 
   // ---------- Small DOM helpers (user text always goes in as text, never as HTML) ------------------------------
 
@@ -1975,7 +1976,7 @@
     var email = r.delivery === 'email';
     var sheetData = { reference: r.reference, sentAt: r.sentAt, receiptTo: r.receiptTo, delivery: r.delivery };
     var sheet = copySheet({ sent: sheetData });
-    clearDraft();
+    finished = true; clearDraft();
     var head = document.getElementById('page-title'), lede = document.getElementById('page-lede');
     if (head) head.textContent = 'Referral Sent';
     if (lede) lede.textContent = 'Your referral has gone to your regional center. Below is the full copy of what you sent.';
@@ -1991,7 +1992,10 @@
     var acts = print;
     if (!email) {   // W114 2: Your Referrals under Print, one size; a new tab, so this page (the only copy) stays open
       var sym = symbol('advisory'); sym.className = 'tile-sym';
-      acts = h('div', { class: 'copy-acts' }, [print, h('a', { class: 'btn go-portal', href: 'portal/', target: '_blank', rel: 'noopener',
+      // W136 (b), the owner's pick: sent signed in, the new tab opens with a copy of this tab's sign-in ("opener" copies
+      // the tab's sessionStorage; "noopener", and no rel at all, copy nothing), so it does not ask again. The portal
+      // drops its link back to this tab on load. Not signed in, it asks to sign in, as before.
+      acts = h('div', { class: 'copy-acts' }, [print, h('a', { class: 'btn go-portal', href: 'portal/', target: '_blank', rel: portalSession() ? 'opener' : 'noopener',
         'aria-label': 'Go To Your Referrals (opens in a new tab)' }, [sym, 'Go To Your Referrals'])]);
     }
     var card = h('div', { class: 'sent-card' }, [h('h2', null, [h('span', { class: 'tick', 'aria-hidden': 'true', text: '✓' }), (email ? 'Emailed to ' : 'Sent to ') + c.short]),
