@@ -52,7 +52,7 @@
 .btn.so-clear { background: #fff; color: var(--bad); border: 1px solid var(--bad); }
 .btn.so-clear:hover { background: #fbeeee; }
 @media (max-width: 760px) { .so-ask { display: block; } .so-btns { margin-top: .8rem; } }
-@media (max-width: 600px) { .so-btns { grid-template-columns: 1fr; } .so-btns .btn-navy { order: -1; } }   /* the safe button on top, as Back and Next */
+@media (max-width: 600px) { .so-btns { grid-template-columns: 1fr; } }   /* the row's order kept: Keep on top, Clear (the final step) at the foot */
 
 /* ---------- One step's questions ---------- */
 
@@ -568,6 +568,12 @@ textarea.inbox:not(:placeholder-shown) + .inbox-hint { visibility: hidden; }
 .sendarea p { font-size: var(--fs-small); margin: 0; }
 .sendarea .btn { height: 2.6rem; display: inline-flex; align-items: center; justify-content: center; font-size: var(--fs-base); white-space: normal; }
 .sendarea .bot-check, .sendarea .limits { margin: 0; }   /* W77 1: the renewed check and its note beside Send */
+/* The owner's rule (30 November 2026): the final step goes last, at the right. Back at the left as on every step, Send
+   filling the rest of the row (W29 1's wide button); on a phone Back over Send, both full width */
+.send-row { display: flex; gap: .7rem; }
+.send-row .btn-plain { flex: none; min-width: 10rem; }
+.send-row #send-btn { flex: 1 1 auto; }
+@media (max-width: 600px) { .send-row { flex-direction: column; } .send-row .btn { width: 100%; } }
 
 /* W32 1: "Before You Receive RIAC Advice" above Send, in the featured advisory card's orange, a row for each warning
    with its advisory's symbol beside it; two across on a computer. */
@@ -644,7 +650,7 @@ textarea.inbox:not(:placeholder-shown) + .inbox-hint { visibility: hidden; }
   .pair { grid-template-rows: none; }
   .pair > .field { grid-row: auto; grid-template-rows: none; display: block; }
   .tiles { grid-auto-flow: row; }
-  .ref-actions { flex-direction: column-reverse; }
+  .ref-actions { flex-direction: column; }   /* the owner's rule (30 November 2026): the row's order kept, Next at the foot */
   .ref-actions .btn { width: 100%; }
   .pills4, .pills4.three { grid-template-columns: 1fr 1fr; }
   .files li { grid-template-columns: 1fr auto; }
@@ -946,7 +952,7 @@ mark { background: #fff3a8; color: inherit; padding: 0 .05em; }
   .list-show { grid-template-columns: 1fr 1fr; }
   .list-show .all { grid-column: 1 / -1; }
   .add-doc { grid-template-columns: 1fr; }
-  .add-actions { flex-direction: column-reverse; }
+  .add-actions { flex-direction: column; }   /* the owner's rule (30 November 2026): the row's order kept, Send To RIAC at the foot */
   .which { grid-template-columns: 1fr; }
   /* W61 a (the owner): on a phone each kind of document is a box of its own, its name in a band, as on the form's
      Documents step (W28), so the kinds no longer run together */
