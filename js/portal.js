@@ -169,6 +169,15 @@
   // already signed in elsewhere is never jumped to it later.
   var OPEN_KEY = 'riac_portal_open', refNow = false, leaving = false;
   var OPENING_KEY = 'riac_portal_opening';   // this tab is opening the referral from a link (sessionStorage), for its message
+  // W136 (b): opened by the form's Go To Your Referrals after a signed-in Send, this tab starts with a copy of that tab's
+  // sessionStorage (the sign-in). Drop the link back to that tab, and any referral it was opening, which is not this tab's.
+  if (window.opener) {
+    try {
+      sessionStorage.removeItem(OPENING_KEY);
+      Object.keys(sessionStorage).forEach(function (k) { if (k.indexOf('riac-referral-draft') === 0) sessionStorage.removeItem(k); });   // a form's answers stay in its own tab
+    } catch (e) { /* none */ }
+    try { window.opener = null; } catch (e) { /* not settable here: nothing on this page uses it */ }
+  }
   var REF_RE = /^R\d{1,2}-(\d{6}|\d{2}\.\d{2}\.\d{2})-\d{6}$/;   // the worker's isReference
   function takeRefLink() {
     var m = location.hash.match(/^#referral=(.*)$/);

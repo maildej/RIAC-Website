@@ -323,7 +323,8 @@ every key and code the pages send.
   twice.
 - **The portal** keeps its session in the browser tab only (`sessionStorage`, since 20 October 2026, security review
   CS5 finding 8; it was a cookie for `/portal/`), so it is sent nowhere and ends when the tab closes: a portal page
-  opened in a new tab asks to sign in again ("Send RIAC An Update" opens in the same tab); the sign-in link's token comes after `#`, is read
+  opened in a new tab asks to sign in again ("Send RIAC An Update" opens in the same tab; the one exception is Go To
+  Your Referrals after a signed-in Send, which hands the new tab a copy of the sign-in, W136 (b)); the sign-in link's token comes after `#`, is read
   and cleared from the address bar at once, and works only with the secret this browser kept when it asked.
 - **Each page has a security policy** (a `<meta>` Content-Security-Policy) allowing scripts only from this site and
   Cloudflare's check, and connections only to the worker's two addresses (the live one and `localhost:8789` for
@@ -1337,7 +1338,8 @@ every key and code the pages send.
   navy with cream words and the Your Referrals card's symbol (`i-advisory`) in a small cream circle, as Send Us A New
   Case in the portal (W104 A1). **No words are added**: the box's sentence is unchanged. **It opens the portal in a new
   tab** (`target="_blank"`, a screen reader hears "(opens in a new tab)"), so the page after Send, the attorney's only
-  copy, stays open; the new tab asks to sign in, as any portal page opened in a new tab. **Only for a centre on the
+  copy, stays open; the new tab asks to sign in, as any portal page opened in a new tab (since W136 (b), not when the
+  referral was sent signed in: the new tab then opens signed in). **Only for a centre on the
   system** (`delivery` "system"): a referral emailed to a centre never appears in Your Referrals, so that card keeps
   Print alone and its note. On the smallest phones (360 px or less) the two buttons' words may wrap, balanced, the pair
   still one size, rather than run past the box. A new referral usually shows in the portal within a few minutes (the
@@ -1592,6 +1594,19 @@ every key and code the pages send.
   details of referrals sent unsigned only after this is live, so no attorney is left with a bare card before they can
   send signed in. **Live since 25 November 2026** (the owner's "Yes, publish": `main` f7a4d38, Pages run 148; checked on
   nyriac.com: the three changed files served as published, the form drawing); RR and RW told.
+- **W136 (b), the owner's pick** (30 November 2026; his signed-in test through RW: Go To Your Referrals after Send made
+  him sign in again, and he asked whether the portal had timed him out; it had not): **after a Send made signed in to the
+  portal in this tab, Go To Your Referrals opens the portal in its new tab already signed in.** The link is
+  `rel="opener"` only then: a new tab opened that way starts with a copy of this tab's `sessionStorage` (the sign-in);
+  `rel="noopener"`, and no `rel` at all (browsers now treat `target="_blank"` as noopener), copy nothing, so not signed
+  in it asks to sign in, as before. The portal, opened that way, drops `window.opener` and anything of the form's
+  (`riac_portal_opening`, any `riac-referral-draft…`). The sign-in then lives in the two tabs, each ending when it
+  closes, 12 hours at most as before, still sent only to the worker: a widening of CS5 finding 8's "this tab only",
+  chosen knowingly. Nothing on screen changes. **Found with it, an older fault:** a save queued just before Send (the
+  form saves 250 ms after a change) wrote the answers back into the tab after Send had cleared them, so a reload after
+  Send still held them; `clearDraft()` now cancels it and nothing is saved once sent. Chosen over the same tab with a
+  line to print first ("a") and keeping the new tab with the button saying you will be asked to sign in ("c"). Check
+  `tests\w136-check.mjs` (44, 1360 and 390 px, signed in and not).
 - **All guidance is in italics** (the owner's instruction, 18 October 2026): every piece of grey
   guidance on the form, inside the boxes and out, the length notes, "Select any which apply" and
   the step hints included. Inside a box, the example and the instruction are then told apart by
@@ -1855,6 +1870,17 @@ reasoning, is rule 10 of `CLAUDE.md` in `maildej/RIAC-Airtable`.
   COMPLETION_BASES after the live step and Dan's yes). Check `tests\cs250-check.mjs` (116); pictures
   `riac-handover\W\design\cs250c\` (`tests\cs250c-shots.mjs`). A second review was started at 12:20 PM; if its report is
   not in `open-decisions.md`, review 5634c23 again before publishing. Mockup `design\cs250\` (`tests\cs250-shots.mjs`).
+- **Also held on this branch, 30 November 2026 (afternoon), from Dan's signed-in test relayed by RW:** the final step
+  last (376f92c; Dan's every-chat rule relayed by the dispatcher as D95: "the final step (Submit, Send, Confirm, Yes,
+  Agree) goes last, at the right; in a box, at its bottom right; wrapped on a phone, the row keeps its order": Review and
+  send's Back then Send, Start over's Keep then Clear, on a phone Back over Next and Cancel over Send To RIAC;
+  `tests\final-step-check.mjs` 68; to go into Design rules when published) and **W136 (b)** (see Settled). **Mockups out,
+  waiting for Dan's picks** (`open-decisions.md`, 30 November): **W132** the Your Referrals card (1 the ruled grid,
+  recommended; 2 labels over values; both without the 12-hours line, the buttons centred), **W133** the form opened from
+  Send Us A New Case (1 a trace bar "‹ Back To Your Referrals" with "✓ Signed in as …", recommended; 2 a line at step 1),
+  **W134** Review and send read as a receipt (1 a pinned "Not sent yet" bar and a stamp on the copy, recommended; 2 Send
+  above the answers), **W135** the wait for a new referral (1 "It may take up to 20 minutes to appear there." under Go To
+  Your Referrals, recommended; 2 also a "Just sent" line on Your Referrals). Pictures `design\w132\`, `design\w134\`.
 - **Security review SR2 (26 November 2026)**: report in `RIAC Parked Tweaks\Security review 26 Nov 2026\SR2 findings.md`
   on the desktop. The website's part:
   - **High, R2-D5-V1, the owner's to do in Netlify:** the Netlify site behind the admin page's GitHub sign-in (its name is

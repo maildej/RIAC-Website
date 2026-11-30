@@ -74,12 +74,13 @@
   var saveTimer = null;
   function save() {
     clearTimeout(saveTimer);
+    if (finished) return;   // sent: nothing is kept (a save queued before Send once wrote the answers back, found with W136)
     saveTimer = setTimeout(function () {
       S.at = Date.now();
       try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify(S)); } catch (e) { /* storage full or blocked: carry on */ }
     }, 250);
   }
-  function clearDraft() { try { sessionStorage.removeItem(DRAFT_KEY); } catch (e) { /* ignore */ } }
+  function clearDraft() { clearTimeout(saveTimer); try { sessionStorage.removeItem(DRAFT_KEY); } catch (e) { /* ignore */ } }
 
   // ---------- Small DOM helpers (user text always goes in as text, never as HTML) ------------------------------
 
@@ -2220,7 +2221,10 @@
     var acts = print;
     if (!email) {   // W114 2: Your Referrals under Print, one size; a new tab, so this page (the only copy) stays open
       var sym = symbol('advisory'); sym.className = 'tile-sym';
-      acts = h('div', { class: 'copy-acts' }, [print, h('a', { class: 'btn go-portal', href: 'portal/', target: '_blank', rel: 'noopener',
+      // W136 (b), the owner's pick: sent signed in, the new tab opens with a copy of this tab's sign-in ("opener" copies
+      // the tab's sessionStorage; "noopener", and no rel at all, copy nothing), so it does not ask again. The portal
+      // drops its link back to this tab on load. Not signed in, it asks to sign in, as before.
+      acts = h('div', { class: 'copy-acts' }, [print, h('a', { class: 'btn go-portal', href: 'portal/', target: '_blank', rel: portalSession() ? 'opener' : 'noopener',
         'aria-label': 'Go To Your Referrals (opens in a new tab)' }, [sym, 'Go To Your Referrals'])]);
     }
     var card = h('div', { class: 'sent-card' }, [h('h2', null, [h('span', { class: 'tick', 'aria-hidden': 'true', text: '✓' }), (email ? 'Emailed to ' : 'Sent to ') + c.short]),
