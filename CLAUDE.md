@@ -10,7 +10,9 @@ The owner of this project is not a developer and knows little about web design o
 - When something requires action outside this folder (GitHub, Wix), give exact click-by-click steps.
 - **Show a mockup before building anything visible**, with the options side by side and a
   recommendation, and offer improvements as suggestions. Build only once the owner has chosen;
-  publishing to `main` then waits for a separate yes. A proposal copy of the site outside the
+  once built and checked it is published to `main` without asking again (the owner, 30 November 2026: whether to
+  publish completed work "is not really a decision I need to make"); ask only on a real decision (the hard launch, a
+  condition he set, a change that came out different from his pick). A proposal copy of the site outside the
   repository, served on its own local port beside the current site, works well.
 - When the owner follows a session from their phone (Remote Control), local preview links do not
   reach them: send screenshots into the chat, at phone width and full size.
@@ -252,6 +254,13 @@ repository), without sharing any of their code.
 - **Never a pill directly above or below plain left-aligned text** (the owner, 26 October 2026, with W95 2c: "a general
   design problem"): with the pill's edge on the text's edge its words look indented, with its words on the text's edge
   the pill looks off to the left, and splitting the difference looks wrong too. Make both pills, or keep them apart.
+- **The final step goes last, at the right** (the owner's every-chat rule, 30 November 2026, relayed by the dispatcher
+  as D95): in a row of buttons the one that completes (Send, Submit, Confirm, Yes, Agree) is last and at the right, Back
+  or Cancel before it; in a box, at its bottom right; wrapped on a phone, the row keeps its order, the final step at the
+  foot. So a step's Back then Next, Review and send's Back then Send, Start over's Keep My Answers then Clear Every
+  Answer, Send RIAC a message's Cancel then Send To RIAC. Rows with no final step (Send Us A New Case over Sign Out,
+  Print over Go To Your Referrals) and answer pills (Yes / No / Unknown) are not affected. Check
+  `tests\final-step-check.mjs`. Live since 30 November 2026 (`main` 038d3c2).
 - **Symbols** (`images/symbols.svg`) are drawn for this site: solid navy shapes with one orange
   detail, on a 48-unit square. The navy follows the text colour; the cream and orange come from
   `--icon-fill` and `--icon-accent`, which `.symbol` sets. A page shows one with
@@ -266,8 +275,9 @@ repository), without sharing any of their code.
 Attorneys will send a new case through a form on this site, and sign in to an attorney portal
 to see their referrals and add to them. Both were designed and then built (on the owner's "build", 18 October
 2026) by the chats "Website - [W] nyriac.com referral and portal pages (Local)" and its successor "…, continued
-(Local)"; the owner's decisions on them are coded W1, W2 and so on. **Nothing is pushed to `main` before the owner
-says yes to that push: merging is what publishes it.**
+(Local)"; the owner's decisions on them are coded W1, W2 and so on. **Pushing to `main` is what publishes it**; since 30
+November 2026 finished, checked work the owner picked goes without a separate yes (see About the owner), the hard
+launch excepted.
 
 ⚠️ **The pages send to a private worker** (a small program on Cloudflare), never straight into
 the database. The worker is built in a private repository. This repository is public, so
@@ -1589,6 +1599,22 @@ every key and code the pages send.
   details of referrals sent unsigned only after this is live, so no attorney is left with a bare card before they can
   send signed in. **Live since 25 November 2026** (the owner's "Yes, publish": `main` f7a4d38, Pages run 148; checked on
   nyriac.com: the three changed files served as published, the form drawing); RR and RW told.
+- **W136 (b), the owner's pick** (30 November 2026; his signed-in test through RW: Go To Your Referrals after Send made
+  him sign in again, and he asked whether the portal had timed him out; it had not): **after a Send made signed in to the
+  portal in this tab, Go To Your Referrals opens the portal in its new tab already signed in.** The link is
+  `rel="opener"` only then: a new tab opened that way starts with a copy of this tab's `sessionStorage` (the sign-in);
+  `rel="noopener"`, and no `rel` at all (browsers now treat `target="_blank"` as noopener), copy nothing, so not signed
+  in it asks to sign in, as before. The portal, opened that way, drops `window.opener` and anything of the form's
+  (`riac_portal_opening`, any `riac-referral-draft…`). The sign-in then lives in the two tabs, each ending when it
+  closes, 12 hours at most as before, still sent only to the worker: a widening of CS5 finding 8's "this tab only",
+  chosen knowingly. Nothing on screen changes. **Found with it, an older fault:** a save queued just before Send (the
+  form saves 250 ms after a change) wrote the answers back into the tab after Send had cleared them, so a reload after
+  Send still held them; `clearDraft()` now cancels it and nothing is saved once sent. Chosen over the same tab with a
+  line to print first ("a") and keeping the new tab with the button saying you will be asked to sign in ("c"). Check
+  `tests\w136-check.mjs` (44, 1360 and 390 px, signed in and not). **Live since 30 November 2026**,
+  with the final step last (`main` 8ad3ea3, Pages run 150; checked on nyriac.com: the three changed files served as
+  published, the form and the portal's sign-in drawing with no errors). On `main`, until W131 is published, the portal
+  drops only the form's drafts (`riac_portal_opening` is W131's).
 - **All guidance is in italics** (the owner's instruction, 18 October 2026): every piece of grey
   guidance on the form, inside the boxes and out, the length notes, "Select any which apply" and
   the step hints included. Inside a box, the example and the instruction are then told apart by
