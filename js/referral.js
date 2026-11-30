@@ -794,9 +794,11 @@
       on: { keydown: function (ev) { if (ev.key === 'Escape') keep(); } } }, [
       h('p', { class: 'so-words' }, [h('strong', { id: 'so-q', text: 'Clear every answer and start again?' }),
         h('span', { id: 'so-d', text: 'Every step is emptied, and any files attached are removed. This cannot be undone.' })]),
+      // The owner's rule (30 November 2026): the final step (here Clear, the Yes) goes last, at the right; on a phone,
+      // last at the foot. The focus still goes to Keep My Answers.
       h('div', { class: 'so-btns' }, [
-        h('button', { type: 'button', class: 'btn so-clear', on: { click: startOver } }, ['Clear Every Answer']),
-        h('button', { type: 'button', class: 'btn btn-navy', id: 'so-keep', on: { click: keep } }, ['Keep My Answers'])])]);
+        h('button', { type: 'button', class: 'btn btn-navy', id: 'so-keep', on: { click: keep } }, ['Keep My Answers']),
+        h('button', { type: 'button', class: 'btn so-clear', on: { click: startOver } }, ['Clear Every Answer'])])]);
   }
   function startOver() {
     Object.keys(XHRS).forEach(function (id) { var x = XHRS[id]; x.onload = x.onerror = x.onabort = null; x.abort(); });
@@ -1831,8 +1833,11 @@
         : ['Once sent, this referral cannot be changed here. To add to it later, use ', h('a', { href: 'portal/', text: 'Your Referrals' }), '.'])]
       .concat(check, [
       h('div', { id: 'send-msg', 'aria-live': 'polite' }),
-      h('button', { type: 'button', class: 'btn btn-navy', id: 'send-btn', disabled: waiting, on: { click: send } }, [waiting ? 'Sending…' : 'Send To ' + c.short + ' ›']),
-      h('button', { type: 'button', class: 'btn btn-plain', on: { click: function () { go(nextIndex(S.step, -1)); } } }, ['‹ Back'])])));
+      // The owner's rule (30 November 2026): the final step goes last, at the right. Back at the left, as on every
+      // step, and Send filling the rest of the row; on a phone Back over Send, the row's order kept.
+      h('div', { class: 'send-row' }, [
+        h('button', { type: 'button', class: 'btn btn-plain', on: { click: function () { go(nextIndex(S.step, -1)); } } }, ['‹ Back']),
+        h('button', { type: 'button', class: 'btn btn-navy', id: 'send-btn', disabled: waiting, on: { click: send } }, [waiting ? 'Sending…' : 'Send To ' + c.short + ' ›'])])])));
   }
 
   function sendMessage(kids, bad) {
