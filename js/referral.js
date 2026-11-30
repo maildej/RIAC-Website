@@ -35,7 +35,7 @@
   // ---------- State --------------------------------------------------------------------------------------------
 
   function fresh() {
-    return { v: 1, step: 0, visited: 0, A: {}, sendAs: 'questions',
+    return { v: 1, id: uuid(), step: 0, visited: 0, A: {}, sendAs: 'questions',
       route: { county: null, outside: false, conflict: false, centre: null, note: '' },
       people: [], charges: [], adding: {}, docs: {}, batch: null, send: null, iceAuto: false, icePrev: null, dobParts: {} };
   }
@@ -804,6 +804,7 @@
     pendingSend = false; pendingNote = null; chargeQuery = ''; pickQuery = {}; asking = false;
     clearTimeout(saveTimer); clearDraft();
     S = fresh();
+    histPush(0);   // W130: a new draft, so the steps before Start over are passed over
     go(0);
   }
 
@@ -876,11 +877,14 @@
   // bar, Change, a link from a refusal), rather than leaving the form. Each step reached is an entry in the tab's history,
   // with no change to the address; Back and Forward draw the step that entry holds, but never one not reached yet,
   // skipped, or past a stop (the step bar's rule). After Send there is no step to go back to, so Back leaves the form, as
-  // it always did. refN counts the form's entries, so that leaving knows how far to go.
-  var histN = 0, finished = false;
+  // it always did. refN counts the form's entries, so that leaving knows how far to go; refId names the draft (S.id), so
+  // the entries of a draft since cleared (Start over, a reload after Send) are passed over, as are steps no longer open
+  // (the upload way chosen since, or a stop), in the direction of travel. While the referral is being sent, Back is undone
+  // so the outcome is shown on Review and send.
+  var histN = 0, finished = false, histWait = null;
   function histPush(i) {
     histN++;
-    try { history.pushState({ refStep: i, refN: histN }, ''); } catch (e) { /* history unavailable: Back leaves, as before */ }
+    try { history.pushState({ refStep: i, refN: histN, refId: S.id }, ''); } catch (e) { /* history unavailable: Back leaves, as before */ }
   }
   function reachable(i) {
     var stop = stopped();
@@ -889,23 +893,25 @@
     while (i > 0 && skipped(STEP_IDS[i])) i--;
     return Math.max(i, 0);
   }
+  function live(st) { return st.refId === S.id && reachable(st.refStep) === st.refStep; }
+  if (!S.id) { S.id = uuid(); save(); }   // a draft from before the history kept its steps
   try {
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';   // go() puts the step at the top itself
     var hs = history.state;
     histN = hs && typeof hs.refN === 'number' ? hs.refN : 0;   // a reload keeps its place in the tab's history
-    history.replaceState({ refStep: S.step, refN: histN }, '');
+    history.replaceState({ refStep: S.step, refN: histN, refId: S.id }, '');
   } catch (e) { /* history unavailable */ }
   window.addEventListener('popstate', function (e) {
     var st = e.state;
-    if (!st || typeof st.refStep !== 'number' || !LISTS) return;   // a jump within the page (#…), or still loading
-    var was = histN;
+    if (!st || typeof st.refStep !== 'number') return;   // a jump within the page (#…), not a step
+    var was = histN, back = (st.refN || 0) < was;
+    if (sending) { if (st.refN !== was) { if (back) history.forward(); else history.back(); } return; }
     histN = st.refN || 0;
     if (finished) { history.go(-(histN + 1)); return; }
-    var i = reachable(st.refStep);
-    if (i !== S.step) go(i, true);
-    else if (i !== st.refStep) {   // an entry with nothing to show now (from before Start over, say): pass over it
-      if (histN < was) history.back(); else if (histN > was) history.forward();
-    }
+    if (!LISTS) { histWait = st; return; }   // still loading: drawn once the lists arrive
+    pendingSend = false; pendingNote = null;   // Send was waiting (files, the check): pressed again on return
+    if (!live(st)) { if (back) history.back(); else if (histN > was) history.forward(); return; }
+    if (st.refStep !== S.step) go(st.refStep, true);
   });
 
   // W31, the owner's change: an answer still to give is outlined in red, with no words; only an answer that is there
@@ -2135,6 +2141,7 @@
     LISTS.offices = LISTS.offices || [];
     if (S.batch && !batchValid()) S.batch = null;
     takePrefill();
+    if (histWait) { var hw = histWait; histWait = null; if (live(hw)) { S.step = hw.refStep; save(); } }   // W130: Back pressed while loading
     render();
   });
 })();

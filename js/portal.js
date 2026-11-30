@@ -165,7 +165,9 @@
   // hour; it is taken out once used and on signing out. The referral is found in the attorney's own list, never by asking
   // the worker about the reference, so trying references learns nothing. One jump, and the referral's page already has
   // "‹ Back To Your Referrals", so no trace bar (CS220 3).
-  var OPEN_KEY = 'riac_portal_open';
+  // The place is used only by the list that follows the link on this page, or a sign-in just made (refNow), so a tab
+  // already signed in elsewhere is never jumped to it later.
+  var OPEN_KEY = 'riac_portal_open', refNow = false, leaving = false;
   var OPENING_KEY = 'riac_portal_opening';   // this tab is opening the referral from a link (sessionStorage), for its message
   var REF_RE = /^R\d{1,2}-(\d{6}|\d{2}\.\d{2}\.\d{2})-\d{6}$/;   // the worker's isReference
   function takeRefLink() {
@@ -176,6 +178,7 @@
     try { ref = decodeURIComponent(m[1]); } catch (e) { /* mangled: ignored */ }
     if (!REF_RE.test(ref)) return false;   // anything else is ignored, and the page opens as usual
     try { localStorage.setItem(OPEN_KEY, JSON.stringify({ reference: ref, at: Date.now() })); } catch (e) { /* storage blocked: the list opens */ }
+    refNow = true;
     return true;
   }
   function heldRef() {   // the reference kept from a link in the last hour, or null (an older one is forgotten)
@@ -291,7 +294,7 @@
       busy = true; btn.disabled = true; btn.textContent = 'Signing In…';
       api('POST', '/v1/portal/session', { code: code, browserSecret: secret }).then(function (r) {
         busy = false; btn.disabled = false; btn.textContent = 'Sign In';
-        if (r.status === 200 && r.body.session) { signedIn(); setSession(r.body.session); list(); return; }
+        if (r.status === 200 && r.body.session) { signedIn(); setSession(r.body.session); refNow = true; list(); return; }
         // W129 2 (26 November 2026; SR2's R2-D3-3, contract draft 32): the worker answers every refused code alike, wrong
         // or no longer usable, so a stranger cannot tell whether an address uses the portal; one message, the box usable
         // (a stray code-expired the same). It was W113 1's two, "not right" and "expired", the second greying the box.
@@ -331,7 +334,7 @@
         app.appendChild(h('p', { class: 'under-card', text: 'RIAC could not be reached just now. Please open the link in your email again in a minute or two: it still works.' }));
         return;
       }
-      if (r.status === 200 && r.body.session) { signedIn(); setSession(r.body.session); list(); }
+      if (r.status === 200 && r.body.session) { signedIn(); setSession(r.body.session); refNow = true; list(); }
       else { forget(); linkInvalid(); }
     });
     return true;
@@ -458,10 +461,12 @@
     api('GET', '/v1/portal/referrals').then(function (r) {
       if (r.status === 401) { signInCard('', 'You have been signed out. Please sign in again.'); return; }
       if (r.status !== 200) { clear(); app.appendChild(h('div', { class: 'empty-note', text: 'Your referrals cannot be shown just now. Please try again in a few minutes.' })); return; }
-      var ref = heldRef();
-      if (ref) {   // W131: signed in with a place kept: the referral opens as a step after Your Referrals, so Back returns here
+      var ref = refNow ? heldRef() : null;
+      refNow = false;
+      if (ref) {   // W131: signed in with a place kept: the referral opens as a step after Your Referrals
         dropRef();
         try { sessionStorage.setItem(OPENING_KEY, ref); } catch (e) { /* the page then gives the usual message if not found */ }
+        leaving = true;
         location.assign('add.html#' + encodeURIComponent(ref));
         return;
       }
@@ -885,5 +890,7 @@
     window.addEventListener('hashchange', function () {   // a link opened in a tab already showing this page
       if (takeRefLink()) list(); else fromLink();
     });
+    // W131: Back to this page, kept whole by the browser just as it went on to the referral, would show "Loading…" for ever
+    window.addEventListener('pageshow', function (e) { if (e.persisted && leaving) { leaving = false; list(); } });
   }
 })();
