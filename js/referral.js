@@ -679,12 +679,13 @@
     var what = h('span', { class: 'what', id: wid });
     if (c.typed) {
       what.appendChild(h('span', { class: 'st', text: '“' + c.typed + '”' }));
+      what.appendChild(document.createTextNode(' '));
       what.appendChild(h('span', { class: 'note', text: CH.typedNote }));
     } else {
       what.appendChild(h('span', { class: 'st', text: (c.attempted && canAttempt(c) ? CH.attempted + ' ' : '') + chargeStatute(c) }));
       what.appendChild(document.createTextNode(' ' + chargeName(c)));
       var cl = chargeClass(c, c.attempted && canAttempt(c));
-      if (cl) what.appendChild(h('span', { class: 'cls', text: cl }));
+      if (cl) { what.appendChild(document.createTextNode(' ')); what.appendChild(h('span', { class: 'cls', text: cl })); }
     }
     var li = h('li', { class: c.typed || !canAttempt(c) ? 'no-att' : null }, [what]);
     if (!c.typed && canAttempt(c)) {
@@ -696,13 +697,14 @@
     return li;
   }
 
+  // Dan (1 December 2026): the search stays at the top, before and after a charge is chosen, the charges chosen in a list
+  // under it, each a tight line
   function chargesAnswer(q, id) {
     var out = [];
-    if (S.charges.length) out.push(h('ul', { class: 'cp-lines', 'aria-label': q.label }, S.charges.map(chargeLine)));
-    if (S.charges.length >= CH.max) { out.push(h('p', { class: 'desc', text: CH.full })); return out; }
-    if (S.charges.length) out.push(h('span', { class: 'cp-more', id: id + '-a', text: CH.another }));
+    var lines = S.charges.length ? h('ul', { class: 'cp-lines', 'aria-label': q.label }, S.charges.map(chargeLine)) : null;
+    if (S.charges.length >= CH.max) { out.push(h('p', { class: 'desc', text: CH.full })); out.push(lines); return out; }
     var input = h('input', { type: 'search', id: id, autocomplete: 'off', maxlength: '200', value: chargeQuery,
-      role: 'combobox', 'aria-autocomplete': 'list', 'aria-expanded': 'false', 'aria-controls': id + '-m', 'aria-describedby': [describedBy(q, id), S.charges.length ? id + '-a' : ''].join(' ').trim() });
+      role: 'combobox', 'aria-autocomplete': 'list', 'aria-expanded': 'false', 'aria-controls': id + '-m', 'aria-describedby': describedBy(q, id) });
     var list = h('ul', { class: 'cp-matches', id: id + '-m', role: 'listbox', 'aria-label': 'Offenses that match', hidden: true });
     var status = h('span', { class: 'visually-hidden', role: 'status' });
     function close() { list.hidden = true; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); }
@@ -752,6 +754,7 @@
       } else if (e.key === 'Escape' && !list.hidden) { e.preventDefault(); close(); }
     });
     out.push(h('div', { class: 'cp-search' }, [h('div', { class: 'srch' }, [lens(), input]), list, status]));
+    if (lines) out.push(lines);
     return out;
   }
   function pickCharge(o) {
@@ -2120,7 +2123,7 @@
       adviceFirst(),
       h('p', null, COMPLETE ? [D.COMPLETE.sendNote[0], h('a', { href: 'portal/', text: D.COMPLETE.sendNote[1] }), D.COMPLETE.sendNote[2]]
         : email ? ['Once sent, this referral cannot be changed here. To add to it later, contact the center directly.']
-        : ['Once sent, this referral cannot be changed here. To add to it later, use ', h('a', { href: 'portal/', text: 'Your Referrals' }), '.'])]
+        : [D.SEND_NOTE[0], h('a', { href: 'portal/', text: D.SEND_NOTE[1] }), D.SEND_NOTE[2]])]   // Dan's words (1 December 2026)
       .concat(check, [
       h('div', { id: 'send-msg', 'aria-live': 'polite' }),
       // The owner's rule (30 November 2026): the final step goes last, at the right. Back at the left, as on every
