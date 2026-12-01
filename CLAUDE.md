@@ -1899,6 +1899,9 @@ reasoning, is rule 10 of `CLAUDE.md` in `maildej/RIAC-Airtable`.
   why is it not a button?)") and 1 (no button). Words `COMPLETE_LINK` in `js/referral-data.js`. Check
   `tests\cs254-check.mjs` (69, 1360 to 320 px); pictures `design\cs254\` (`CS254-2b-*`, the mockups beside them).
   **Live since 1 December 2026** (`main` 22583a8, with stage 2's step 4).
+- **Stage 2's step 6 passed** (1 December 2026, RR): Dan's completion from his own browser at 2:24 PM was made by RIAC's
+  base as R2-12.01.26-509869 and put on case 6112 two seconds later, the case's empty next court date filled from it,
+  court and docket left alone (sent as null, as designed); the receipt to Dan alone; the test rows deleted.
 - **Dan's look at the live form, 1 December 2026 (afternoon), while sending step 6's completion** (R2-12.01.26-905925,
   2:24 PM): **live since that afternoon** (`main` 47f3452, Pages run 154; checked on nyriac.com): Complete This Referral's
   line in his words, "RIAC has opened a case from your office's referral list - Complete the intake here."; "not my case"
