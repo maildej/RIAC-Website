@@ -788,11 +788,16 @@
     var ol = h('ol', { class: 'steps' });
     var countable = 0, done = 0;
     STEP_IDS.forEach(function (sid, i) {
-      var cls = i === S.step ? 'current' : skipped(sid) ? 'skip' : stop !== -1 && i > stop ? 'off' : i < S.step || i <= S.visited ? 'done' : '';
-      if (!skipped(sid) && i < STEP_IDS.length - 1) { countable++; if (i < S.step) done++; }
+      // In a completion About you is the signed-in attorney: shown done with its tick, not struck through (Dan, 1 December
+      // 2026: struck through "makes it seem like it doesn't apply as opposed to it's already completed"), and not a button
+      var given = COMPLETE && sid === 'about';
+      var cls = i === S.step ? 'current' : given ? 'done' : skipped(sid) ? 'skip' : stop !== -1 && i > stop ? 'off' : i < S.step || i <= S.visited ? 'done' : '';
+      if (given) { countable++; done++; }
+      else if (!skipped(sid) && i < STEP_IDS.length - 1) { countable++; if (i < S.step) done++; }
       var inner = [h('span', { class: 'n', text: cls === 'done' ? '✓' : String(i + 1) }), h('span', { class: 'lbl', text: stepName(i) })];
-      var li = h('li', { class: cls });
-      if (cls === 'done' && (stop === -1 || i <= stop)) {
+      if (given) inner.push(h('span', { class: 'visually-hidden', text: ' (from your sign-in)' }));
+      var li = h('li', { class: cls + (given ? ' given' : '') });
+      if (cls === 'done' && !given && (stop === -1 || i <= stop)) {
         li.appendChild(h('button', { type: 'button', 'aria-label': 'Step ' + (i + 1) + ', ' + stepName(i) + ': go back to it', on: { click: function () { go(i); } } }, inner));
       } else {
         li.setAttribute('aria-current', i === S.step ? 'step' : null);
