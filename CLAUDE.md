@@ -1918,6 +1918,12 @@ reasoning, is rule 10 of `CLAUDE.md` in `maildej/RIAC-Airtable`.
   two add buttons (a "Add Someone By Name" / "Add Someone Whose Name You Don't Know", b "Name Known" / "Name Not Known"),
   each opening its own small form, the people kept as tight lines like the charges; the unnamed ones still sent as
   `peopleNote`. Pictures `design\w137\`, `design\w138\` (`tests\w137-shots.mjs`, `w137b-shots.mjs`, `w138-shots.mjs`).
+  **Dan's picks, the same afternoon (to build, not yet built):** W137 3 ("done with 137"), with his changes: the helper text
+  indented a little; never cut off (a box as tall as its guidance); the charges' search box holding "Type a statute number
+  or the offense's name", its other helper text gone; the date of birth with "MM/DD/YYYY:" to the left of its three boxes
+  on one line; pills in a grid cell given room and centred. W138 1a ("138 is great"), with the in-step buttons not navy.
+  **His rule, "throughout these pages":** navy only for the button that completes a step (Next, Send); buttons acting
+  inside a step grey. The next chat's brief: `riac-handover\W\next-chat-opening-message-15.md`.
 - **From Dan's signed-in test relayed by RW, 30 November 2026 (afternoon):** the final step last (see Design rules) and
   **W136 (b)** (see Settled), **both live since that afternoon** (`main` 8ad3ea3, published without W130, W131 and
   CS250, which stay held on this branch). **Built on each recommendation** (30 November 2026,
