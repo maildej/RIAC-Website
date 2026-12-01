@@ -1658,7 +1658,9 @@ every key and code the pages send.
   words); a choice with a label of 13 letters or more ("Not known yet") goes one above another on a phone. Keys, codes
   and what is sent are unchanged. Chosen over 2 (the guidance in the strip). Pictures `riac-handover\W\design\w137\`
   (mockups, `W137b-*` the latest) and `w137c\` (as built, `tests\w137c-shots.mjs`); checks `tests\w137-check.mjs` (391,
-  1360 to 320 px), with `w103-check`, `w116-check`, `cs202-check`, `w101-check` and `w107-check` updated for it.
+  1360 to 320 px), with `w103-check`, `w116-check`, `cs202-check`, `w101-check` (`NO_SEND=1` runs its first part alone,
+  with the worker chat's local worker off) and `w107-check` updated for it. **Live since 1 December 2026** (`main`
+  bdbd354, Pages run 158), with W138 1a and the button rule.
 - **W138 1a** (1 December 2026; Dan on Other people: "having names not known underneath the add a person will lead to
   people trying to fill in the add a person when they don't know the name"; the two are alternatives; then "138 is
   great"): after Yes, a **"People involved"** band, **the people added as tight lines** (as the charges): by name, the
@@ -1677,7 +1679,8 @@ every key and code the pages send.
   does not change. A draft from before keeps its note as one line with no role, and a half-typed person as the form by
   name, open. Chosen over wording b ("Name Known" / "Name Not Known"). Pictures `riac-handover\W\design\w138\` (mockup)
   and `w137c\` (`W138c-*`, as built); checks `tests\w137-check.mjs` (part B: 1360, 390 and 320 px, what is sent);
-  `e2e.mjs` updated for it.
+  `e2e.mjs` updated for it (not yet run: it needs the worker chat's local worker). **Live since 1 December 2026** (`main`
+  bdbd354).
 - **All guidance is in italics** (the owner's instruction, 18 October 2026): every piece of grey
   guidance on the form, inside the boxes and out, the length notes, "Select any which apply" and
   the step hints included. Inside a box, the example and the instruction are then told apart by
@@ -1977,8 +1980,10 @@ reasoning, is rule 10 of `CLAUDE.md` in `maildej/RIAC-Airtable`.
   each opening its own small form, the people kept as tight lines like the charges; the unnamed ones still sent as
   `peopleNote`. Pictures `design\w137\`, `design\w138\` (`tests\w137-shots.mjs`, `w137b-shots.mjs`, `w138-shots.mjs`).
   **Dan's picks, the same afternoon:** W137 3 ("done with 137") with his changes, W138 1a ("138 is great"), and his rule
-  that navy is only for a step's Next and Send. **Built the same evening** by "continued 14" (the same chat, cleared): see
-  W137 3 and W138 1a under Settled, and the button rule under Design rules.
+  that navy is only for a step's Next and Send. **Built the same evening** by "continued 14" (the same chat, cleared), and
+  **live since 1 December 2026** (`main` bdbd354, Pages run 158; checked on nyriac.com: the three changed files served as
+  published, the Client step drawn as grids with "MM/DD/YYYY:", Other people's two grey add buttons, no errors): see
+  W137 3 and W138 1a under Settled, and the button rule under Design rules. Pictures sent to Dan.
 - **From Dan's signed-in test relayed by RW, 30 November 2026 (afternoon):** the final step last (see Design rules) and
   **W136 (b)** (see Settled), **both live since that afternoon** (`main` 8ad3ea3, published without W130, W131 and
   CS250, which stay held on this branch). **Built on each recommendation** (30 November 2026,
