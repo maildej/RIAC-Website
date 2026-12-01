@@ -1270,7 +1270,9 @@
       else { S.A['court.notListed'] = true; S.A['court.notListedDetails'] = court.slice(0, 1000); }
     }
     if (clean(r.docket) && !clean(S.A['court.docket'])) S.A['court.docket'] = String(r.docket).trim().slice(0, 200);
-    if (/^\d{4}-\d{2}-\d{2}$/.test(r.nextCourtDate || '') && !clean(S.A['court.nextDate'])) S.A['court.nextDate'] = r.nextCourtDate;   // once the list gives it
+    // once the list gives it: a date, or a date with a time (RIAC Portal holds 2026-12-15T00:00:00.000Z), its day taken
+    var nd = /^(\d{4}-\d{2}-\d{2})(T[\d:.]+Z?)?$/.exec(String(r.nextCourtDate || ''));
+    if (nd && !clean(S.A['court.nextDate'])) S.A['court.nextDate'] = nd[1];
     S.held = { name: S.A['court.name'] || null, notListed: S.A['court.notListed'] === true, notListedDetails: S.A['court.notListedDetails'] || null,
       docket: S.A['court.docket'] || null, nextDate: S.A['court.nextDate'] || null };   // what was filled in, to send only what is changed
     S.prefilled = true;

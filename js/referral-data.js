@@ -452,7 +452,7 @@
     ledeNoCase: 'RIAC has this referral from your office’s list. Tell us what RIAC does not have yet.',   // no case opened yet (CS, 30 Nov)
     sentBefore: 'RIAC has answers for this referral from {date}. You can send again if something has changed.',
     mine: { key: 'complete.mine', label: 'Is this your case?', type: 'radio', inline: true, required: true, choices: [{ code: 'yes', label: 'Yes' }, { code: 'no', label: 'No' }] },
-    why: { key: 'complete.notMineWhy', label: 'What has changed?', type: 'long', required: true,
+    why: { key: 'complete.notMineWhy', label: 'Details', type: 'long', required: true,   // Dan (1 Dec): "something more neutral" than "What has changed?"
       guidance: { eg: 'e.g. “client retained private counsel”; “reassigned to another attorney in our office”' } },
     sendNotMine: 'Send To RIAC ›',
     clientHint: 'RIAC has your client’s name from your office’s list.',
