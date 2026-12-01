@@ -1888,6 +1888,14 @@ reasoning, is rule 10 of `CLAUDE.md` in `maildej/RIAC-Airtable`.
   (`tests\cs250d-shots.mjs`) to CS, for Dan with the live step. Served on 8790 for RR's signed trial in the base copy
   (30 November, evening; CS, RR and RW under D97); publishing is one line in RR's live-step list, parked for Dan.
   Mockup `design\cs250\` (`tests\cs250-shots.mjs`).
+- **CS254, a way into Complete This Referral from Your Referrals: option 2 built and held** (CS, 30 November 2026,
+  about 11 PM, from RR's trial: the form opened only from the emailed link). For Dan to pick with stage 2's step 4:
+  1, as it is; 2 (recommended), where the referral's completion is "wanted", a navy "Complete This Referral" under Send a
+  message, the two one size, the main step last (principle 18); where "sent", "Answers sent Nov 29. Send again ›" under
+  it, small and centred (the year only when not this year's); either opens `complete.html#<reference>`. With it, Send a
+  message is one width in every row on a computer (it had taken its words' width). Words `COMPLETE_LINK` in
+  `js/referral-data.js`. Check `tests\cs254-check.mjs` (57, 1360 to 320 px); pictures `design\cs254\` (labelled, 2
+  RECOMMENDED). Option 1 is option 2 taken out.
 - **From Dan's signed-in test relayed by RW, 30 November 2026 (afternoon):** the final step last (see Design rules) and
   **W136 (b)** (see Settled), **both live since that afternoon** (`main` 8ad3ea3, published without W130, W131 and
   CS250, which stay held on this branch). **Built on each recommendation and held** (30 November 2026,
