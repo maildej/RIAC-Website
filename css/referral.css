@@ -841,15 +841,14 @@ textarea.inbox:not(:placeholder-shown) + .inbox-hint { visibility: hidden; }
 .btn-msg .tile-sym { --icon-fill: #eef0f3; }
 .btn-msg:hover .tile-sym { --icon-fill: #e1e5ea; }
 .btn-msg .tile-sym svg { width: 18px; height: 18px; }
-/* CS254 2: where RIAC wants the referral completed, "Complete This Referral" (navy) under Send a message, the two one
-   size, the main step last; once answers are sent, "Answers sent Nov 29. Send again ›" under it, small and centred */
-.ref-table .act:has(.btn-complete, .sent-again) { white-space: normal; }
+/* CS254 2b (Dan's pick, 1 December 2026): where RIAC wants the referral completed, "Complete This Referral" (navy) under
+   Send a message, the two one size, the main step last; once answers are sent, a grey "Update Your Answers" under it,
+   one size with it, and "Answers sent Nov 29" small and centred under both */
+.ref-table .act:has(.btn-complete, .btn-update) { white-space: normal; }
 .ref-table .act .btn { display: flex; width: 100%; justify-content: center; text-align: center; }   /* one width in every row */
-.ref-table .act:has(.btn-complete) .btn { padding: 0 .6rem; }
-.ref-table .act .btn-complete { margin-top: .35rem; }
-.ref-table .act .sent-again .nw { white-space: nowrap; }
-.ref-table .act .sent-again { margin: .35rem 0 0; font-size: var(--fs-label); color: var(--muted); text-align: center; line-height: 1.35; text-wrap: balance; }
-.ref-table .act .sent-again a { font-weight: 600; white-space: nowrap; }
+.ref-table .act:has(.btn-complete, .btn-update) .btn { padding: 0 .6rem; }
+.ref-table .act .btn-complete, .ref-table .act .btn-update { margin-top: .35rem; }
+.ref-table .act .sent-again { margin: .3rem 0 0; font-size: var(--fs-label); color: var(--muted); text-align: center; line-height: 1.35; text-wrap: balance; }
 mark { background: #fff3a8; color: inherit; padding: 0 .05em; }
 /* A group is a heading over its cards, no box round them; Waiting on you's heading brown with an orange arrow */
 .ref-group { margin-top: 1.1rem; }

@@ -428,7 +428,8 @@
   // CS254 2 (RR's trial, 30 November 2026: Complete This Referral opened only from the emailed link): on Your Referrals,
   // a referral RIAC wants completed has "Complete This Referral" under Send a message; once answers are sent, a line saying
   // so, with a link to send again. {date} is the day RIAC has the answers from.
-  var COMPLETE_LINK = { wanted: 'Complete This Referral', sent: 'Answers sent {date}.', sentNoDate: 'Answers sent.', again: 'Send again ›' };
+  // Dan's pick, CS254 2b (1 December 2026): once answers are sent, a grey "Update Your Answers" with the day under it.
+  var COMPLETE_LINK = { wanted: 'Complete This Referral', update: 'Update Your Answers', sent: 'Answers sent {date}', sentNoDate: 'Answers sent' };
   // W131 (contract draft 33, Dan's CS238 3): the portal opened from a referral's link in an email. {ref} is the reference.
   // The line on the sign-in card is shown whatever address is typed, so it says nothing about any address.
   var REF_LINK = {
