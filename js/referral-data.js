@@ -425,6 +425,10 @@
   var INFO_NEEDED = 'RIAC still needs to know';
   // W128 1: under each status box on the list, "Still needed: 1 document, 3 details" (only the parts that apply)
   var STILL_NEEDED = { lead: 'Still needed: ', doc: ['document', 'documents'], info: ['detail', 'details'] };
+  // CS254 2 (RR's trial, 30 November 2026: Complete This Referral opened only from the emailed link): on Your Referrals,
+  // a referral RIAC wants completed has "Complete This Referral" under Send a message; once answers are sent, a line saying
+  // so, with a link to send again. {date} is the day RIAC has the answers from.
+  var COMPLETE_LINK = { wanted: 'Complete This Referral', sent: 'Answers sent {date}.', sentNoDate: 'Answers sent.', again: 'Send again ›' };
   // W131 (contract draft 33, Dan's CS238 3): the portal opened from a referral's link in an email. {ref} is the reference.
   // The line on the sign-in card is shown whatever address is typed, so it says nothing about any address.
   var REF_LINK = {
@@ -475,6 +479,6 @@
     STEPS: { county: COUNTY, about: ABOUT, court: COURT, client: CLIENT, immigration: IMMIGRATION },
     SECTIONS: SECTIONS, DOCS: DOCS, docKinds: docKinds, has: has, BOT_CHECK_FAILED: BOT_CHECK_FAILED, EMAIL_CHARS: EMAIL_CHARS, RECEIPT_JUNK: RECEIPT_JUNK, UPDATE_ABOUT: UPDATE_ABOUT,
     DOC_STATES: DOC_STATES, DOC_STATES_NOTE: DOC_STATES_NOTE, CHARGES: CHARGES, INFO_NEEDED: INFO_NEEDED, STILL_NEEDED: STILL_NEEDED,
-    REF_LINK: REF_LINK, COMPLETE: COMPLETE, PORTAL_WAIT: PORTAL_WAIT, LIST_WAIT: LIST_WAIT, UNSENT: UNSENT
+    REF_LINK: REF_LINK, COMPLETE: COMPLETE, COMPLETE_LINK: COMPLETE_LINK, PORTAL_WAIT: PORTAL_WAIT, LIST_WAIT: LIST_WAIT, UNSENT: UNSENT
   };
 })();
