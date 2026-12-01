@@ -367,19 +367,6 @@
     if (info) parts.push(info + ' ' + W.info[info === 1 ? 0 : 1]);
     return parts.length ? h('span', { class: 'owed', text: W.lead + parts.join(', ') }) : null;
   }
-  // CS254 2: where RIAC wants the referral completed, "Complete This Referral" under Send a message, the main step last
-  // (Dan's principle 18); once answers are sent, "Answers sent Nov 29. Send again ›" under it. Either opens the form for
-  // the referral, complete.html#<reference>
-  function completeLink(r) {
-    var W = D.COMPLETE_LINK, href = '../complete.html#' + encodeURIComponent(r.reference), who = r.clientName || r.reference;
-    if (r.completion === 'wanted') return [h('a', { class: 'btn btn-navy btn-complete', href: href, 'aria-label': 'Complete this referral for ' + who }, [W.wanted])];
-    if (r.completion !== 'sent') return [];
-    // the day ("Nov 29"), with its year only when it is not this year's
-    var on = /^\d{4}-\d{2}-\d{2}$/.test(r.completedOn || '') ? fmtDay(r.completedOn) : null;
-    if (on && r.completedOn.slice(0, 4) === String(new Date().getFullYear())) on = on.replace(/, \d{4}$/, '');
-    var day = on ? W.sent.replace('{date}', on) : W.sentNoDate;
-    return [h('p', { class: 'sent-again' }, [h('span', { class: 'nw', text: day }), ' ', h('a', { href: href, 'aria-label': 'Send answers again for ' + who }, [W.again])])];
-  }
   function marked(text, term) {   // the text, with each match of the search term marked (as text, never as HTML)
     var frag = document.createDocumentFragment();
     text = text || '';
@@ -472,7 +459,7 @@
       tb.appendChild(h('tr', null, [client, received, court, h('td', null, [statusPill(r), owedLine(r)]),
         // W97 1 (the owner: "a grey button with a symbol just saying send a message"); a screen reader hears whose
         h('td', { class: 'act' }, [h('a', { class: 'btn btn-msg', href: 'add.html#' + encodeURIComponent(r.reference),
-          'aria-label': 'Send a message about ' + (r.clientName || r.reference) }, [symbol('i-message'), 'Send a message'])].concat(completeLink(r)))]));
+          'aria-label': 'Send a message about ' + (r.clientName || r.reference) }, [symbol('i-message'), 'Send a message'])])]));
     });
     return h('table', { class: 'ref-table' }, [head ? h('thead', null, [headRow(head)]) : null, tb]);
   }
