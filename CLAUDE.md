@@ -1899,6 +1899,22 @@ reasoning, is rule 10 of `CLAUDE.md` in `maildej/RIAC-Airtable`.
   why is it not a button?)") and 1 (no button). Words `COMPLETE_LINK` in `js/referral-data.js`. Check
   `tests\cs254-check.mjs` (69, 1360 to 320 px); pictures `design\cs254\` (`CS254-2b-*`, the mockups beside them).
   **Live since 1 December 2026** (`main` 22583a8, with stage 2's step 4).
+- **Dan's look at the live form, 1 December 2026 (afternoon), while sending step 6's completion** (R2-12.01.26-905925,
+  2:24 PM): **live since that afternoon** (`main` 47f3452, Pages run 154; checked on nyriac.com): Complete This Referral's
+  line in his words, "RIAC has opened a case from your office's referral list - Complete the intake here."; "not my case"
+  asks "Details"; What RIAC has a tight ruled grid, Client over RIAC case no., Court over Docket no. (one column on a
+  phone); About you shown done with its tick, not struck through; the list's next court date taken also with a time; the
+  charges' search kept at the top, each chosen charge a tight line with its class after the name; over Send, for a center
+  on the system, "Once you have pressed submit, you can view, edit and update your referrals by going to your RIAC
+  Portal." (`SEND_NOTE`). Checks `cs250-check` 125, `cs250-review-check` 19, `w101-check` (charges). **Mockups out,
+  waiting for his picks:** **W137**, the whole form tightened (Dan: "lots of it is oversized"; text boxes inside cells look
+  odd; "consider all pages ... a combination of the current layout and grid layout where appropriate"): each section either
+  the grid (short text, dates, pills: the question and its guidance in a pale strip over the answer, which fills the cell,
+  two to a row) or today's rows tightened (tiles, tick lists), never mixed inside a section; 2 the guidance in the strip
+  (recommended), 3 inside the boxes in grey italics (W16 and W17 had that until W103 3). **W138**, Other people: after Yes,
+  two add buttons (a "Add Someone By Name" / "Add Someone Whose Name You Don't Know", b "Name Known" / "Name Not Known"),
+  each opening its own small form, the people kept as tight lines like the charges; the unnamed ones still sent as
+  `peopleNote`. Pictures `design\w137\`, `design\w138\` (`tests\w137-shots.mjs`, `w137b-shots.mjs`, `w138-shots.mjs`).
 - **From Dan's signed-in test relayed by RW, 30 November 2026 (afternoon):** the final step last (see Design rules) and
   **W136 (b)** (see Settled), **both live since that afternoon** (`main` 8ad3ea3, published without W130, W131 and
   CS250, which stay held on this branch). **Built on each recommendation** (30 November 2026,
