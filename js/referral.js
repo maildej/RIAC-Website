@@ -863,6 +863,7 @@
   var ERRORS_NEW = false;   // true for the one drawing that shows them first
 
   function render(focusId) {
+    if (finished) return;   // sent: the card stays (CS250's second review: a late upload or batch redrew a step over it)
     var y = window.scrollY;
     if (turnstileId !== null && window.turnstile) { try { window.turnstile.remove(turnstileId); } catch (e) { /* already gone */ } turnstileId = null; }
     app.textContent = '';
@@ -1285,21 +1286,31 @@
     var msg = clean(S.A['complete.notMineWhy']);
     if (!S.notMine || S.notMine.body !== msg) { S.notMine = { key: uuid(), body: msg }; save(); }
     sending = true; render();
-    api('POST', '/v1/uploads', {}, { Authorization: 'Bearer ' + ps }).then(function (b) {
+    // A 429 with a short wait is waited out and the same call made again, six times at most (an addition's 429 can mean
+    // it is still being worked on: the same key never makes a second one); a longer wait is said in words
+    function waited(call, tries) {
+      return call().then(function (r) {
+        if (r.status !== 429 || tries >= 6 || (r.retryAfter || 0) > 30) return r;
+        sendMessage(['Sending…']);
+        return new Promise(function (res) { setTimeout(res, Math.max(1, r.retryAfter || 5) * 1000); }).then(function () { return waited(call, tries + 1); });
+      });
+    }
+    waited(function () { return api('POST', '/v1/uploads', {}, { Authorization: 'Bearer ' + ps }); }, 0).then(function (b) {
       if (b.status !== 201) return b;
-      return api('POST', '/v1/portal/referrals/' + encodeURIComponent(C.ref) + '/additions', { uploadId: b.body.uploadId, addition: { about: 'not-my-case', message: msg } },
-        { Authorization: 'Bearer ' + ps, 'Idempotency-Key': S.notMine.key });
+      return waited(function () { return api('POST', '/v1/portal/referrals/' + encodeURIComponent(C.ref) + '/additions', { uploadId: b.body.uploadId, addition: { about: 'not-my-case', message: msg } },
+        { Authorization: 'Bearer ' + ps, 'Idempotency-Key': S.notMine.key }); }, 0);
     }).then(function (r) {
       sending = false;
       if (r.status === 201) { notMineSent(r.body, msg); return; }
       render();
-      completeRefused(r);
+      completeRefused(r, true);
     });
   }
   function notMineSent(body, msg) {
     var W = D.COMPLETE;
     clearDraft();
     finished = true;   // W130: Back now leaves the page
+    stopWork();
     app.textContent = '';
     var junk = D.RECEIPT_JUNK + (body.receiptFrom ? ', and mark it “Not junk”.' : '.');
     var card = h('div', { class: 'add-card' }, [h('h2', null, [h('span', { class: 'tick', 'aria-hidden': 'true', text: '✓' }), 'Sent to RIAC']),
@@ -1315,13 +1326,24 @@
     var hd = card.querySelector('h2'); if (hd) { hd.setAttribute('tabindex', '-1'); hd.focus(); }
   }
   // A completion's or "not my case"'s refusal, in words (the rest as Send Us A New Case's)
-  function completeRefused(r) {
+  // The wait the worker gives, in words: "in a few minutes", "in about 40 minutes", "in about 3 hours" (RW, draft 36)
+  function waitWords(secs) {
+    secs = secs || 0;
+    if (secs < 150) return 'in a few minutes';
+    if (secs < 5400) return 'in about ' + Math.max(5, Math.round(secs / 300) * 5) + ' minutes';
+    return 'in about ' + Math.round(secs / 3600) + ' hours';
+  }
+  function completeRefused(r, notMine) {
     var W = D.COMPLETE, signIn = 'portal/#referral=' + encodeURIComponent(C ? C.ref : CREF);
     if (r.status === 0) { sendMessage(['It may not have been sent: the connection failed. Check your connection and press Send again; it will not arrive twice.'], true); return; }
     if (r.status === 401) { sendMessage(['You have been signed out. ', h('a', { href: signIn, text: 'Sign in again ›' }), ' Your answers are kept in this tab.'], true); return; }
-    if (r.status === 404) { sendMessage(refWords(D.REF_LINK.notYet, C.ref), true); return; }
-    if (r.status === 429) { sendMessage([W.tooMany], true); return; }
-    if (r.status === 503 && r.body.error === 'daily-limit') { showDailyLimit(); return; }
+    // the referral was found a moment ago, so a 404 now means it can no longer take answers (closed, moved, or not this attorney's)
+    if (r.status === 404) { sendMessage([W.gone.replace('Your Referrals.', ''), h('a', { href: 'portal/', text: 'Your Referrals' }), '.'], true); return; }
+    if (r.status === 429) { sendMessage([(notMine ? W.notMineWait : W.tooMany).replace('{wait}', waitWords(r.retryAfter))], true); return; }
+    if (r.status === 503 && r.body.error === 'daily-limit') {   // the day's limit: a completion's copy to keep; "not my case" just says so
+      if (!notMine) { showDailyLimit(); return; }
+      sendMessage(['It could not be sent just now. Please try again in a few minutes; it will not arrive twice.'], true); return;
+    }
     if (r.status === 503) { sendMessage([typeof r.body.message === 'string' && r.body.message.length < 300 ? r.body.message : W.notOpen], true); return; }
     if (r.status === 400 && r.body.error === 'invalid') { workerErrors(r.body.fields || []); return; }
     sendMessage(['It could not be sent just now. Please try again in a few minutes; it will not arrive twice.'], true);
@@ -1547,7 +1569,7 @@
   function fileRow(kind, f) {
     var state;
     if (f.state === 'done') state = [h('span', { class: 'fstate ok', text: '✓ Uploaded' })];
-    else if (f.state === 'queued' && !batchValid()) state = [h('span', { class: 'fstate', text: 'Waiting for the check above that you are not a robot' })];   // W-Q13
+    else if (f.state === 'queued' && !batchValid()) state = [h('span', { class: 'fstate', text: COMPLETE ? D.COMPLETE.waiting : 'Waiting for the check above that you are not a robot' })];   // W-Q13
     else if (f.state === 'uploading' || f.state === 'queued') {
       var bar = h('span'); bar.style.width = (f.pct || 0) + '%';
       state = [h('span', { class: 'fstate' }, [h('span', { class: 'bar', 'aria-hidden': 'true' }, [bar]), ' ' + (f.pct || 0) + '%'])];
@@ -1589,7 +1611,7 @@
   var pumping = false;
   var pumpWait = null;   // the pause a 429 asked for, before the next file (R2-D3-5)
   function pump() {
-    if (pumping) return;
+    if (finished || pumping) return;
     if (!batchValid()) return;
     var next = allFiles().filter(function (x) { return x.f.state === 'queued'; })[0];
     if (!next) { maybeSend(); return; }
@@ -1634,6 +1656,11 @@
     xhr.onerror = function () { delete XHRS[f.id]; pumping = false; f.state = 'failed'; f.retry = true; f.error = 'Did not upload. Check your connection and try again.'; save(); render(); pump(); };
     xhr.onabort = function () { pumping = false; pump(); };
     xhr.send(file);
+  }
+  // Once sent (a referral, a completion, "not my case"), any upload still going is stopped and no batch is waited for
+  function stopWork() {
+    Object.keys(XHRS).forEach(function (id) { var x = XHRS[id]; x.onload = x.onerror = x.onabort = null; x.abort(); });
+    XHRS = {}; FILES = {}; pumping = false; clearTimeout(pumpWait); pumpWait = null; pendingSend = false; pendingNote = null;
   }
   function expired(body) { return body && body.error === 'invalid' && (body.fields || []).some(function (x) { return x.key === 'uploadId' && (x.problem === 'expired' || x.problem === 'used'); }); }
   function renderFiles() {   // redraw only the progress bars, so typing elsewhere is not interrupted
@@ -1688,13 +1715,14 @@
   function setLimits(kids) { var el = document.getElementById('limits'); if (el) { el.textContent = ''; kids.forEach(function (k) { el.appendChild(typeof k === 'string' ? document.createTextNode(k) : k); }); } }
 
   function onToken(token) {
-    if (batchInFlight || batchValid()) return;
+    if (finished || batchInFlight || batchValid()) return;
     batchInFlight = true;
     var body = COMPLETE ? { for: 'completion' } : { turnstile: token }, ps = COMPLETE ? portalSession() : null;
     if (!COMPLETE && (S.route.outside || S.route.conflict)) body.centre = S.route.centre;
     if (!COMPLETE && !S.route.outside) body.county = S.route.county;
     api('POST', '/v1/uploads', body, ps ? { Authorization: 'Bearer ' + ps } : null).then(function (r) {
       batchInFlight = false;
+      if (finished) return;
       if (r.status === 201) {
         S.batch = { uploadId: r.body.uploadId, expiresAt: r.body.expiresAt, maxFiles: r.body.maxFiles, maxFileBytes: r.body.maxFileBytes,
           maxTotalBytes: r.body.maxTotalBytes, centre: receivingCentre() };
@@ -2139,8 +2167,8 @@
       if (r.status === 201) { sending = false; sent(r.body); return; }
       if (r.status === 429 && tries < 6 && !(COMPLETE && (r.retryAfter || 0) > 30)) { sendMessage(['Sending…']); setTimeout(function () { post(referral, tries + 1); }, Math.max(1, r.retryAfter || 5) * 1000); return; }
       sending = false; render();
-      if (r.status === 0) { sendMessage(['Your referral may not have been sent: the connection failed. Check your connection and press Send again; it will not arrive twice.'], true); return; }
-      if (r.status === 400 && expired(r.body)) { pendingSend = true; pendingNote = 'The upload had expired. One more check that you are not a robot, then the files and the referral are sent again.'; renewBatch(); return; }
+      if (r.status === 0) { sendMessage([(COMPLETE ? 'Your answers' : 'Your referral') + ' may not have been sent: the connection failed. Check your connection and press Send again; it will not arrive twice.'], true); return; }
+      if (r.status === 400 && expired(r.body)) { pendingSend = true; pendingNote = COMPLETE ? D.COMPLETE.expired : 'The upload had expired. One more check that you are not a robot, then the files and the referral are sent again.'; renewBatch(); return; }
       if (r.status === 400 && r.body.error === 'invalid') { workerErrors(r.body.fields || []); return; }
       if (COMPLETE && ([401, 404, 429].indexOf(r.status) !== -1 || (r.status === 503 && r.body.error !== 'daily-limit'))) { completeRefused(r); return; }
       // Two refusals share 413: the files too large for a centre reached by email, and the answers too long (W-Q03)
@@ -2151,7 +2179,7 @@
       }
       if (r.status === 413) { tooLong(r.body.fields && r.body.fields[0] && r.body.fields[0].key); return; }
       if (r.status === 503 && r.body.error === 'daily-limit') { showDailyLimit(); return; }
-      sendMessage(['The referral could not be sent just now. Please try again in a few minutes; it will not arrive twice.'], true);
+      sendMessage([(COMPLETE ? 'Your answers' : 'The referral') + ' could not be sent just now. Please try again in a few minutes; it will not arrive twice.'], true);
     });
   }
 
@@ -2198,14 +2226,16 @@
   function workerErrors(fields) {
     var items = fields.map(function (f) {
       var pm = /^people\[(\d+)\]\.(\w+)$/.exec(String(f.key)), who = pm && S.people[+pm[1]];   // one person's answer: named
-      f = { key: String(f.key).replace(/\[\d+\].*$/, ''), problem: f.problem };   // one charge of several: the question itself
-      var q = findQuestion(f.key);
+      var k0 = String(f.key).replace(/^(completion|addition|referral)\./, '');   // CS250 1: the key as the form names it
+      if (COMPLETE && /^message$/.test(k0)) k0 = 'complete.notMineWhy';   // "not my case": its reason
+      f = { key: k0.replace(/\[\d+\].*$/, ''), problem: f.problem };   // one charge of several: the question itself
+      var q = findQuestion(f.key) || (COMPLETE && /^complete\./.test(f.key) ? [D.COMPLETE.mine, D.COMPLETE.why].filter(function (x) { return x.key === f.key; })[0] : null);
       var lab = q ? (q.labelHtml ? plain(q.label) : q.label) : f.key;
       if (who) lab += ', ' + (who.firstName + ' ' + who.lastName).trim() + (pm[2] === 'dob' ? ' (date of birth)' : '');
       var id = fid(f.key);
       return h('li', null, [h('a', { href: '#' + id, class: 'err-link', on: { click: function (ev) {
         ev.preventDefault();
-        jumpTo(stepOfKey(f.key));
+        jumpTo(reachable(stepOfKey(f.key)));
         var el = document.getElementById(id);
         if (el && el.classList.contains('dmy')) el = el.querySelector('input');   // CS202 3: a date of birth's group: its Month box
         el = el || document.querySelector('#' + id + '-w input, #' + id + '-w textarea, #' + id + '-w select');
@@ -2234,6 +2264,7 @@
     var sheet = copySheet({ sent: sheetData });
     clearDraft();
     finished = true;   // W130: Back now leaves the form, as it always did after Send
+    stopWork();
     var head = document.getElementById('page-title'), lede = document.getElementById('page-lede');
     if (head) head.textContent = COMPLETE ? D.COMPLETE.sentTitle : 'Referral Sent';
     if (lede) lede.textContent = COMPLETE ? D.COMPLETE.sentLede : 'Your referral has gone to your regional center. Below is the full copy of what you sent.';
@@ -2377,6 +2408,7 @@
   // Nothing to complete (the list's completion not "wanted" or "sent"): the referral's own page.
   function completeNote(kids) { app.textContent = ''; app.appendChild(h('div', { class: 'empty-note' }, kids)); }
   function startComplete() {
+    try { sessionStorage.removeItem('riac_portal_opening'); } catch (e) { /* none */ }
     if (!CREF) { completeNote([D.COMPLETE.noLink]); return; }
     var ps = portalSession(), signIn = 'portal/#referral=' + encodeURIComponent(CREF);
     if (!ps) { location.replace(signIn); return; }

@@ -460,7 +460,13 @@
     notMineSent: 'RIAC has your answer, and will look at who should have this case.',
     notMineWhat: 'Not my case',
     noLink: 'This link is not complete. Please open it again from RIAC’s email, or go to Your Referrals.',
-    tooMany: 'RIAC has had several sets of answers for this referral today. Please try again tomorrow, or reply to RIAC’s email.',
+    // RW's contract draft 36: a wait of over 30 seconds may be the sign-in's 10 an hour or the referral's 3 in a day, so
+    // the words say the wait the worker gives ({wait}: "in a few minutes", "in about 40 minutes", "in about 3 hours")
+    tooMany: 'RIAC has had several sets of answers for this referral. Please try again {wait}, or reply to RIAC’s email.',
+    notMineWait: 'It could not be sent just now. Please try again {wait}; it will not arrive twice.',
+    gone: 'This referral cannot take answers here any more: RIAC may have closed or moved it. Your answers are kept in this tab. Please reply to RIAC’s email, or go to Your Referrals.',
+    expired: 'The upload had expired. The files and the answers are being sent again.',
+    waiting: 'Waiting to send',
     notOpen: 'Completing a referral through the website is not open yet. Please reply to RIAC’s email instead.'
   };
 
