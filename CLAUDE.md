@@ -255,13 +255,20 @@ repository), without sharing any of their code.
 - **Never a pill directly above or below plain left-aligned text** (the owner, 26 October 2026, with W95 2c: "a general
   design problem"): with the pill's edge on the text's edge its words look indented, with its words on the text's edge
   the pill looks off to the left, and splitting the difference looks wrong too. Make both pills, or keep them apart.
-- **The final step goes last, at the right** (the owner's every-chat rule, 30 November 2026, relayed by the dispatcher
-  as D95): in a row of buttons the one that completes (Send, Submit, Confirm, Yes, Agree) is last and at the right, Back
+- **The final step goes last, at the right** (the owner's every-chat rule, 30 November 2026, design principle 18): in a
+  row of buttons the one that completes (Send, Submit, Confirm, Yes, Agree) is last and at the right, Back
   or Cancel before it; in a box, at its bottom right; wrapped on a phone, the row keeps its order, the final step at the
   foot. So a step's Back then Next, Review and send's Back then Send, Start over's Keep My Answers then Clear Every
   Answer, Send RIAC a message's Cancel then Send To RIAC. Rows with no final step (Send Us A New Case over Sign Out,
   Print over Go To Your Referrals) and answer pills (Yes / No / Unknown) are not affected. Check
   `tests\final-step-check.mjs`. Live since 30 November 2026 (`main` 038d3c2).
+- **Navy is only for the button that completes a step** (Dan, 1 December 2026, with W138: "considered throughout these
+  pages"; a navy button inside a step read like the step's Next): on the form and Complete This Referral, Next and Send
+  are navy; a button that acts inside a step is a lighter grey, `.btn-step` (`#eef0f3` with a `#c3c9d2` edge, navy words,
+  as the portal's "Send a message"; a darker grey edge when it is the one chosen): Other people's two add buttons, Cancel
+  and Add This Person, Start over's Keep My Answers, Choose Files, and the PDF intake forms on a centre's card. Back stays
+  white with a navy edge (it is the step's other way out), Clear Every Answer red. The cards after Send, outside the
+  steps, keep their buttons. Checked by `tests\w137-check.mjs` (part C).
 - **Symbols** (`images/symbols.svg`) are drawn for this site: solid navy shapes with one orange
   detail, on a 48-unit square. The navy follows the text colour; the cream and orange come from
   `--icon-fill` and `--icon-accent`, which `.symbol` sets. A page shows one with
@@ -1620,6 +1627,57 @@ every key and code the pages send.
   with the final step last (`main` 8ad3ea3, Pages run 150; checked on nyriac.com: the three changed files served as
   published, the form and the portal's sign-in drawing with no errors). On `main`, until W131 is published, the portal
   drops only the form's drafts (`riac_portal_opening` is W131's).
+- **W137 3, with Dan's changes** (1 December 2026; Dan on the live form: "lots of it is oversized"; text boxes inside cells
+  looked odd; "consider all pages ... a combination of the current layout and grid layout where appropriate"; then "done
+  with 137"): **each section of a step is EITHER the grid OR today's rows, tightened, never both inside one** (mixing left
+  gaps). Decided in `js/referral.js` (`gridKind`) from the section's whole list of questions in `js/referral-data.js`, so
+  a section never changes when a question appears: **rows** for a section holding a tick list, tiles or cards (a radio
+  that is not `inline`: office type, custody, case types, the appeal's advice); **the grid** for any other. In the grid
+  each question is a cell: **its question and any description in a pale strip (`#edf2f8`) over the answer, which fills
+  the cell with no box inside a box** (the cell shows the focus); two cells to a row where the sheet is at least 42rem
+  wide (a container query on `.sheet`; about 900 px and up), each a two-row subgrid so the strips of a row are one height,
+  one to a row below that; ruled 1 px. **Long answers, notes, the charges, and a question with another opened under it**
+  (a court not listed, an Unknown's notes) run across both columns, and so does a question left alone at the end of a
+  row. **The rows are tighter:** the question column 13rem (was 15rem), less padding, pills 1.8rem and tiles 1.85rem high,
+  the bands a little shorter; W116 1's 2 px lines kept between rows. Today: About you's attorney, the court, the client's
+  identity and background, the immigration status, a criminal or post-conviction case's charges and accounts, a probation
+  violation's two sections, family court's family section, removal's one box, and every "Anything else" are grids; the
+  rest rows. **Option 3, the guidance inside the boxes** (W16 and W17 had it until W103 3 reversed it): a box's guidance
+  is laid over the box in grey italics (`.gbox`: the box and its guidance share one grid cell), **a little in from where
+  typing starts** (Dan's change), and goes once anything is typed; **never cut off**, the box as tall as its guidance (Dan's
+  change; the A number's had been cut short); a long answer keeps that room as it is typed, a one-line box shrinks to its
+  line; a press anywhere on the box puts the cursor in it; the guidance keeps its id, so it is still the box's description
+  for a screen reader. Inside the court's search box too; dropped once a court is chosen or "not listed". A date or a set
+  of choices cannot hold words, so its guidance stays in the strip; helper text left in a strip or a row's question column
+  is indented a little too (Dan's change). **The charges' search box holds "Type a statute number or the offense's name"
+  itself, its other help gone** (Dan's change: it said no more than "(if known)" and the request to describe the
+  allegations below). **A date of birth reads "MM/DD/YYYY:" to the left of its three boxes, on one line** (Dan's change),
+  Month / Day / Year kept for screen readers only; on a phone the boxes are a little smaller (2.7rem and 3.9rem) so it
+  keeps to one line down to 360 px, the format going over them below that; at Other people's form too. **Pills and other
+  choices in a cell have room round them and are centred in it** (Dan's change), at most 22rem wide (32rem for long
+  words); a choice with a label of 13 letters or more ("Not known yet") goes one above another on a phone. Keys, codes
+  and what is sent are unchanged. Chosen over 2 (the guidance in the strip). Pictures `riac-handover\W\design\w137\`
+  (mockups, `W137b-*` the latest) and `w137c\` (as built, `tests\w137c-shots.mjs`); checks `tests\w137-check.mjs` (391,
+  1360 to 320 px), with `w103-check`, `w116-check`, `cs202-check`, `w101-check` and `w107-check` updated for it.
+- **W138 1a** (1 December 2026; Dan on Other people: "having names not known underneath the add a person will lead to
+  people trying to fill in the add a person when they don't know the name"; the two are alternatives; then "138 is
+  great"): after Yes, a **"People involved"** band, **the people added as tight lines** (as the charges): by name, the
+  name then role · relationship · born date; not, "Name not known:" and who they are, then the role; each with **Change**
+  and **Remove**; then **two add buttons of one size, "+ Add Someone By Name" and "+ Add Someone Whose Name You Don't
+  Know"** (wording a; side by side on a computer, one over the other on a phone), grey (Dan's rule, see Design rules),
+  the open one a shade darker. **Each opens its own small form** under them: by name, First name and Middle & last names
+  (W19's), Date of birth (CS202 3's boxes, "If known"), Their role and Relationship to the client; not by name, "Who are
+  they?" (*e.g. "two unidentified co-defendants"; "the complainant's mother"*, up to 200) and Their role; **Cancel, then
+  Add This Person** (the final step at the right). **Change** opens the form filled in, the line kept and marked "Being
+  changed below" until **Save Changes** (Cancel leaves it as it was). It replaces the "Add a person" box and the "Names not
+  known" box. **W27 2's safeguard kept:** Next, or the other add button, with a complete person in the open form adds them;
+  with one half typed, stops and outlines what is missing. Yes with nobody added outlines the two buttons. **What is sent
+  is unchanged:** the named in `people[]`; the others joined into `peopleNote`, one a line, "Co-defendant: two
+  unidentified co-defendants" (at most 1,000 characters together, said beside the box if more), so the worker's contract
+  does not change. A draft from before keeps its note as one line with no role, and a half-typed person as the form by
+  name, open. Chosen over wording b ("Name Known" / "Name Not Known"). Pictures `riac-handover\W\design\w138\` (mockup)
+  and `w137c\` (`W138c-*`, as built); checks `tests\w137-check.mjs` (part B: 1360, 390 and 320 px, what is sent);
+  `e2e.mjs` updated for it.
 - **All guidance is in italics** (the owner's instruction, 18 October 2026): every piece of grey
   guidance on the form, inside the boxes and out, the length notes, "Select any which apply" and
   the step hints included. Inside a box, the example and the instruction are then told apart by
@@ -1918,12 +1976,9 @@ reasoning, is rule 10 of `CLAUDE.md` in `maildej/RIAC-Airtable`.
   two add buttons (a "Add Someone By Name" / "Add Someone Whose Name You Don't Know", b "Name Known" / "Name Not Known"),
   each opening its own small form, the people kept as tight lines like the charges; the unnamed ones still sent as
   `peopleNote`. Pictures `design\w137\`, `design\w138\` (`tests\w137-shots.mjs`, `w137b-shots.mjs`, `w138-shots.mjs`).
-  **Dan's picks, the same afternoon (to build, not yet built):** W137 3 ("done with 137"), with his changes: the helper text
-  indented a little; never cut off (a box as tall as its guidance); the charges' search box holding "Type a statute number
-  or the offense's name", its other helper text gone; the date of birth with "MM/DD/YYYY:" to the left of its three boxes
-  on one line; pills in a grid cell given room and centred. W138 1a ("138 is great"), with the in-step buttons not navy.
-  **His rule, "throughout these pages":** navy only for the button that completes a step (Next, Send); buttons acting
-  inside a step grey. The next chat's brief: `riac-handover\W\next-chat-opening-message-15.md`.
+  **Dan's picks, the same afternoon:** W137 3 ("done with 137") with his changes, W138 1a ("138 is great"), and his rule
+  that navy is only for a step's Next and Send. **Built the same evening** by "continued 14" (the same chat, cleared): see
+  W137 3 and W138 1a under Settled, and the button rule under Design rules.
 - **From Dan's signed-in test relayed by RW, 30 November 2026 (afternoon):** the final step last (see Design rules) and
   **W136 (b)** (see Settled), **both live since that afternoon** (`main` 8ad3ea3, published without W130, W131 and
   CS250, which stay held on this branch). **Built on each recommendation** (30 November 2026,

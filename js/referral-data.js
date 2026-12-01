@@ -126,7 +126,8 @@
   // Question builders ---------------------------------------------------------------------------------------------
   // type: name (100) | short (200) | email | tel | date | long (6,000) | note (1,000) | radio | ticks | check | search
   // W103 3: each question is a row, the question on the left and the answer on the right, in sections (SEC, a navy
-  // band); guidance sits under the question, never inside a box (W103 reverses W16 and W17 1).
+  // band). W137 3 (1 December 2026): a section of tick lists, tiles or cards keeps those rows; any other section is the
+  // grid, each question a cell, its question in a pale strip over its answer, and a box's guidance inside the box.
   // guidance: { eg, text } or a string; html only from this file. desc: more words under the question (W25's list too).
   // area: a short answer in a box two lines tall (a phrase, not a name or a number). GROUP: one row holding several
   // questions (the court, the office: the list, "not listed", and its details).
@@ -170,8 +171,9 @@
   var CRIMINAL = function (post) {
     return [
       SEC('The case'),
-      Q('criminal.charges', 'Charges (if known)', 'charges', { desc: 'Optional. Choose each charge from RIAC’s list of New York offenses. Not sure of the statute? Leave this empty and describe the allegations below.',
-        guidance: { eg: 'e.g. "120.00(1)"; "assault 3rd"; "DWI"', text: 'Type a statute number or the offense’s name' }, copy: 'Charges' }),
+      // W137 3 (Dan, 1 December 2026): the search box holds its one line itself; the rest of the help went (it said no
+      // more than "(if known)" and the request to describe the allegations below)
+      Q('criminal.charges', 'Charges (if known)', 'charges', { placeholder: 'Type a statute number or the offense’s name', copy: 'Charges' }),
       Q('criminal.allegations', 'Attorney’s summary of misconduct allegations', 'long', { guidance: ALLEGATIONS, limitNote: true }),
       Q('criminal.offer', 'Existing offer or likely disposition', 'long', { limitNote: !post, guidance: post
         ? { eg: 'e.g. "DA will consent to vacate and allow a re-plea to disorderly conduct"; "client’s goal is a resentence of 364 days"',

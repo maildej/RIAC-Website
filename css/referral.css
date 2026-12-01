@@ -162,6 +162,12 @@ textarea.inbox:not(:placeholder-shown) + .inbox-hint { visibility: hidden; }
 .btn-navy:hover { background: var(--navy-deep); }
 .btn-plain { background: #fff; color: var(--navy); border: 1px solid var(--navy); }
 .btn-plain:hover { background: color-mix(in srgb, var(--navy) 5%, white); }
+/* Dan's rule (1 December 2026, with W138: "considered throughout these pages"): navy is only for the button that
+   completes a step (Next, Send); a button that acts inside a step is a lighter grey, as the portal's "Send a message" */
+.btn-step { background: #eef0f3; color: var(--navy); border: 1px solid #c3c9d2; }
+.btn-step:hover { background: #e2e6eb; border-color: #a9b1bc; }
+.btn-step.on { background: #dfe4ea; border-color: #838d9b; box-shadow: inset 0 0 0 1px #838d9b; }
+.btn-step:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
 .btn[disabled], .btn.dim { opacity: .4; cursor: default; }
 .link-btn { all: unset; cursor: pointer; color: var(--navy); font-weight: 600; text-decoration: underline; font-size: var(--fs-small); }
 .link-btn:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
@@ -198,13 +204,13 @@ textarea.inbox:not(:placeholder-shown) + .inbox-hint { visibility: hidden; }
 .ruled .upload-switch, .ruled .upload-on { margin-bottom: 1rem; padding: .35rem .8rem; }
 .sheet { border: 1px solid #c3c9d2; background: #fff; margin-bottom: 1rem; }
 .sec-h {
-  margin: 0; padding: .42rem 1rem; background: var(--navy); color: var(--cream);
+  margin: 0; padding: .32rem 1rem; background: var(--navy); color: var(--cream);
   font-family: var(--sans); font-size: var(--fs-label); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; line-height: 1.4;
 }
-.qrow { display: grid; grid-template-columns: 15rem minmax(0, 1fr); }
-.qrow + .qrow, .sec-foot { border-top: 2px solid #c3c9d2; }   /* W116 1: 2 px in the sheet's edge grey between questions (was 1 px #e1e4e9) */
-.qrow > .q { background: #f3f4f7; padding: .6rem .9rem; border-right: 1px solid #e1e4e9; }
-.qrow > .a { padding: .5rem .9rem; align-self: center; min-width: 0; }
+.qrow { display: grid; grid-template-columns: 13rem minmax(0, 1fr); }
+.qrow + .qrow { border-top: 2px solid #c3c9d2; }   /* W116 1: 2 px in the sheet's edge grey between questions (was 1 px #e1e4e9) */
+.qrow > .q { background: #f3f4f7; padding: .4rem .75rem; border-right: 1px solid #e1e4e9; }
+.qrow > .a { padding: .35rem .75rem; align-self: center; min-width: 0; }
 .qrow.para { display: block; padding: .6rem 1rem; }
 .qrow .lab { display: block; font-size: var(--fs-small); font-weight: 600; color: var(--navy); line-height: 1.35; }
 .ref-q .qrow .g, .ref-q .qrow .desc, .qrow .desc-list { display: block; font-size: var(--fs-note); font-style: italic; color: var(--help); line-height: 1.45; margin: .2rem 0 0; }
@@ -226,10 +232,21 @@ textarea.inbox:not(:placeholder-shown) + .inbox-hint { visibility: hidden; }
    and no calendar (the calendar opened on this year, and a client's date of birth arrived as this year's). When the date
    makes the client 16 or younger or older than 75, the year box is outlined in the warning colour, with a line under the
    boxes; a warning only. */
-.dmy { display: flex; gap: .5rem; align-items: flex-end; }
-.dmy > div { display: flex; flex-direction: column; }
+.dmy { display: flex; gap: .45rem; align-items: center; }
+.dmy-fmt { font-size: var(--fs-note); color: var(--help); letter-spacing: .03em; white-space: nowrap; margin-right: .15rem; }
+.dmy-b { display: flex; gap: .45rem; flex: none; }
+.dmy-b > div { display: flex; flex-direction: column; }
 .dmy-m, .dmy-d { width: 3.6rem; }
 .dmy-y { width: 5.2rem; }
+/* W137 3 on a phone: the boxes a little smaller (still two digits, and four, with room), so "MM/DD/YYYY:" keeps to their
+   line down to 360 px; narrower still, it goes over them */
+@media (max-width: 600px) {
+  .dmy { flex-wrap: wrap; gap: .3rem .35rem; }
+  .dmy-b { gap: .35rem; }
+  .dmy-fmt { margin-right: 0; }
+  .dmy-m, .dmy-d { width: 2.7rem; }
+  .dmy-y { width: 3.9rem; }
+}
 .dmy label { font-size: var(--fs-note); color: var(--help); line-height: 1.3; margin-bottom: .15rem; }
 .ref-q.ruled .dmy input { text-align: center; font-variant-numeric: tabular-nums; padding-left: .3rem; padding-right: .3rem; }
 .ref-q.ruled .dmy input.warn { border-color: var(--warn); box-shadow: 0 0 0 1px var(--warn); }
@@ -251,11 +268,11 @@ textarea.inbox:not(:placeholder-shown) + .inbox-hint { visibility: hidden; }
 /* Choices: Yes / No / Unknown as pills of one size; longer lists as tiles with a round box. W119 2b (the owner: "reducing
    button and checkmark sizes"): pills 1.95rem, tiles 2.05rem, tick boxes .875rem, 14 px (2.3, 2.5 and 1.15 before) */
 .seg { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: .4rem; }
-.ruled .pill { min-height: 1.95rem; padding: .15rem .5rem; }
+.ruled .pill { min-height: 1.8rem; padding: .12rem .5rem; }
 .ruled .tiles { gap: .4rem; }
 .ruled .tiles.across { grid-auto-flow: row; }
 .ruled .tiles.one { grid-template-columns: 1fr; }
-.ruled .tile { min-height: 2.05rem; padding: .2rem .6rem; }
+.ruled .tile { min-height: 1.85rem; padding: .18rem .6rem; }
 .ruled .tiles-apart { gap: .4rem; margin-top: .45rem; padding-top: .45rem; }
 .tile .box.round { border-radius: 50%; }
 .tile:has(input:checked) .box.round::after { content: ""; width: .375rem; height: .375rem; border-radius: 50%; background: #fff; }
@@ -305,10 +322,6 @@ textarea.inbox:not(:placeholder-shown) + .inbox-hint { visibility: hidden; }
 .qrow .centre-line, .qrow .elsewhere { margin-top: .55rem; }
 .qrow .instead { margin-top: .55rem; }
 .qrow .centres { margin-top: .1rem; }
-/* Step 7: the people added, and the "Add a person" box's button */
-.sec .people-list { border: 0; border-radius: 0; margin: 0; }
-.sec-foot { display: flex; justify-content: flex-end; padding: .6rem 1rem; }
-.sec-foot .btn { min-width: 11rem; }
 /* Step 8: Attach now apart from the other three grey ones (the owner's comment 9; it was dashed). W121 3 (the owner: "some
    additional differentiation between upload and already sent / will follow controls"): Attach now a pill of its own,
    outlined navy, with an upload symbol; Sent before, To follow and Not available joined in one grey bar beside it (under
@@ -344,30 +357,29 @@ textarea.inbox:not(:placeholder-shown) + .inbox-hint { visibility: hidden; }
    row's own cells (.a is display: contents): the first beside the question, the rest under it, .5rem apart; the grey
    question column is the row's background. */
 @media (min-width: 601px) {
-  .ruled .qrow:not(.para):not(.ro-row) { background: linear-gradient(90deg, #f3f4f7 calc(15rem - 1px), #e1e4e9 calc(15rem - 1px), #e1e4e9 15rem, #fff 15rem); }
-  .ruled .qrow:not(.para):not(.ro-row) > .q { grid-row: 1; align-self: center; background: none; border-right: 0; }
-  .ruled .qrow:not(.para):not(.ro-row) > .a { display: contents; }
-  .ruled .qrow:not(.para):not(.ro-row) > .a > * { grid-column: 2; min-width: 0; margin: 0 .9rem .5rem; }
-  .ruled .qrow:not(.para):not(.ro-row) > .a > :not([type="date"]) { max-width: calc(100% - 1.8rem); }
-  .ruled .qrow:not(.para):not(.ro-row) > .a > :first-child { grid-row: 1; align-self: center; margin-top: .5rem; }
-  .ruled .qrow:not(.para):not(.ro-row) > .a > :empty:not(input, textarea, select) { margin: 0; }
-  .ruled .qrow.has-err:not(.para):not(.ro-row) { box-shadow: inset 3px 0 0 var(--bad);
-    background: linear-gradient(90deg, #fbeeee calc(15rem - 1px), #e1e4e9 calc(15rem - 1px), #e1e4e9 15rem, #fff 15rem); }
-  .ruled .qrow.has-err:not(.para):not(.ro-row) > .q { background: none; box-shadow: none; }
+  .ruled .qrow:not(.para):not(.ro-row):not(.gcell) { background: linear-gradient(90deg, #f3f4f7 calc(13rem - 1px), #e1e4e9 calc(13rem - 1px), #e1e4e9 13rem, #fff 13rem); }
+  .ruled .qrow:not(.para):not(.ro-row):not(.gcell) > .q { grid-row: 1; align-self: center; background: none; border-right: 0; }
+  .ruled .qrow:not(.para):not(.ro-row):not(.gcell) > .a { display: contents; }
+  .ruled .qrow:not(.para):not(.ro-row):not(.gcell) > .a > * { grid-column: 2; min-width: 0; margin: 0 .75rem .35rem; }
+  .ruled .qrow:not(.para):not(.ro-row):not(.gcell) > .a > :not([type="date"]) { max-width: calc(100% - 1.5rem); }
+  .ruled .qrow:not(.para):not(.ro-row):not(.gcell) > .a > :first-child { grid-row: 1; align-self: center; margin-top: .35rem; }
+  .ruled .qrow:not(.para):not(.ro-row):not(.gcell) > .a > :empty:not(input, textarea, select) { margin: 0; }
+  .ruled .qrow.has-err:not(.para):not(.ro-row):not(.gcell) { box-shadow: inset 3px 0 0 var(--bad);
+    background: linear-gradient(90deg, #fbeeee calc(13rem - 1px), #e1e4e9 calc(13rem - 1px), #e1e4e9 13rem, #fff 13rem); }
+  .ruled .qrow.has-err:not(.para):not(.ro-row):not(.gcell) > .q { background: none; box-shadow: none; }
 }
 
 @media (max-width: 600px) {
   .ref-body:has(.ruled) { padding: 1.1rem .7rem 1.2rem; }
   .qrow { display: block; }
-  .qrow > .q { border-right: 0; border-bottom: 1px solid #e1e4e9; padding: .55rem .9rem; }
-  .qrow > .a { padding: .6rem .9rem .75rem; }
+  .qrow > .q { border-right: 0; border-bottom: 1px solid #e1e4e9; padding: .4rem .8rem; }
+  .qrow > .a { padding: .45rem .8rem .55rem; }
   .sec-h { padding-left: .9rem; }
   .ruled .tiles, .ruled .tiles-apart { grid-template-columns: 1fr; }
   .seg.long { grid-template-columns: 1fr; }
   .fr { grid-template-columns: 1fr 1fr; }
   .fr-h { grid-column: 1 / -1; padding: .1rem 0 .1rem .55rem; }
   .ruled .fr .tile { padding: .3rem .55rem; gap: .5rem; }
-  .sec-foot .btn { width: 100%; }
 }
 
 /* W104 B2: opened from the portal, step 2 as a summary of the signed-in details, its band green with Change at its end */
@@ -380,6 +392,119 @@ textarea.inbox:not(:placeholder-shown) + .inbox-hint { visibility: hidden; }
 .ro.who { font-weight: 600; color: var(--navy); }
 .ro .pl { display: block; font-size: var(--fs-note); color: var(--muted); }
 .ruled .qrow.ro-row > .a { display: flex; align-items: center; }
+
+/* ---------- W137 3: the grid, and the guidance inside the boxes ---------- */
+/* Dan (1 December 2026): "lots of it is oversized"; text boxes inside cells looked odd; "a combination of the current
+   layout and grid layout where appropriate". A section of short answers, dates, Yes / No pills, notes and long answers is
+   a grid (js/referral.js, gridKind): each question a cell, its question and any description in a pale strip over the
+   answer, which fills the cell with no box inside a box; two cells to a row on a computer (each a two-row subgrid, so the
+   strips of a row are one height), one on a phone; ruled 1 px. A section of tick lists, tiles or cards keeps the rows
+   above, tightened (the question column 13rem, was 15rem). Helper text sits a little in, so it reads as helper text. */
+.ruled .qrow > .q > .g, .ruled .qrow > .q > .desc, .ruled .qrow > .q > .desc-list { padding-left: .55rem; }
+.ruled .sec.grid > .sec-h { grid-column: 1 / -1; }
+.ruled .sec.grid > .qrow.gcell { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; border-top: 1px solid #c3c9d2; background: #fff; box-shadow: none; }
+.ruled .sec.grid > .qrow.para { grid-column: 1 / -1; border-top: 1px solid #c3c9d2; }
+.gcell > .q { background: #edf2f8; border: 0; border-bottom: 1px solid #dde4ec; padding: .32rem .75rem .36rem; }
+.gcell > .a { display: flex; flex-direction: column; padding: 0; min-width: 0; align-self: stretch; }
+/* Two to a row only where the sheet is wide enough for two cells of a useful width (42rem: a date of birth's boxes, or
+   two pills, fit a cell); narrower, one to a row */
+.ruled .sheet { container-type: inline-size; }
+@container (min-width: 42rem) {
+  .ruled .sec.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ruled .sec.grid > .qrow.gcell { grid-row: span 2; grid-template-rows: subgrid; }
+  .ruled .sec.grid > .qrow.gcell.right { border-left: 1px solid #c3c9d2; }
+  .ruled .sec.grid > .qrow.gcell.wide { grid-column: 1 / -1; }
+}
+/* A box: the control and its guidance share one grid cell, the guidance laid over it (a box's own placeholder cannot
+   mix italic and plain, or wrap), so the box is as tall as its guidance and none of it is cut off. The guidance goes
+   once anything is typed (the control's placeholder is one space, so :placeholder-shown says it is empty): a long
+   answer keeps its room, a one-line box shrinks to its line. In the grid the box has no edge of its own (the cell is
+   the box) and shows the focus; in Other people's small form it has the usual edge (.bd). */
+.gbox { position: relative; display: grid; min-width: 0; cursor: text; }
+.gbox > input, .gbox > textarea, .gbox > .g { grid-area: 1 / 1; min-width: 0; }
+.ref-q.ruled .gbox > input, .ref-q.ruled .gbox > textarea { border: 0; border-radius: 0; box-shadow: none; background: transparent; width: 100%; outline: 0; }
+.gbox > input { align-self: start; }
+.gbox > textarea { align-self: stretch; }
+.ref-q .gbox > .g { display: block; pointer-events: none; align-self: start; z-index: 1; margin: 0; padding: .39rem .6rem .3rem 1.1rem;
+  font-size: var(--fs-note); font-style: italic; color: var(--help); line-height: 1.5; }
+.ref-q .gbox > .g .eg { display: block; }
+.ref-q .gbox > .g .eg + span { display: block; margin-top: .35em; }
+.gbox > input:not(:placeholder-shown) + .g { display: none; }
+.gbox > textarea:not(:placeholder-shown) + .g { visibility: hidden; }
+.gbox.bd { border: 1px solid #838d9b; border-radius: 4px; background: #fff; }
+.gbox.bd:focus-within { outline: 2px solid var(--navy); outline-offset: 1px; }
+.has-err .gbox.bd { border-color: var(--bad); box-shadow: 0 0 0 1px var(--bad); }
+.gcell > .a > .gbox { flex: 1 1 auto; }
+.gcell .gbox:focus-within { outline: 2px solid var(--navy); outline-offset: -2px; }
+.ref-q.ruled .gcell .gbox > input, .ref-q.ruled .gcell .gbox > textarea { padding: .45rem .75rem; }
+.ref-q.ruled .gcell .gbox > textarea.l2 { min-height: calc(2lh + .9rem); }
+.ref-q.ruled .gcell .gbox > textarea.l3 { min-height: calc(3lh + .9rem); }
+.ref-q .gcell .gbox > .g { padding: .54rem .75rem .45rem 1.3rem; }
+.gcell.has-err .gbox, .gcell .sub-field.has-err .gbox { box-shadow: inset 0 0 0 2px var(--bad); }
+/* A date in the grid fills its cell, as a box does */
+.ref-q.ruled .gcell > .a > input[type="date"] { border: 0; border-radius: 0; max-width: none; width: 100%; padding: .45rem .75rem; min-height: 2.4rem; }
+.ref-q.ruled .gcell > .a > input[type="date"]:focus { outline: 2px solid var(--navy); outline-offset: -2px; }
+.ref-q.ruled .gcell.has-err > .a > input[type="date"] { box-shadow: inset 0 0 0 2px var(--bad); }
+/* Choices in a cell (Dan: never touching its top or edges): centred in the cell, with room round them */
+.gcell > .a:has(> .seg), .gcell > .a:has(> .dmy) { justify-content: center; }
+.gcell > .a > .seg { width: calc(100% - 1.5rem); max-width: 22rem; margin: .55rem auto; }
+.gcell > .a > .seg.long { max-width: 32rem; }
+.gcell > .a > .dmy { margin: .5rem .75rem; }
+.gcell > .a > .dob-warn:not(:empty) { margin: -.15rem .75rem .5rem; }
+.gcell > .a > .near-limit, .gcell > .a > .field-err, .gcell > .a > .auto { margin: .1rem .75rem .45rem; }
+/* The court from its list, and the charges' search: the box fills the cell too, its guidance inside it */
+.gcell > .a > .cp-search { margin: 0; }
+.ref-q.ruled .gcell .srch input { border: 0; border-radius: 0; box-shadow: none; min-height: 2.4rem; padding: .45rem .75rem .45rem 2.1rem; outline: 0; }
+.ref-q.ruled .gcell .cb .srch input { padding-right: 2.6rem; }
+.gcell .srch:focus-within { outline: 2px solid var(--navy); outline-offset: -2px; }
+.gcell .srch .lens { top: 1.2rem; left: .75rem; }
+.gcell .cb .chev { top: .05rem; bottom: auto; height: 2.3rem; }
+.srch.gin { display: grid; }
+.srch.gin > input, .srch.gin > .g { grid-area: 1 / 1; min-width: 0; }
+.ref-q .srch.gin > .g { pointer-events: none; z-index: 1; margin: 0; padding: .54rem 2.6rem .45rem 2.65rem; font-size: var(--fs-note); font-style: italic; color: var(--help); line-height: 1.5; }
+.srch.gin > input:not(:placeholder-shown) + .g { display: none; }
+.ref-q.ruled .gcell.has-err .srch input, .ref-q.ruled .gcell.has-err .cb .srch input { box-shadow: inset 0 0 0 2px var(--bad); }
+.gcell > .a > .pick-line, .gcell > .a > .nl-line { margin: .45rem .75rem; }
+.ruled .gcell > .a > .cp-lines { margin: 0 .75rem .6rem; }
+.gcell > .a > .desc { margin: .5rem .75rem; }
+/* A question opened under another's answer (an Unknown's notes, a court not listed): its own strip over its box */
+.ruled .gcell .sub-field { margin: 0; border-top: 1px solid #dde4ec; }
+.ruled .gcell .sub-field > .lab { margin: 0; padding: .28rem .75rem; background: #f5f7fa; border-bottom: 1px solid #e6eaf0; }
+.ref-q.ruled .gcell .sub-field > .desc, .ref-q.ruled .gcell .sub-field > .g { margin: 0; padding: .2rem .75rem 0 1.3rem; }
+.gcell .nl-line + .sub-field { margin-top: 0; }
+
+/* ---------- W138 1a: Other people ---------- */
+/* After Yes, the people added as tight lines (as the charges), then two add buttons of one size, each opening its own
+   small form; Cancel, then Add This Person, the final step at the right. In-step buttons grey (Dan's rule). */
+.pp-body { display: grid; gap: .55rem; padding: .6rem .75rem .75rem; }
+.pp-lines { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 8px; }
+.pp-lines li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: .25rem 1rem; padding: .32rem .75rem;
+  border-bottom: 1px solid var(--line); font-size: var(--fs-small); line-height: 1.35; }
+.pp-lines li:last-child { border-bottom: 0; }
+.pp-lines .what { min-width: 0; overflow-wrap: anywhere; }
+.pp-lines .nm { font-weight: 600; color: var(--navy); }
+.pp-lines .unk { font-weight: 600; font-style: italic; color: var(--ink); }
+.pp-lines .meta { color: var(--muted); font-size: var(--fs-note); margin-left: .15rem; }
+.pp-lines li.editing { grid-template-columns: minmax(0, 1fr) auto; background: #f5f7fa; }
+.pp-lines .chg-note { font-size: var(--fs-note); font-style: italic; color: var(--help); }
+.pp-add { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: .5rem; }   /* one size, also one over the other */
+.pp-add .btn { width: 100%; min-height: 2.3rem; display: inline-flex; align-items: center; justify-content: center; white-space: normal; text-align: center; padding: .3rem .8rem; }
+.pp-add.has-err .btn { border-color: var(--bad); box-shadow: 0 0 0 1px var(--bad); }
+.pp-form { border: 1px solid #c3c9d2; border-radius: 8px; overflow: hidden; }
+.pp-form h4 { margin: 0; padding: .35rem .75rem; background: #edf2f8; border-bottom: 1px solid #dde4ec; font-family: var(--sans); font-size: var(--fs-small); font-weight: 600; color: var(--navy); }
+.pp-form .qrow + .qrow { border-top-width: 1px; }
+.pp-form select.role { width: 100%; }
+.pp-acts { display: flex; justify-content: flex-end; gap: .5rem; padding: .5rem .75rem; border-top: 1px solid #e1e4e9; }
+.pp-acts .btn { min-width: 9rem; height: 2.2rem; display: inline-flex; align-items: center; justify-content: center; padding: 0 1rem; }
+@media (max-width: 600px) {
+  .pp-body { padding: .55rem .6rem .65rem; }
+  .pp-add { grid-template-columns: 1fr; }
+  .pp-lines li .what { grid-column: 1 / -1; }
+  .pp-lines li > .link-btn:first-of-type { grid-column: 2; }
+  .pp-lines li > .link-btn:last-of-type { grid-column: 3; }
+  .pp-lines li.editing .chg-note { grid-column: 1 / -1; }
+  .pp-acts .btn { flex: 1 1 0; min-width: 0; }
+}
 
 /* ---------- Step 1: the county and its center (W1, W7, W8, W10) ---------- */
 
@@ -420,10 +545,6 @@ textarea.inbox:not(:placeholder-shown) + .inbox-hint { visibility: hidden; }
 
 /* ---------- Step 7: Other People (W27 2) ---------- */
 
-.people-list { list-style: none; margin: 0 0 1rem; padding: 0; border: 1px solid var(--line); border-radius: 8px; }
-.people-list li { display: flex; justify-content: space-between; gap: 1rem; padding: .7rem 1rem; border-bottom: 1px solid var(--line); font-size: var(--fs-small); }
-.people-list li:last-child { border-bottom: 0; }
-.people-list .acts { white-space: nowrap; display: flex; gap: .8rem; align-items: flex-start; }
 .ref-q select.role { width: 100%; }
 
 /* ---------- Step 6: Charges (W101 1a) ---------- */
@@ -506,7 +627,6 @@ textarea.inbox:not(:placeholder-shown) + .inbox-hint { visibility: hidden; }
 .pick-line .link-btn, .nl-line .link-btn { font-weight: 400; font-size: var(--fs-small); }
 .nl-line + .sub-field { margin-top: .6rem; }
 @media (max-width: 600px) { .pk-list .scroll { max-height: 24rem; } }
-.sq-body .add-person { margin: 0 0 1rem; height: 2.3rem; display: inline-flex; align-items: center; padding: 0 1.2rem; }
 
 /* ---------- Step 8: Documents (W28) ---------- */
 
@@ -657,7 +777,6 @@ textarea.inbox:not(:placeholder-shown) + .inbox-hint { visibility: hidden; }
   .pills4, .pills4.three { grid-template-columns: 1fr 1fr; }
   .files li { grid-template-columns: 1fr auto; }
   .files .fsize { display: none; }
-  .people-list li { flex-direction: column; gap: .3rem; }
   .cp-lines li { grid-template-columns: 1fr auto; }   /* the charge has the width; the tick and Remove on a row under it */
   .cp-lines .what { grid-column: 1 / -1; }
   .cp-lines .att { grid-column: 1; justify-self: start; }

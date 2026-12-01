@@ -52,7 +52,7 @@
   function fresh() {
     return { v: 1, id: uuid(), step: 0, visited: 0, A: {}, sendAs: 'questions',
       route: { county: null, outside: false, conflict: false, centre: null, note: '' },
-      people: [], charges: [], adding: {}, docs: {}, batch: null, send: null, iceAuto: false, icePrev: null, dobParts: {} };
+      people: [], unnamed: [], charges: [], adding: {}, docs: {}, batch: null, send: null, iceAuto: false, icePrev: null, dobParts: {} };
   }
   function load() {
     try {
@@ -63,6 +63,13 @@
       if (s.at && Date.now() - s.at > 12 * 3600000) { clearDraft(); return null; }
       s.charges = s.charges || [];
       s.dobParts = s.dobParts || {};   // CS202 3: what is typed in a date of birth's three boxes
+      // W138 1a: the people whose names are not known are lines of their own; a draft from before holds one note, kept as
+      // one line with no role, and an "Add a person" box with details in it is the form by name, open
+      s.unnamed = s.unnamed || [];
+      if (s.A && typeof s.A.peopleNote === 'string' && s.A.peopleNote.trim() && !s.unnamed.length) s.unnamed.push({ who: s.A.peopleNote.trim(), role: '' });
+      if (s.A) delete s.A.peopleNote;
+      s.adding = s.adding || {};
+      if (!s.adding.kind && personStarted(s.adding)) s.adding.kind = 'named';
       // A draft from before W117 1 holds ICE involvement as a tick: ticked is Yes; unticked was never an answer
       if (s.A && typeof s.A['court.iceInvolvement'] === 'boolean') s.A['court.iceInvolvement'] = s.A['court.iceInvolvement'] ? 'yes' : null;
       Object.keys(s.docs || {}).forEach(function (k) {   // files cannot survive a reload unless they had finished
@@ -293,7 +300,8 @@
     var grp;
     if (q.cards) grp = h('div', { class: 'ctc' }, q.choices.map(function (c, i) { return opt(c, i); }));
     else if (q.inline) {
-      grp = h('div', { class: 'seg' + (q.choices.some(function (c) { return c.label.length > 14; }) ? ' long' : '') }, q.choices.map(function (c, i) { return opt(c, i, true); }));
+      // long: one above another on a phone (W137 3: from 13 letters, so "Not known yet" no longer wraps inside its pill)
+      grp = h('div', { class: 'seg' + (q.choices.some(function (c) { return c.label.length > 12; }) ? ' long' : '') }, q.choices.map(function (c, i) { return opt(c, i, true); }));
       grp.style.setProperty('--n', q.choices.length);
     } else if (q.groups) {
       grp = h('div', { class: 'cust' }, q.groups.map(function (g, gi) {
@@ -346,7 +354,7 @@
     var t = q.type;
     var ans = t === 'radio' ? radioAnswer(q, id) : t === 'ticks' ? ticksAnswer(q, id) : t === 'check' ? checkAnswer(q, id) : t === 'charges' ? chargesAnswer(q, id) :
       t === 'dob' ? dobAnswer(id, dobPartsOf(S.dobParts[q.key], S.A[q.key]), { key: q.key, by: describedBy(q, id), ageCheck: q.ageCheck }) : control(q, id);
-    return qrow(id, qHead(q, id, ['radio', 'ticks', 'check', 'dob'].indexOf(t) === -1 ? id : null), ans);
+    return qrow(id, qHead(q, id, ['radio', 'ticks', 'check', 'dob'].indexOf(t) === -1 ? id : null), ans, 'qt-' + t);   // its kind, for the grid (W137 3)
   }
 
   // CS202 3 (24 November 2026; the owner's pick in the case-start chat, "but make the upper age 75"): a date of birth is
@@ -392,17 +400,19 @@
   function ageLine(r) {
     return r.iso && (r.age <= DOB_YOUNG || r.age > DOB_OLD) ? '⚠ This makes your client ' + r.age + (r.age === 1 ? ' year' : ' years') + ' old: check the year' : '';
   }
-  // The three boxes, each with its small label over it; the question names the group. opts: key (a question's key, or
-  // '#person' for step 7's box), by (the guidance's id), ageCheck.
+  // The three boxes on one line after "MM/DD/YYYY:" (W137 3, Dan: the format to the left, not Month / Day / Year over
+  // them; those words are kept for screen readers); the question names the group. opts: key (a question's key, or
+  // '#person' for step 7's form), by (the guidance's id), ageCheck.
   function dobAnswer(id, parts, opts) {
     var r = dobRead(parts), line = opts.ageCheck ? ageLine(r) : '';
     function box(part, label, max) {
       var bid = id + '-' + label.toLowerCase();   // -month, -day, -year (the question's description is already -d)
-      return h('div', { class: 'dmy-' + part }, [h('label', { for: bid, text: label }),
+      return h('div', { class: 'dmy-' + part }, [h('label', { class: 'visually-hidden', for: bid, text: label }),
         h('input', { type: 'text', inputmode: 'numeric', id: bid, maxlength: String(max), value: parts[part] || '', autocomplete: 'off', class: part === 'y' && line ? 'warn' : null,
           'data-dob': part, 'data-dobk': opts.key, 'aria-describedby': [opts.by, opts.ageCheck ? id + '-age' : null].filter(Boolean).join(' ') || null })]);
     }
-    var out = [h('div', { class: 'dmy', role: 'group', id: id, 'aria-labelledby': id + '-l', 'data-age': opts.ageCheck ? '1' : null }, [box('m', 'Month', 2), box('d', 'Day', 2), box('y', 'Year', 4)])];
+    var out = [h('div', { class: 'dmy', role: 'group', id: id, 'aria-labelledby': id + '-l', 'data-age': opts.ageCheck ? '1' : null },
+      [h('span', { class: 'dmy-fmt', 'aria-hidden': 'true', text: 'MM/DD/YYYY:' }), h('span', { class: 'dmy-b' }, [box('m', 'Month', 2), box('d', 'Day', 2), box('y', 'Year', 4)])])];   // the boxes kept together
     if (opts.ageCheck) out.push(h('p', { class: 'dob-warn', id: id + '-age', 'aria-live': 'polite', text: line }));
     return out;
   }
@@ -604,13 +614,13 @@
       var pid = fid(srch.key), offerNl = !!chk && visible(chk);
       var pans = picker(srch, chk, det, offerNl, pid);
       items.forEach(function (x) { if (x !== srch && x !== chk) pans.push(subField(x)); });   // the details, when not listed
-      return qrow(pid, qHead(srch, pid, document.getElementById(pid) || pans[0].querySelector('#' + pid) ? pid : null), pans);
+      return qrow(pid, qHead(srch, pid, document.getElementById(pid) || pans[0].querySelector('#' + pid) ? pid : null), pans, 'qt-group');
     }
     var main = items[0] === g.items[0] ? items[0] : null;
     var id = main ? fid(main.key) : fid(g.items[0].key) + '-grp';
     var ans = main ? control(main, id) : [];
     items.forEach(function (x) { if (x !== main) ans.push(subField(x)); });
-    return qrow(id, main ? qHead(main, id, id) : [h('span', { class: 'lab', id: id + '-l', text: g.label })], ans);
+    return qrow(id, main ? qHead(main, id, id) : [h('span', { class: 'lab', id: id + '-l', text: g.label })], ans, 'qt-group');
   }
 
   // ---------- Charges (W101 1a) -------------------------------------------------------------------------------------
@@ -703,7 +713,7 @@
     var out = [];
     var lines = S.charges.length ? h('ul', { class: 'cp-lines', 'aria-label': q.label }, S.charges.map(chargeLine)) : null;
     if (S.charges.length >= CH.max) { out.push(h('p', { class: 'desc', text: CH.full })); out.push(lines); return out; }
-    var input = h('input', { type: 'search', id: id, autocomplete: 'off', maxlength: '200', value: chargeQuery,
+    var input = h('input', { type: 'search', id: id, autocomplete: 'off', maxlength: '200', value: chargeQuery, placeholder: q.placeholder || null,
       role: 'combobox', 'aria-autocomplete': 'list', 'aria-expanded': 'false', 'aria-controls': id + '-m', 'aria-describedby': describedBy(q, id) });
     var list = h('ul', { class: 'cp-matches', id: id + '-m', role: 'listbox', 'aria-label': 'Offenses that match', hidden: true });
     var status = h('span', { class: 'visually-hidden', role: 'status' });
@@ -772,15 +782,66 @@
   function drawList(list, parent) {
     var sheet = h('div', { class: 'sheet' }), sec = null;
     list.forEach(function (q) {
-      if (q.type === 'section') { sec = sheet.appendChild(section(typeof q.title === 'function' ? q.title(S.A) : q.title)); return; }
+      if (q.type === 'section') { sec = sheet.appendChild(section(typeof q.title === 'function' ? q.title(S.A) : q.title)); sec.qs = []; return; }
+      if (!sec) { sec = sheet.appendChild(section(null)); sec.qs = []; }
+      sec.qs.push(q);   // every question of the section, shown or not: what decides grid or rows
       var row = q.type === 'group' ? groupRow(q) : visible(q) ? field(q) : null;
-      if (!row) return;
-      if (!sec) sec = sheet.appendChild(section(null));
-      sec.appendChild(row);
+      if (row) sec.appendChild(row);
     });
-    Array.prototype.slice.call(sheet.children).forEach(function (x) { if (!x.querySelector('.qrow')) sheet.removeChild(x); });
+    Array.prototype.slice.call(sheet.children).forEach(function (x) {
+      if (!x.querySelector('.qrow')) sheet.removeChild(x);
+      else if (gridKind(x.qs) === 'grid') gridify(x);
+    });
     if (parent && sheet.firstChild) parent.appendChild(sheet);
     return sheet;
+  }
+
+  // W137 3 (Dan, 1 December 2026: "lots of it is oversized"; text boxes inside cells looked odd; "a combination of the
+  // current layout and grid layout where appropriate"). Each section is EITHER the grid OR today's rows, tightened, never
+  // both inside one (mixing left gaps). Rows for a section holding a tick list, tiles or cards; the grid for any other
+  // (short answers, dates, Yes / No pills, notes, long answers, the charges, the court). Decided from the section's whole
+  // list of questions, so a section never changes when a question appears under an answer.
+  function gridKind(qs) {
+    return flat(qs || []).some(function (q) { return q.type === 'ticks' || (q.type === 'radio' && !q.inline); }) ? 'rows' : 'grid';
+  }
+  // In the grid each question is a cell: the question, with any description, in a pale strip over the answer, which fills
+  // the cell with no box inside a box. Two cells to a row on a computer, one on a phone. Long answers, notes, the charges,
+  // and a question with another opened under it (a court not listed, an Unknown's notes) run across both columns, and so
+  // does a question left alone at the end of a row.
+  function gridify(sec) {
+    sec.classList.add('grid');
+    var open = null;
+    Array.prototype.slice.call(sec.querySelectorAll(':scope > .qrow')).forEach(function (r) {
+      var wide = r.classList.contains('para') || r.classList.contains('qt-long') || r.classList.contains('qt-note') || r.classList.contains('qt-charges') || !!r.querySelector('.sub-field');
+      if (!r.classList.contains('para')) { r.classList.add('gcell'); boxIn(r); }
+      if (wide) { if (open) open.classList.add('wide'); open = null; r.classList.add('wide'); return; }
+      if (open) { r.classList.add('right'); open = null; } else open = r;
+    });
+    if (open) open.classList.add('wide');
+  }
+  // W137 3, the guidance inside the box (Dan's pick of 3): a box's guidance is laid over it, in grey italics a little in
+  // from where typing starts, and goes once anything is typed. Never cut off: the box is as tall as its guidance (the box
+  // and its guidance share one grid cell). A long answer keeps that room as it is typed; a one-line box shrinks to its
+  // line. The guidance keeps its id, so it is still the box's description for a screen reader.
+  function inBox(ctl, g, cls) {
+    var b = h('div', { class: 'gbox' + (ctl.tagName === 'TEXTAREA' ? ' ta' : '') + (cls ? ' ' + cls : '') });
+    ctl.parentNode.insertBefore(b, ctl);
+    b.appendChild(ctl);
+    if (g) { ctl.setAttribute('placeholder', ' '); g.className = 'g'; b.appendChild(g); }   // one space: :placeholder-shown says it is empty
+    return b;
+  }
+  function boxIn(cell) {
+    var head = cell.querySelector(':scope > .q'), ans = cell.querySelector(':scope > .a');
+    var g = head.querySelector(':scope > .g');
+    var ctl = ans.querySelector(':scope > input[type="text"], :scope > input[type="email"], :scope > input[type="tel"], :scope > textarea');
+    if (ctl) inBox(ctl, g);
+    var si = !ctl && ans.querySelector('.cb .srch > input');   // the court from its list: the guidance inside its search box
+    if (si && g) { si.setAttribute('placeholder', ' '); si.parentNode.classList.add('gin'); si.parentNode.appendChild(g); }
+    else if (g && ans.querySelector(':scope > .pick-line, :scope > .nl-line')) g.remove();   // chosen, or not listed: "choose from the list" no longer applies
+    Array.prototype.forEach.call(ans.querySelectorAll('.sub-field'), function (sf) {
+      var sc = sf.querySelector(':scope > input[type="text"], :scope > textarea');
+      if (sc) inBox(sc, sf.querySelector(':scope > .g'));
+    });
   }
 
   // ---------- The frame: step bar, heading, buttons --------------------------------------------------------------
@@ -827,7 +888,7 @@
   var asking = false;
   function begun() {
     var given = (S.signIn ? S.signIn.keys : []).concat(COMPLETE ? HELD_KEYS : []);   // W104: the sign-in's details are not answers given (CS250 1: nor the list's)
-    return S.visited > 0 || !!S.route.county || S.route.outside || S.people.length > 0 || S.charges.length > 0 || allFiles().length > 0 ||
+    return S.visited > 0 || !!S.route.county || S.route.outside || S.people.length > 0 || S.unnamed.length > 0 || S.charges.length > 0 || allFiles().length > 0 ||
       Object.keys(S.dobParts).some(function (k) { return dobTyped(S.dobParts[k]); }) ||
       Object.keys(S.A).some(function (k) { var v = S.A[k]; if (given.indexOf(k) !== -1) return false; return v !== '' && v !== null && v !== undefined && v !== false && !(Array.isArray(v) && !v.length); });
   }
@@ -840,7 +901,7 @@
       // The owner's rule (30 November 2026): the final step (here Clear, the Yes) goes last, at the right; on a phone,
       // last at the foot. The focus still goes to Keep My Answers.
       h('div', { class: 'so-btns' }, [
-        h('button', { type: 'button', class: 'btn btn-navy', id: 'so-keep', on: { click: keep } }, ['Keep My Answers']),
+        h('button', { type: 'button', class: 'btn btn-step', id: 'so-keep', on: { click: keep } }, ['Keep My Answers']),   // grey: it acts inside a step (Dan's rule with W138)
         h('button', { type: 'button', class: 'btn so-clear', on: { click: startOver } }, ['Clear Every Answer'])])]);
   }
   function startOver() {
@@ -987,7 +1048,7 @@
     ERRORS = errs; ERRORS_NEW = true; render();
     var first = app.querySelector('.has-err');
     if (!first) return;
-    var el = first.querySelector('input:not([type="hidden"]), textarea, select');
+    var el = first.querySelector('input:not([type="hidden"]), textarea, select') || first.querySelector('button');   // W138 1a: the add buttons
     first.scrollIntoView({ block: 'center' });
     if (el) el.focus({ preventScroll: true });
   }
@@ -1040,7 +1101,7 @@
     return h('div', { class: 'contact-block' }, kids);
   }
   function pdfButtons() {
-    return h('div', { class: 'pdfs' }, D.PDFS.map(function (p) { return h('a', { class: 'btn btn-navy', href: p.href, download: true, text: p.text }); }));
+    return h('div', { class: 'pdfs' }, D.PDFS.map(function (p) { return h('a', { class: 'btn btn-step', href: p.href, download: true, text: p.text }); }));
   }
   function notOnlineCard(code) {   // W7 1
     var c = centreOf(code);
@@ -1449,25 +1510,123 @@
     q.appendChild(actions());
   }
 
-  // ---------- Step 7: Other People (W27 2) ----------------------------------------------------------------------
+  // ---------- Step 7: Other People (W27 2, W138 1a) --------------------------------------------------------------
+  // W138 1a (Dan, 1 December 2026: "names not known and add a person are actually two alternatives"; then "138 is
+  // great"): after Yes, the people added as tight lines (as the charges), then two add buttons of one size, each opening
+  // its own small form: someone by name (first name, middle & last names, date of birth, role, relationship), or someone
+  // whose name is not known (who they are, and their role); Cancel, then Add This Person, the final step last, at the
+  // right. What is sent is unchanged: the named in people[], the others joined into peopleNote, one a line
+  // ("Co-defendant: two unidentified co-defendants"), so the worker's contract stays as it is. W27 2's safeguard is kept:
+  // Next with an open form's details adds them, or stops and points at what is missing.
 
-  function personLine(p, i) {
-    var role = (D.CHOICES.roles.filter(function (r) { return r.code === p.role; })[0] || {}).label || '';
-    var bits = [role, p.relationship, p.dob ? 'born ' + fmtDate(p.dob) : ''].filter(Boolean);
-    return h('li', null, [h('span', null, [h('b', { text: (p.firstName + ' ' + p.lastName).trim() }), bits.length ? ' · ' + bits.join(' · ') : '']),
-      h('span', { class: 'acts' }, [
-        h('button', { type: 'button', class: 'link-btn', on: { click: function () { S.adding = Object.assign({}, p); S.people.splice(i, 1); save(); render('p-first'); } } }, ['Change']),
-        h('button', { type: 'button', class: 'link-btn', on: { click: function () { S.people.splice(i, 1); save(); render(); } } }, ['Remove'])])]);
-  }
+  var ADD_WORDS = { named: 'Add Someone By Name', unnamed: 'Add Someone Whose Name You Don’t Know' };
+  var NOTE_MAX = 1000;   // peopleNote's limit at the worker, as any note's
+  function roleLabel(code) { return (D.CHOICES.roles.filter(function (r) { return r.code === code; })[0] || {}).label || ''; }
+  function unnamedLine(u) { var r = roleLabel(u.role); return (r ? r + ': ' : '') + String(u.who || '').trim(); }
+  function unnamedNote(list) { return (list || S.unnamed).map(unnamedLine).filter(function (x) { return x.trim(); }).join('\n'); }
+  function personName(p) { return (p.firstName + ' ' + p.lastName).trim(); }
   function personDob(p) { return dobRead(dobPartsOf(p.dobParts, p.dob)); }   // CS202 3: the date checked as the client's, with no age line
   function personComplete(p) { return !!(p.firstName && p.firstName.trim() && p.lastName && p.lastName.trim() && p.role) && !personDob(p).err; }
   function personStarted(p) { return ['firstName', 'lastName', 'dob', 'role', 'relationship'].some(function (k) { return p[k] && String(p[k]).trim(); }) || dobTyped(p.dobParts); }
-  function addPerson() {
-    var p = S.adding;
-    if (!personComplete(p)) { setErrors(personErrors(p)); return false; }
-    S.people.push({ firstName: p.firstName.trim(), lastName: p.lastName.trim(), dob: p.dob || null, role: p.role, relationship: (p.relationship || '').trim() });
-    S.adding = {}; ERRORS = null; save(); render('p-first');
-    return true;
+  function unnamedErrors(a) {
+    var e = [];
+    if (!clean(a.who)) e.push({ id: 'p-who', empty: true, text: 'who they are' });
+    if (!a.urole) e.push({ id: 'p-urole', empty: true, text: 'role' });
+    if (!e.length) {   // the descriptions together are one note at RIAC, of 1,000 characters at most
+      var list = S.unnamed.slice(), u = { who: a.who.trim(), role: a.urole };
+      if (typeof a.at === 'number') list[a.at] = u; else list.push(u);
+      if (unnamedNote(list).length > NOTE_MAX) e.push({ id: 'p-who', text: 'Together, the people whose names are not known can take up to 1,000 characters. Please shorten this, or describe several people on one line.' });
+    }
+    return e;
+  }
+  function addingStarted(a) { return a.kind === 'unnamed' ? !!(clean(a.who) || a.urole) : a.kind === 'named' ? personStarted(a) : false; }
+  function addingErrors(a) { return a.kind === 'unnamed' ? unnamedErrors(a) : personErrors(a); }
+  function commitAdding() {   // the open form's person into the list: a new one at its foot, a changed one in its place
+    var a = S.adding, list = a.kind === 'unnamed' ? S.unnamed : S.people;
+    var p = a.kind === 'unnamed' ? { who: a.who.trim(), role: a.urole }
+      : { firstName: a.firstName.trim(), lastName: a.lastName.trim(), dob: a.dob || null, role: a.role, relationship: (a.relationship || '').trim() };
+    if (typeof a.at === 'number' && list[a.at]) list[a.at] = p; else list.push(p);
+    S.adding = {};
+  }
+  function addThisPerson() {
+    var kind = S.adding.kind, errs = addingErrors(S.adding);
+    if (errs.length) { setErrors(errs); return; }
+    commitAdding(); ERRORS = null; save(); render('p-add-' + kind);
+  }
+  function cancelAdd() { var kind = S.adding.kind; S.adding = {}; ERRORS = null; save(); render('p-add-' + kind); }
+  // An add button, or Change on a line. A form already open with details in it is added first (W27 2), or says what it
+  // still needs and stays open.
+  function openAdd(kind, at) {
+    var a = S.adding, change = typeof at === 'number';
+    if (!change && a.kind === kind && typeof a.at !== 'number') { var f = document.getElementById(kind === 'unnamed' ? 'p-who' : 'p-first'); if (f) f.focus(); return; }
+    if (a.kind && addingStarted(a)) {
+      var errs = addingErrors(a);
+      if (errs.length) { setErrors(errs); return; }
+      commitAdding();
+    }
+    var list = kind === 'unnamed' ? S.unnamed : S.people;
+    if (change && !list[at]) return;
+    S.adding = !change ? { kind: kind } : kind === 'unnamed' ? { kind: kind, at: at, who: list[at].who, urole: list[at].role } : Object.assign({ kind: kind, at: at }, list[at]);
+    ERRORS = null; save(); render(kind === 'unnamed' ? 'p-who' : 'p-first');
+  }
+  function removePerson(kind, i) {
+    (kind === 'unnamed' ? S.unnamed : S.people).splice(i, 1);
+    if (S.adding.kind === kind && typeof S.adding.at === 'number') { if (S.adding.at === i) S.adding = {}; else if (S.adding.at > i) S.adding.at--; }
+    save(); render('p-add-' + kind);
+  }
+  function ppLine(kind, i, what, name) {
+    var editing = S.adding.kind === kind && S.adding.at === i;
+    var li = h('li', { class: editing ? 'editing' : null }, [h('span', { class: 'what' }, what)]);
+    if (editing) li.appendChild(h('span', { class: 'chg-note', text: 'Being changed below' }));
+    else {
+      li.appendChild(h('button', { type: 'button', class: 'link-btn', 'aria-label': 'Change: ' + name, on: { click: function () { openAdd(kind, i); } } }, ['Change']));
+      li.appendChild(h('button', { type: 'button', class: 'link-btn', 'aria-label': 'Remove: ' + name, on: { click: function () { removePerson(kind, i); } } }, ['Remove']));
+    }
+    return li;
+  }
+  function personLines() {
+    var items = [];
+    S.people.forEach(function (p, i) {
+      var bits = [roleLabel(p.role), p.relationship, p.dob ? 'born ' + fmtDate(p.dob) : ''].filter(Boolean);
+      items.push(ppLine('named', i, [h('span', { class: 'nm', text: personName(p) }), bits.length ? ' ' : null, bits.length ? h('span', { class: 'meta', text: bits.join(' · ') }) : null], personName(p)));
+    });
+    S.unnamed.forEach(function (u, i) {
+      var r = roleLabel(u.role), who = String(u.who || '').trim();
+      items.push(ppLine('unnamed', i, [h('span', { class: 'unk', text: 'Name not known:' }), ' ' + who + (r ? ' ' : ''), r ? h('span', { class: 'meta', text: r }) : null], 'name not known, ' + who));
+    });
+    return items.length ? h('ul', { class: 'pp-lines', 'aria-label': 'People added' }, items) : null;
+  }
+  function roleSelect(id, prop, val) {
+    return h('select', { id: id, class: 'role', 'data-person': prop }, [h('option', { value: '', text: 'Choose one' })].concat(
+      D.CHOICES.roles.map(function (r) { return h('option', { value: r.code, text: r.label, selected: val === r.code }); })));
+  }
+  // A row of the small form; ctrl is a box, or a list of parts (the date's). inside: the guidance in the box (W137 3).
+  function prow(id, label, req, guidance, ctrl, inside) {
+    var one = !Array.isArray(ctrl);
+    var head = [h(one ? 'label' : 'span', { class: 'lab', for: one ? id : null, id: id + '-l' }, req ? [label, '\u00a0', h('span', { class: 'req', 'aria-hidden': 'true', text: '*' })] : [label])];
+    var g = guidance ? h('span', { class: 'g', id: id + '-g', text: guidance }) : null;
+    if (g && one) ctrl.setAttribute('aria-describedby', id + '-g');
+    if (g && !inside) head.push(g);
+    var row = qrow(id, head, one ? [ctrl] : ctrl);
+    if (one && ctrl.tagName === 'INPUT') inBox(ctrl, inside ? g : null, 'bd');
+    return row;
+  }
+  function addForm() {
+    var a = S.adding, change = typeof a.at === 'number', rows;
+    function box(id, prop, max) { return h('input', { type: 'text', id: id, maxlength: String(max), value: a[prop] || '', autocomplete: 'off', 'data-person': prop }); }
+    if (a.kind === 'unnamed') rows = [
+      prow('p-who', 'Who are they?', true, 'e.g. "two unidentified co-defendants"; "the complainant’s mother"', box('p-who', 'who', 200), true),
+      prow('p-urole', 'Their role', true, null, roleSelect('p-urole', 'urole', a.urole))];
+    else rows = [
+      prow('p-first', 'First name', true, 'First name only. If in doubt, put a name in the next box.', box('p-first', 'firstName', 100), true),
+      prow('p-last', 'Middle & last names', true, null, box('p-last', 'lastName', 100)),
+      prow('p-dob', 'Date of birth', false, 'If known', dobAnswer('p-dob', dobPartsOf(a.dobParts, a.dob), { key: '#person', by: 'p-dob-g' })),
+      prow('p-role', 'Their role', true, null, roleSelect('p-role', 'role', a.role)),
+      prow('p-rel', 'Relationship to the client', false, 'e.g. "former partner"; "brother"; "none"', box('p-rel', 'relationship', 200), true)];
+    var title = change ? (a.kind === 'unnamed' ? 'Change: someone whose name you don’t know' : 'Change: ' + (personName({ firstName: a.firstName || '', lastName: a.lastName || '' }) || 'this person')) : ADD_WORDS[a.kind];
+    return h('div', { class: 'pp-form', id: 'p-form', role: 'group', 'aria-labelledby': 'p-form-h' }, [h('h4', { id: 'p-form-h', text: title })].concat(rows, [
+      h('div', { class: 'pp-acts' }, [h('button', { type: 'button', class: 'btn btn-step', id: 'p-cancel', on: { click: cancelAdd } }, ['Cancel']),
+        h('button', { type: 'button', class: 'btn btn-step', id: 'p-add-this', on: { click: addThisPerson } }, [change ? 'Save Changes' : 'Add This Person'])])]));
   }
   function personErrors(p) {
     var e = [];
@@ -1484,25 +1643,14 @@
     var sheet = drawList([{ key: 'noOtherPeople', label: 'Is anyone else involved in this case?', type: 'radio', inline: true, required: true,
       choices: D.CHOICES.others, desc: 'Co-defendants, complainants or victims, witnesses, family members, or anyone else named.' }], q);
     if (S.A.noOtherPeople === 'yes') {
-      if (S.people.length) sheet.appendChild(h('section', { class: 'sec' }, [h('h3', { class: 'sec-h', text: 'People added' }), h('ul', { class: 'people-list' }, S.people.map(personLine))]));
-      var p = S.adding;
-      function prow(id, label, req, guidance, ctrl) {   // a row of the "Add a person" box; ctrl is a box, or a list of parts (the date's)
-        var one = !Array.isArray(ctrl);
-        var head = [h(one ? 'label' : 'span', { class: 'lab', for: one ? id : null, id: id + '-l' }, req ? [label, '\u00a0', h('span', { class: 'req', 'aria-hidden': 'true', text: '*' })] : [label])];
-        if (guidance) { head.push(h('span', { class: 'g', id: id + '-g', text: guidance })); if (one) ctrl.setAttribute('aria-describedby', id + '-g'); }
-        return qrow(id, head, one ? [ctrl] : ctrl);
-      }
-      var box = h('section', { class: 'sec', id: 'p-box-w' }, [h('h3', { class: 'sec-h', text: 'Add a person' }),
-        prow('p-first', 'First name', true, 'First name only. If in doubt, put a name in the next box.', h('input', { type: 'text', id: 'p-first', maxlength: '100', value: p.firstName || '', autocomplete: 'off', 'data-person': 'firstName' })),
-        prow('p-last', 'Middle & last names', true, null, h('input', { type: 'text', id: 'p-last', maxlength: '100', value: p.lastName || '', autocomplete: 'off', 'data-person': 'lastName' })),
-        prow('p-dob', 'Date of birth', false, 'If known', dobAnswer('p-dob', dobPartsOf(p.dobParts, p.dob), { key: '#person', by: 'p-dob-g' })),
-        prow('p-role', 'Their role', true, null, h('select', { id: 'p-role', class: 'role', 'data-person': 'role' }, [h('option', { value: '', text: 'Choose one' })].concat(
-          D.CHOICES.roles.map(function (r) { return h('option', { value: r.code, text: r.label, selected: p.role === r.code }); })))),
-        prow('p-rel', 'Relationship to the client', false, 'e.g. "former partner"; "brother"; "none"', h('input', { type: 'text', id: 'p-rel', maxlength: '200', value: p.relationship || '', autocomplete: 'off', 'data-person': 'relationship' })),
-        h('div', { class: 'sec-foot' }, [h('button', { type: 'button', class: 'btn btn-navy add-person', on: { click: addPerson } }, ['+ Add This Person'])])]);
-      sheet.appendChild(box);
-      sheet.appendChild(h('section', { class: 'sec' }, [h('h3', { class: 'sec-h', text: 'Names not known' }), field({ key: 'peopleNote', label: 'Anyone involved whose name you do not know', type: 'note',
-        guidance: { eg: 'e.g. "Two unidentified co-defendants"; "the complainant’s mother, name unknown"' } })]));
+      var kind = S.adding.kind;
+      // Dan's rule with W138: buttons that act inside a step are grey; navy is only for the step's Next and Send
+      var add = h('div', { class: 'pp-add', id: 'p-add-w' }, ['named', 'unnamed'].map(function (k) {
+        return h('button', { type: 'button', class: 'btn btn-step' + (kind === k ? ' on' : ''), id: 'p-add-' + k, 'aria-expanded': kind === k ? 'true' : 'false',
+          'aria-controls': kind === k ? 'p-form' : null, on: { click: function () { openAdd(k); } } }, ['+ ' + ADD_WORDS[k]]);
+      }));
+      sheet.appendChild(h('section', { class: 'sec pp' }, [h('h3', { class: 'sec-h', text: 'People involved' }),
+        h('div', { class: 'pp-body' }, [personLines(), add, kind ? addForm() : null])]));
     }
     q.appendChild(actions());
   }
@@ -1561,7 +1709,7 @@
     if (st.status === 'attached') {
       var input = h('input', { type: 'file', multiple: true, class: 'visually-hidden', id: id + '-file', 'data-file': kind,
         accept: '.pdf,.docx,.jpg,.jpeg,.png,.heic,application/pdf,image/jpeg,image/png,image/heic' });
-      var drop = h('div', { class: 'drop' }, [h('label', { class: 'btn btn-plain', for: id + '-file', text: 'Choose Files' }), input, h('span', { class: 'drop-note', text: 'or drop them here' })]);
+      var drop = h('div', { class: 'drop' }, [h('label', { class: 'btn btn-step', for: id + '-file', text: 'Choose Files' }), input, h('span', { class: 'drop-note', text: 'or drop them here' })]);
       drop.addEventListener('dragover', function (e) { e.preventDefault(); drop.classList.add('over'); });
       drop.addEventListener('dragleave', function () { drop.classList.remove('over'); });
       drop.addEventListener('drop', function (e) { e.preventDefault(); drop.classList.remove('over'); addFiles(kind, e.dataTransfer.files); });
@@ -1849,7 +1997,7 @@
       people: up ? [] : S.A.noOtherPeople === 'yes' ? S.people.map(function (p) {
         return { firstName: p.firstName, lastName: p.lastName, dob: p.dob || null, role: p.role, relationship: clean(p.relationship) };
       }) : [],
-      peopleNote: !up && S.A.noOtherPeople === 'yes' ? clean(S.A.peopleNote) : null,
+      peopleNote: !up && S.A.noOtherPeople === 'yes' ? clean(unnamedNote()) : null,   // W138 1a: one line each, "Co-defendant: …"
       noOtherPeople: up || S.A.noOtherPeople === 'yes' || !S.A.noOtherPeople ? null : S.A.noOtherPeople,
       documents: documentsList(),
       rapSheetComplete: null, rapSheetMore: null,
@@ -1909,14 +2057,14 @@
     if (sid === 'people') {
       if (!S.A.noOtherPeople) errs.push({ id: fid('noOtherPeople') + '-0', wid: fid('noOtherPeople'), empty: true, text: 'anyone else' });
       if (S.A.noOtherPeople === 'yes') {
-        if (personStarted(S.adding)) {   // W27 2's safeguard: details typed but not added are added now, or stopped on
-          if (personComplete(S.adding)) { if (!dry) S.people.push({ firstName: S.adding.firstName.trim(), lastName: S.adding.lastName.trim(), dob: S.adding.dob || null, role: S.adding.role, relationship: (S.adding.relationship || '').trim() }); if (!dry) { S.adding = {}; save(); } }
-          else return personErrors(S.adding);
+        var ready = false;
+        if (S.adding.kind && addingStarted(S.adding)) {   // W27 2's safeguard: an open form's details are added now, or stopped on
+          var ae = addingErrors(S.adding);
+          if (ae.length) return ae;
+          if (dry) ready = true; else { commitAdding(); save(); }
         }
-        if (!S.people.length && !clean(S.A.peopleNote) && !(dry && personComplete(S.adding))) {   // a person, or the note: either will do
-          errs.push({ id: 'p-first', wid: 'p-box', empty: true, grp: 'people', text: 'a person' });
-          errs.push({ id: fid('peopleNote'), empty: true, grp: 'people', text: 'a person' });
-        }
+        // someone by name, or someone whose name is not known: either will do (W138 1a: the two add buttons outlined)
+        if (!S.people.length && !S.unnamed.length && !ready) errs.push({ id: 'p-add-named', wid: 'p-add', empty: true, text: 'a person' });
       }
       return errs;
     }
@@ -2010,11 +2158,12 @@
       var pr = [];
       var oth = (D.CHOICES.others.filter(function (c) { return c.code === S.A.noOtherPeople; })[0] || {}).label || '—';
       if (S.A.noOtherPeople !== 'yes') pr.push(['Anyone else involved?', oth]);
-      S.people.forEach(function (p) {
-        var role = (D.CHOICES.roles.filter(function (r) { return r.code === p.role; })[0] || {}).label;
-        pr.push([(p.firstName + ' ' + p.lastName).trim(), [role, p.relationship, p.dob ? 'born ' + fmtDate(p.dob) : ''].filter(Boolean).join(' · ')]);
-      });
-      if (S.A.noOtherPeople === 'yes' && clean(S.A.peopleNote)) pr.push(['People whose names are not known', S.A.peopleNote.trim()]);
+      if (S.A.noOtherPeople === 'yes') {
+        S.people.forEach(function (p) {
+          pr.push([personName(p), [roleLabel(p.role), p.relationship, p.dob ? 'born ' + fmtDate(p.dob) : ''].filter(Boolean).join(' · ')]);
+        });
+        S.unnamed.forEach(function (u) { pr.push(['Name not known', [String(u.who || '').trim(), roleLabel(u.role)].filter(Boolean).join(' · ')]); });
+      }
       secs.push(['Other people', pr, 6]);
     }
     var dr = [];
@@ -2204,7 +2353,7 @@
   var OTHER_KEYS = {
     anythingElse: ['Anything else RIAC needs to know?', 'documents'], rapSheetComplete: ['Does the RAP sheet include ALL of your client’s criminal history?', 'documents'],
     rapSheetMore: ['Criminal history not on the RAP sheet / further details', 'documents'], documents: ['Documents', 'documents'], uploadId: ['The files', 'documents'],
-    people: ['Other people', 'people'], peopleNote: ['Anyone involved whose name you do not know', 'people'], noOtherPeople: ['Is anyone else involved in this case?', 'people'],
+    people: ['Other people', 'people'], peopleNote: ['People whose names are not known', 'people'], noOtherPeople: ['Is anyone else involved in this case?', 'people'],
     county: ['County', 'county'], centre: ['Center', 'county'], outOfRegionReason: ['Center', 'county'], outOfRegionNote: ['About the conflict', 'county'],
     'Idempotency-Key': ['Sending', 'check'], formVersion: ['The form', 'check'], 'court.iceInvolvementUnknown': ['ICE Involvement', 'court']
   };
@@ -2350,6 +2499,13 @@
     else if (t.dataset.docnote) { docState(t.dataset.docnote).note = t.value; save(); }
   });
   app.addEventListener('paste', function (e) { if (e.target.dataset && e.target.dataset.dob) dobPaste(e); });
+  // W137 3: a press anywhere on a box (its guidance included, or the cell around a one-line box) puts the cursor in it
+  app.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t.classList || !(t.classList.contains('gbox') || (t.classList.contains('a') && t.parentNode.classList.contains('gcell')))) return;
+    var c = t.classList.contains('gbox') ? t.querySelector('input, textarea') : t.querySelector('.gbox input, .gbox textarea');
+    if (c) c.focus();
+  });
   app.addEventListener('change', function (e) {
     var t = e.target;
     if (t.dataset.route === 'county') {
@@ -2362,7 +2518,7 @@
     if (t.dataset.file) { addFiles(t.dataset.file, t.files); return; }
     if (t.dataset.doc) { docState(t.dataset.doc).status = t.value; save(); render(t.id); if (t.value === 'attached') pump(); return; }
     if (t.dataset.dob) return;   // CS202 3: held as it is typed
-    if (t.dataset.person === 'role') {
+    if (t.dataset.person === 'role' || t.dataset.person === 'urole') {
       S.adding[t.dataset.person] = t.value; save();
       var ew = t.closest('.err-empty'); if (ew && t.value) clearErr(ew);
       return;
