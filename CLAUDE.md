@@ -51,7 +51,7 @@ Audience: attorneys (public defenders, assigned counsel, mandated providers) —
 | `contact.html` | Six region cards (`#region-1` … `#region-6`) with counties served and each center's contacts — the map links here |
 | `intake.html` | **Send A Case** (W2 1; the address is kept): two cards, **Send Us A New Case** (the form, orange) and **Your Referrals** (the portal's sign-in), with the paper intake forms beneath |
 | `referral.html` | **The referral form**, nine steps drawn by `js/referral.js` from `js/referral-data.js`, sent to the worker. See "The referral form and the attorney portal" |
-| `complete.html` | **Complete This Referral** (CS250 1, built 30 November 2026, held): `complete.html#<reference>`, the referral form in its completion mode (`data-mode="complete"`), opened from the portal's link for a referral whose `completion` is "wanted" or "sent". Unlisted, noindex; its menu, footer and policy are `referral.html`'s |
+| `complete.html` | **Complete This Referral** (CS250 1, live since 1 December 2026, stage 2's step 4): `complete.html#<reference>`, the referral form in its completion mode (`data-mode="complete"`), opened from the portal's link for a referral whose `completion` is "wanted" or "sent". Unlisted, noindex; its menu, footer and policy are `referral.html`'s |
 | `portal/` | **Your Referrals**, the attorney portal: `index.html` (sign in by an emailed link, then the list) and `add.html` (Send RIAC A Message, W97 1; once Add To This Referral, then Send RIAC An Update), both run by `js/portal.js`. Links inside use `../` |
 | `css/style.css` | All styling, shared by every page. At the top in `:root`: the brand and region colors, and the type scale (`--fs-*`) — see "Design rules" below |
 | `css/referral.css` | The form's and the portal's own styles, loaded after `style.css` by those pages only: the step bar, the questions (each step a ruled sheet, W103 3), tick tiles, document boxes, the copy and its print, the portal's list |
@@ -197,7 +197,7 @@ The point of the command is that a chat can be closed at any moment without losi
 
 - Navigation (header) and footer are copied into each page — when editing them, update **every
   page that carries them**: `index.html`, `advisories.html`, `intake.html`, `contact.html`,
-  `request.html`, `thanks.html`, `404.html`, `referral.html`, `complete.html` (once published), and `portal/index.html` and `portal/add.html` (whose links start `../`).
+  `request.html`, `thanks.html`, `404.html`, `referral.html`, `complete.html`, and `portal/index.html` and `portal/add.html` (whose links start `../`).
 - Pages use relative links (`advisories.html`); only `404.html` uses absolute links (`/advisories.html`) because it is served from other addresses; the portal's pages, one folder down, use `../`.
 - To publish changes: commit and push to `main` (or upload the changed files via github.com); GitHub Pages redeploys automatically in ~1 minute.
 - **Every public page carries a security policy** (a `<meta http-equiv="Content-Security-Policy">` right after
@@ -1856,7 +1856,7 @@ reasoning, is rule 10 of `CLAUDE.md` in `maildej/RIAC-Airtable`.
   sign-in, any files sent again, and goes (the worker chat has put to the owner letting a batch last the sign-in's 12
   hours instead); a referral refused because its files are too large for a centre reached by email now says so, with a
   link to Documents, not "too long" (`tests\q02-q03-check.mjs`).
-- **Held on this branch** (30 November 2026, under the dispatcher's D93, then D97): **W130's shared
+- **Live since 1 December 2026** (`main` 22583a8, with stage 2's step 4; built 30 November under the dispatcher's D93, then D97): **W130's shared
   part** (7b00859, with fixes in 3b5dceb): on the referral form the browser's Back and Forward go through the steps as
   they were reached, with no change to the address (each draft has an id, `S.id`, kept in its history entries; a step no
   longer open, or a draft since cleared, is passed over; after Send, Back leaves the form as before). W130 1's trace
@@ -1867,7 +1867,9 @@ reasoning, is rule 10 of `CLAUDE.md` in `maildej/RIAC-Airtable`.
   click on the page (the emailed link's new tab, or already signed in), Chrome treats the opening as a redirect, so Back
   does not return to Your Referrals; "‹ Back To Your Referrals" does (after a code typed in the tab, Back does). Checks
   `tests\w130-history-check.mjs` (78) and `tests\w131-check.mjs` (123), both after a second review's five fixes.
-- **CS250 1, Complete This Referral: built and held** (Dan picked 1 with his changes in the case-start chat, about 12:05 PM
+- **CS250 1, Complete This Referral: live since 1 December 2026** (`main` 22583a8, Pages run 152: stage 2's step 4, on
+  Dan's go typed in CS at about 11:20 AM, after RR read back steps 0 to 3; checked on nyriac.com: the five changed files
+  as main, the form, the portal and complete.html drawing with no errors). Dan picked 1 with his changes in the case-start chat, about 12:05 PM
   30 November 2026: "What RIAC has" as a grid, tighter than rows; "Is this your case?"; Court & case prefilled with the
   list's court, docket and next court date, editable; contract draft 35 lets About you and the client's name be left out;
   a picture of the built page to Dan before publishing). Commit 5634c23: `complete.html#<reference>` runs `js/referral.js`
@@ -1896,11 +1898,14 @@ reasoning, is rule 10 of `CLAUDE.md` in `maildej/RIAC-Airtable`.
   its words' width). Chosen over 2 ("Answers sent Nov 29. Send again ›" as a link; Dan: "What does send again mean? (and
   why is it not a button?)") and 1 (no button). Words `COMPLETE_LINK` in `js/referral-data.js`. Check
   `tests\cs254-check.mjs` (69, 1360 to 320 px); pictures `design\cs254\` (`CS254-2b-*`, the mockups beside them).
+  **Live since 1 December 2026** (`main` 22583a8, with stage 2's step 4).
 - **From Dan's signed-in test relayed by RW, 30 November 2026 (afternoon):** the final step last (see Design rules) and
   **W136 (b)** (see Settled), **both live since that afternoon** (`main` 8ad3ea3, published without W130, W131 and
-  CS250, which stay held on this branch). **Built on each recommendation and held** (30 November 2026,
+  CS250, which stay held on this branch). **Built on each recommendation** (30 November 2026,
   evening, under D97: Dan, through the dispatcher, until the reset on Tuesday morning, "where you have a recommendation,
-  build it ... rather than wait"), on this branch, not on `main`, for Dan's look in the morning: **W132 1** (59be87a) the
+  build it ... rather than wait"), and **live since 1 December 2026** (Dan, typed here: "publish all of it when
+  you're ready"; `main` 22583a8, with stage 2's step 4; the list's line then in his words, "A referral may take up to 20
+  minutes after submission to appear here."): **W132 1** (59be87a) the
   Your Referrals card's details a small ruled grid (grey label cells, white values; two by two above 600 px, label beside
   value on a phone, each label a band over its value at 360 px or less; an odd last field fills its row; an address
   breaks only after its @ or before a dot), the two buttons stacked at the right and centred on it, no 12-hours line and
