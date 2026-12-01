@@ -1881,8 +1881,13 @@ reasoning, is rule 10 of `CLAUDE.md` in `maildej/RIAC-Airtable`.
   changed?", Send To RIAC, an addition "not-my-case". Draft per referral (`riac-referral-draft-complete-<ref>`). Not
   signed in: `portal/#referral=<ref>`; completion null: `portal/add.html#<ref>`. Inert until RIAC opens it (RW's
   COMPLETION_BASES after the live step and Dan's yes). Check `tests\cs250-check.mjs` (116); pictures
-  `riac-handover\W\design\cs250c\` (`tests\cs250c-shots.mjs`). A second review was started at 12:20 PM; if its report is
-  not in `open-decisions.md`, review 5634c23 again before publishing. Mockup `design\cs250\` (`tests\cs250-shots.mjs`).
+  `riac-handover\W\design\cs250c\` (`tests\cs250c-shots.mjs`). The case-start chat's three fixes (09e1731)
+  tested (cs250-check 116); the second review's six points fixed in 76bb265 (`tests\cs250-review-check.mjs` 19: no late
+  upload redrawing over the sent card, "not my case" waiting out a short 429 with its key, refusal keys with a prefix,
+  no robot-check words, a 404 at Send, the worker's wait in words, RW draft 36). Corrected pictures `design\cs250d\`
+  (`tests\cs250d-shots.mjs`) to CS, for Dan with the live step. Served on 8790 for RR's signed trial in the base copy
+  (30 November, evening; CS, RR and RW under D97); publishing is one line in RR's live-step list, parked for Dan.
+  Mockup `design\cs250\` (`tests\cs250-shots.mjs`).
 - **From Dan's signed-in test relayed by RW, 30 November 2026 (afternoon):** the final step last (see Design rules) and
   **W136 (b)** (see Settled), **both live since that afternoon** (`main` 8ad3ea3, published without W130, W131 and
   CS250, which stay held on this branch). **Built on each recommendation and held** (30 November 2026,
