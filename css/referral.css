@@ -731,31 +731,49 @@ textarea.inbox:not(:placeholder-shown) + .inbox-hint { visibility: hidden; }
 .portal-head .wrap:has(.me-fold) h1 { margin-bottom: .05rem; }
 .me-fold { border-top: 1px solid color-mix(in srgb, var(--navy) 22%, transparent); margin-top: .55rem; padding-top: .7rem; }
 .me-row { display: flex; justify-content: center; align-items: center; }
-.me-fields { display: grid; grid-template-columns: minmax(0, auto) minmax(0, auto); gap: .6rem 3.2rem; margin: 0; text-align: left; min-width: 0; }
-.me-fields.one { grid-template-columns: minmax(0, auto); }
-.me-fields dt { font-size: var(--fs-label); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin-bottom: .05rem; }
-.me-fields dd { margin: 0; font-size: var(--fs-small); color: var(--ink); overflow-wrap: break-word; }
+/* W132 1 (the owner, 30 November 2026: "let's try the grid style, with the buttons to the right vertically centered"):
+   the fields a small ruled sheet, as step 2's "From your sign-in" summary of the same details, the label cells grey and
+   semibold navy, the values white, a thin line between rows; two by two down to 601 px, label beside value on a phone;
+   an odd last field fills its row; the 12-hours line gone, and with it the upright rule */
+.me-fields { display: grid; grid-template-columns: max-content minmax(0, auto) max-content minmax(0, auto); margin: 0; text-align: left; min-width: 0;
+  border: 1px solid #c3c9d2; background: #fff; }
+.me-fields.one { grid-template-columns: max-content minmax(0, auto); }
+.me-fields > div { display: contents; }
+.me-fields dt, .me-fields dd { padding: .42rem .8rem; margin: 0; border-top: 1px solid #e1e4e9; display: flex; align-items: center; }
+.me-fields > div:nth-child(-n+2) > * { border-top: 0; }
+.me-fields dt { background: #f3f4f7; font-size: var(--fs-small); color: var(--navy); font-weight: 600; border-right: 1px solid #e1e4e9; white-space: nowrap; }
+.me-fields > div:nth-child(2n) > dt { border-left: 1px solid #e1e4e9; }
+.me-fields dd { padding-right: 1.2rem; font-size: var(--fs-small); color: var(--ink); overflow-wrap: break-word; }
+.me-fields dd > span { min-width: 0; }
+.me-fields > .wide > dd { grid-column: span 3; }
 .me-out { height: 2.1rem; display: inline-flex; align-items: center; justify-content: center; padding: 0 .85rem; font-size: var(--fs-label); margin: 0; }
-.portal-head .me-note { grid-column: 1 / -1; font-size: var(--fs-note); color: var(--muted); font-style: italic; margin: .15rem 0 0; text-align: center; line-height: 1.35; }
 /* W104 A1: Send Us A New Case beside Sign Out, the two one size, the form's symbol in a small cream circle */
 .me-acts { display: grid; grid-template-columns: 12.5rem 12.5rem; gap: .4rem; }
 .me-acts .btn { height: 2.05rem; padding: 0 .8rem; font-size: var(--fs-label); margin: 0; width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; }
 .me-new .tile-sym { width: 1.55rem; height: 1.55rem; border-radius: 50%; background: var(--cream); color: var(--navy); --icon-fill: var(--cream); --icon-accent: var(--r5); }
 .me-new .tile-sym svg { width: 17px; height: 17px; }
 @media (min-width: 901px) {
-  .me-fields { padding-right: 3.2rem; }
-  .me-acts { flex: none; grid-template-columns: 12.5rem; padding-left: 3.2rem; border-left: 1px solid color-mix(in srgb, var(--navy) 22%, transparent); }
+  .me-fields { margin-right: 2.2rem; }
+  .me-acts { flex: none; grid-template-columns: 12.5rem; }
 }
-@media (min-width: 1000px) { .me-acts { grid-template-columns: 13.5rem; } }   /* the 12-hours line on two lines, where the office still fits on one */
 @media (max-width: 900px) { .me-row { flex-direction: column; gap: .75rem; } .me-fields { max-width: 100%; } }
 @media (max-width: 600px) {
   .me-row { align-items: stretch; }
-  .me-fields, .me-fields.one { grid-template-columns: minmax(0, 1fr); gap: .55rem; }
+  .me-fields, .me-fields.one { grid-template-columns: max-content minmax(0, 1fr); }
+  .me-fields > div:nth-child(2) > * { border-top: 1px solid #e1e4e9; }
+  .me-fields > div:nth-child(2n) > dt { border-left: 0; }
+  .me-fields > .wide > dd { grid-column: auto; }
   .me-out { width: 100%; }
   .me-acts { grid-template-columns: 1fr; }
   .me-acts .btn { height: 2.4rem; font-size: var(--fs-button); }
 }
 @media (max-width: 360px) { .me-acts .btn { font-size: var(--fs-label); padding: 0 .6rem; } }   /* "Send Us A New Case" kept inside the card, the pair one size */
+@media (max-width: 360px) {   /* W132 1 on the smallest phones: each label a grey band over its value, so no word is broken */
+  .me-fields, .me-fields.one { grid-template-columns: minmax(0, 1fr); }
+  .me-fields dt { border-right: 0; padding-top: .28rem; padding-bottom: .28rem; }
+  .me-fields > div:nth-child(n) > dd { border-top: 0; }
+  .me-fields > div:nth-child(n+2) > dt { border-top: 1px solid #e1e4e9; }
+}
 
 .list-head { display: flex; align-items: center; gap: 1rem; margin-bottom: .4rem; }
 .list-head h2 { font-size: var(--fs-section); color: var(--navy); white-space: nowrap; }

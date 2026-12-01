@@ -501,11 +501,18 @@
     // W104 A1: Send Us A New Case beside Sign Out, the pair one size; the form opens in this tab with the signed-in
     // details filled in at step 2 (what the worker sends of them, handed over in the tab under CFG.prefillKey)
     var newCase = h('a', { class: 'btn btn-navy me-new', href: '../referral.html', on: { click: function () { handOver(data); } } }, [symbol('i-consult'), 'Send Us A New Case']);
-    // W118 1 (the owner: "The 12 hours signout description should be under the sign out button in the right column")
+    // W132 1 (the owner: "let's try the grid style, with the buttons to the right vertically centered. I don't think the
+    // helper text about 12 hours is actually very helpful - it will be self-explanatory if you are asked to sign in
+    // again"): the fields a small ruled sheet, an odd last field filling its row; no 12-hours line (W118 1's). On a phone
+    // an address sits beside its label in a narrow column, so it may break after the @ and before a dot, never mid-word
+    // where those will do. Each value is one span, so the cell can centre it and its words still wrap.
+    if (fields.length > 1 && fields.length % 2) fields[fields.length - 1][2] = 'wide';
+    var breakable = function (s) {
+      return String(s).replace(/@/g, '@\u0000').replace(/\./g, '\u0000.').split('\u0000').reduce(function (a, part, i) { if (i) a.push(h('wbr')); a.push(part); return a; }, []);
+    };
     if (head) head.appendChild(h('div', { class: 'me-fold' }, [h('div', { class: 'me-row' }, [
-      h('dl', { class: 'me-fields' + (fields.length < 2 ? ' one' : '') }, fields.map(function (f) { return h('div', { class: f[2] }, [h('dt', { text: f[0] }), h('dd', { text: f[1] })]); })),
-      h('div', { class: 'me-acts' }, [newCase, h('button', { type: 'button', class: 'btn btn-plain me-out', on: { click: signOut } }, ['Sign Out']),
-        h('p', { class: 'me-note', text: 'You stay signed in until you close this tab, or for 12 hours at most.' })])])]));
+      h('dl', { class: 'me-fields' + (fields.length < 2 ? ' one' : '') }, fields.map(function (f) { return h('div', { class: f[2] }, [h('dt', { text: f[0] }), h('dd', null, [h('span', null, f[1].indexOf('@') > 0 ? breakable(f[1]) : [f[1]])])]); })),
+      h('div', { class: 'me-acts' }, [newCase, h('button', { type: 'button', class: 'btn btn-plain me-out', on: { click: signOut } }, ['Sign Out'])])])]));
 
     // W58 1: the search and Sort on one line (Sort over the list's last column; on a computer the column headings sort
     // instead, W99 1), then five buttons of one size, All and the four groups, each with its count (of the matches while
