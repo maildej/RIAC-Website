@@ -84,7 +84,7 @@
   // is sent nowhere and ends when the tab closes. A portal page opened in a new tab asks to sign in again.
   function session() { try { return sessionStorage.getItem(SESSION_KEY); } catch (e) { return null; } }
   function setSession(v) { try { sessionStorage.setItem(SESSION_KEY, v); } catch (e) { /* storage blocked: the page asks to sign in */ } }
-  function endSession() { try { sessionStorage.removeItem(SESSION_KEY); sessionStorage.removeItem(CFG.prefillKey); } catch (e) { /* nothing kept */ } }
+  function endSession() { try { sessionStorage.removeItem(SESSION_KEY); sessionStorage.removeItem(CFG.prefillKey); sessionStorage.removeItem(CFG.portalWhoKey); } catch (e) { /* nothing kept */ } }
   // Until 20 October 2026 the session was a cookie: clear any left behind.
   document.cookie = SESSION_KEY + '=; Path=/portal/; SameSite=Strict; Max-Age=0' + (location.protocol === 'https:' ? '; Secure' : '');
 
@@ -275,6 +275,7 @@
     app.appendChild(h('div', { class: 'sign-card ref-q' }, [h('h2', { text: 'Check your email' }),
       email ? h('p', null, ['If ', h('strong', { text: email }), ' can see referrals, an email from ', h('strong', { text: 'portal@nyriac.com' }), ' is on its way with a sign-in link and a six-digit code.'])
         : h('p', null, ['The email from ', h('strong', { text: 'portal@nyriac.com' }), ' holds a sign-in link and a six-digit code.']),
+      refLine(),   // W131 1: the referral the sign-in opens, here as on the sign-in card
       field, btn,
       h('div', { class: 'sign-or' }, [h('span', { text: 'or' })]),
       h('p', { class: 'tinted' }, [h('strong', { text: 'Open the link in the email on this device, in this browser.' }), ' The link and the code work only here, so a forwarded email lets nobody in.']),   // W110 1
@@ -507,6 +508,8 @@
     // an address sits beside its label in a narrow column, so it may break after the @ and before a dot, never mid-word
     // where those will do. Each value is one span, so the cell can centre it and its words still wrap.
     if (fields.length > 1 && fields.length % 2) fields[fields.length - 1][2] = 'wide';
+    // W133 1: the form's trace bar says who is signed in, in the card's words ("Pat Example, Esq.", or the address)
+    try { if (fields[0] && fields[0][2] === 'who') sessionStorage.setItem(CFG.portalWhoKey, fields[0][1]); } catch (e) { /* the bar then shows its link alone */ }
     var breakable = function (s) {
       return String(s).replace(/@/g, '@\u0000').replace(/\./g, '\u0000.').split('\u0000').reduce(function (a, part, i) { if (i) a.push(h('wbr')); a.push(part); return a; }, []);
     };
@@ -538,7 +541,7 @@
       return { id: g[0], input: input, count: count, label: h('label', { class: 'pill' + (g[0] === 'all' ? ' all' : '') }, [input, h('span', null, [g[1] + ' ', count])]) };
     });
     app.appendChild(h('div', { class: 'list-show', role: 'radiogroup', 'aria-label': 'Show' }, buttons.map(function (b) { return b.label; })));
-    app.appendChild(h('p', { class: 'list-note', text: 'A referral sent in the last few minutes may take a little while to appear here.' }));
+    app.appendChild(h('p', { class: 'list-note', text: D.LIST_WAIT }));
     var area = h('div', { 'aria-live': 'polite' });
     app.appendChild(area);
     app.appendChild(h('p', { class: 'under-card' }, ['Sending a new one? ', h('a', { href: '../referral.html', text: 'Send Us A New Case ›' })]));

@@ -619,6 +619,9 @@ textarea.inbox:not(:placeholder-shown) + .inbox-hint { visibility: hidden; }
 .only-copy .go-portal:hover { background: var(--navy-deep); }
 .go-portal .tile-sym { width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--cream); color: var(--navy); --icon-fill: var(--cream); --icon-accent: var(--r5); }
 .go-portal .tile-sym svg { width: 18px; height: 18px; }
+/* W135 1: how long a new referral may take to reach Your Referrals, under its button; the two buttons stay one size */
+.copy-acts:has(.wait) { grid-template-rows: 1fr 1fr auto; }
+.copy-acts .wait { margin: 0; font-size: var(--fs-note); color: var(--ink); text-align: center; line-height: 1.35; text-wrap: balance; }
 @media (max-width: 360px) {   /* the smallest phones: the words may wrap, balanced, rather than run past the box */
   .only-copy .btn { white-space: normal; padding-left: .8rem; padding-right: .8rem; }
   .copy-acts .btn { height: auto; min-height: 2.4rem; padding-top: .45rem; padding-bottom: .45rem; }
@@ -1027,3 +1030,32 @@ mark { background: #fff3a8; color: inherit; padding: 0 .05em; }
 .bot-check.none { display: none; }
 .sent-before { background: color-mix(in srgb, var(--navy) 6%, white); border-radius: 8px; padding: .6rem .9rem; font-size: var(--fs-small); margin: 0 0 .9rem; }
 .complete-back-wrap .back-link { margin: 0 0 .2rem; }
+/* W133 1: signed in to the portal in this tab, a trace bar over the form, the link back at the left, who is signed in at
+   the right (under it when the line is too narrow) */
+.signed-bar { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .2rem 1.2rem; margin: 0 0 .55rem; }
+.signed-bar .back-link { margin: 0; }
+.signed-bar .who { font-size: var(--fs-small); color: var(--ink); overflow-wrap: anywhere; }
+.signed-bar .who b { font-weight: 600; }
+.signed-bar .tick { color: var(--r2); font-weight: 700; margin-right: .3rem; }
+@media print { .signed-wrap { display: none !important; } }
+/* W134 1: on Review and send, "Not sent yet" in an orange bar pinned at the top of the screen (so the card stops clipping
+   on this step), and a stamp on the copy's letterhead, on a phone too */
+.ref-card:has(.unsent-bar) { overflow: visible; }
+.unsent-bar { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: .6rem 1rem; flex-wrap: wrap; justify-content: space-between;
+  background: color-mix(in srgb, var(--r5) 14%, white); border: 1px solid var(--r5); border-left: 5px solid var(--r5); border-radius: 8px;
+  padding: .55rem 1rem; margin: 0 auto 1rem; max-width: 52rem; box-shadow: 0 4px 12px rgba(18, 38, 63, .12); font-size: var(--fs-small); color: var(--ink); }
+.unsent-bar strong { color: #8a4b0f; font-size: var(--fs-text); margin-right: .1rem; }
+.unsent-bar a { font-weight: 600; white-space: nowrap; }
+.copy-head .ref.unsent { color: #8a4b0f; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; border: 2px solid #c8742a; border-radius: 4px;
+  padding: .3rem .6rem; transform: rotate(-3deg); white-space: nowrap; display: inline-block !important; }
+@media (min-width: 601px) { .unsent-bar .short { display: none; } }
+@media (max-width: 600px) {
+  .unsent-bar { padding: .45rem .75rem; } .unsent-bar .long { display: none; }
+  .copy-head { flex-wrap: wrap; } .copy-head .ref.unsent { margin-left: 0; font-size: var(--fs-note); }
+}
+@media print { .unsent-bar { display: none !important; } }
+/* W130 1: on a step reached by a jump from Review and send, the way straight back, over the step's heading */
+.trace-bar { background: color-mix(in srgb, var(--navy) 6%, white); border-left: 4px solid var(--navy); border-radius: 6px; padding: .45rem .9rem; margin: 0 0 1rem; }
+.trace-bar button { background: none; border: 0; padding: .1rem 0; font: inherit; font-size: var(--fs-small); font-weight: 600; color: var(--navy); cursor: pointer; text-align: left; }
+.trace-bar button:hover { text-decoration: underline; }
+.trace-bar button:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }

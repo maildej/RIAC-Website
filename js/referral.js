@@ -72,15 +72,19 @@
     } catch (e) { return null; }
   }
   var saveTimer = null;
+  function writeDraft() {
+    saveTimer = null;
+    S.at = Date.now();
+    try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify(S)); } catch (e) { /* storage full or blocked: carry on */ }
+  }
   function save() {
     clearTimeout(saveTimer);
     if (finished) return;   // sent: nothing is kept (a save queued before Send once wrote the answers back, found with W136)
-    saveTimer = setTimeout(function () {
-      S.at = Date.now();
-      try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify(S)); } catch (e) { /* storage full or blocked: carry on */ }
-    }, 250);
+    saveTimer = setTimeout(writeDraft, 250);
   }
-  function clearDraft() { clearTimeout(saveTimer); try { sessionStorage.removeItem(DRAFT_KEY); } catch (e) { /* ignore */ } }
+  function clearDraft() { clearTimeout(saveTimer); saveTimer = null; try { sessionStorage.removeItem(DRAFT_KEY); } catch (e) { /* ignore */ } }
+  // Leaving the page within a save's quarter second (W133 1's link back, a menu link) writes it first, so no answer is lost
+  window.addEventListener('pagehide', function () { if (saveTimer && !finished) { clearTimeout(saveTimer); writeDraft(); } });
 
   // ---------- Small DOM helpers (user text always goes in as text, never as HTML) ------------------------------
 
@@ -834,7 +838,7 @@
   function startOver() {
     Object.keys(XHRS).forEach(function (id) { var x = XHRS[id]; x.onload = x.onerror = x.onabort = null; x.abort(); });
     XHRS = {}; FILES = {}; pumping = false; clearTimeout(pumpWait); pumpWait = null;
-    pendingSend = false; pendingNote = null; chargeQuery = ''; pickQuery = {}; asking = false;
+    pendingSend = false; pendingNote = null; chargeQuery = ''; pickQuery = {}; asking = false; jump = null;
     clearTimeout(saveTimer); clearDraft();
     S = fresh();
     prefillHeld();   // CS250 1: the list's court and docket again
@@ -883,12 +887,14 @@
   }
 
   function heading(q, title, hint) {
+    traceBar(q);
     q.appendChild(h('h2', { tabindex: '-1', id: 'step-heading', text: title }));
     if (hint) q.appendChild(h('p', { class: 'hint', text: hint }));
   }
 
   function go(i, fromHistory) {
     var moved = i !== S.step;
+    if (jump && i !== jump.to) jump = null;   // W130 1: moving on ends the jump
     ERRORS = null; asking = false;
     S.step = i;
     S.visited = Math.max(S.visited, i);
@@ -898,6 +904,22 @@
     var hd = document.getElementById('step-heading');
     app.scrollIntoView({ block: 'start' });
     if (hd) hd.focus({ preventScroll: true });
+  }
+
+  // W130 1 (Dan's trace-bar rule, CS220 3: "consider a trace bar for any app-driven jumps"): a jump from Review and send
+  // (Change beside a section, or a link in a refusal at Send) puts "‹ Back to Review and send" over the step it lands on.
+  // The bar checks the step as Next does, then goes straight back; it goes when used, or once the attorney moves on (Next,
+  // Back, the step bar, the browser's Back). The browser's Back still goes back a step at a time (the shared part, below).
+  var jump = null;
+  function jumpTo(i) { jump = { from: S.step, to: i }; go(i); }
+  function traceBar(q) {
+    if (!jump || jump.to !== S.step || jump.from === S.step) return;
+    var from = jump.from;
+    q.appendChild(h('div', { class: 'trace-bar' }, [h('button', { type: 'button', on: { click: function () {
+      var errs = validate(STEP_IDS[S.step]);
+      if (errs.length) { setErrors(errs); return; }
+      go(from);
+    } } }, ['‹ Back to ' + stepName(from)])]));
   }
 
   function tryNext(nx) {
@@ -1978,9 +2000,10 @@
   function copySheet(opts) {
     opts = opts || {};
     var sheet = h('article', { class: 'copy-sheet' });
-    var ref = opts.sent ? [document.createTextNode('Reference'), h('br'), h('strong', { text: opts.sent.reference })] : [document.createTextNode('Not sent yet')];
+    // W134 1: before Send the letterhead is stamped "Not sent yet" (on a phone too, where the reference is hidden)
+    var ref = opts.sent ? [document.createTextNode('Reference'), h('br'), h('strong', { text: opts.sent.reference })] : [document.createTextNode(D.UNSENT.stamp)];
     sheet.appendChild(h('div', { class: 'copy-head' }, [h('span', { class: 'mark' }, [h('img', { src: 'images/riac-mark.svg', alt: '' })]),
-      h('span', { class: 'org' }, ['Regional Immigration Assistance Centers', h('small', { text: 'nyriac.com' })]), h('span', { class: 'ref' }, ref)]));
+      h('span', { class: 'org' }, ['Regional Immigration Assistance Centers', h('small', { text: 'nyriac.com' })]), h('span', { class: 'ref' + (opts.sent ? '' : ' unsent') }, ref)]));
     var rc = receivingCentre();
     sheet.appendChild(h('h2', { class: 'copy-title', text: COMPLETE ? D.COMPLETE.copyTitle.replace('{ref}', C.ref) + ', to ' + centreOf(rc).name
       : (opts.sent && opts.sent.delivery === 'email' ? 'Referral emailed to ' : 'Referral to ') + centreOf(rc).name }));
@@ -1990,7 +2013,7 @@
       : 'Please read every answer. Change any section before you send; this is also the copy you will keep.' }));
     copySections().forEach(function (s) {
       var h3 = h('h3', null, [h('span', { text: s[0] })]);
-      if (!opts.sent && !opts.daily) h3.appendChild(h('button', { type: 'button', class: 'link-btn', 'aria-label': 'Change ' + s[0], on: { click: function () { go(s[2]); } } }, ['Change']));
+      if (!opts.sent && !opts.daily) h3.appendChild(h('button', { type: 'button', class: 'link-btn', 'aria-label': 'Change ' + s[0], on: { click: function () { jumpTo(s[2]); } } }, ['Change']));
       sheet.appendChild(h('section', { class: 'copy-section' }, [h3, h('dl', { class: 'copy-rows' }, s[1].map(function (r) {
         return h('div', { class: 'row' }, [h('dt', { text: r[0] }), h('dd', { text: r[1] })]);
       }))]));
@@ -2039,6 +2062,17 @@
   }
 
   function drawCheck(q) {
+    // W134 1 (Dan: the page "could be read as a receipt of what you already submitted"): "Not sent yet" in an orange bar
+    // that stays at the top of the screen while the answers are read, with a link down to Send, which stays at the foot
+    // (the advice panel and the final step last). The link moves the page itself, so it adds no step to Back.
+    var U = D.UNSENT;
+    q.appendChild(h('div', { class: 'unsent-bar' }, [h('span', null, [h('strong', { text: U.title }), ' ', h('span', { class: 'long', text: U.long }), h('span', { class: 'short', text: U.short })]),
+      h('a', { href: '#send-btn', on: { click: function (e) {
+        e.preventDefault();
+        var b = document.getElementById('send-btn'); if (!b) return;
+        b.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+        try { b.focus({ preventScroll: true }); } catch (x) { /* an old browser: the page has still moved */ }
+      } } }, [U.go])]));
     heading(q, 'Review and send', null);
     q.appendChild(copySheet({}));
     var check = batchValid() ? [] : [h('div', { class: 'bot-check' + (COMPLETE ? ' none' : ''), id: 'bot-check' }),
@@ -2171,7 +2205,7 @@
       var id = fid(f.key);
       return h('li', null, [h('a', { href: '#' + id, class: 'err-link', on: { click: function (ev) {
         ev.preventDefault();
-        go(stepOfKey(f.key));
+        jumpTo(stepOfKey(f.key));
         var el = document.getElementById(id);
         if (el && el.classList.contains('dmy')) el = el.querySelector('input');   // CS202 3: a date of birth's group: its Month box
         el = el || document.querySelector('#' + id + '-w input, #' + id + '-w textarea, #' + id + '-w select');
@@ -2205,6 +2239,7 @@
     if (lede) lede.textContent = COMPLETE ? D.COMPLETE.sentLede : 'Your referral has gone to your regional center. Below is the full copy of what you sent.';
     document.title = (COMPLETE ? D.COMPLETE.sentTitle : 'Referral Sent') + ' — RIAC';
     var back = document.querySelector('.complete-back'); if (back) back.parentNode.removeChild(back);   // CS250 1: this page is now the only copy (Your Referrals opens in a new tab below)
+    var bar = document.querySelector('.signed-wrap'); if (bar) bar.parentNode.removeChild(bar);   // W133 1, likewise
     app.textContent = '';
     var facts = [h('dt', { text: 'Reference' }), h('dd', { text: r.reference })];
     if (COMPLETE) {   // CS250 1: the referral the answers complete, and the case
@@ -2225,7 +2260,10 @@
       // the tab's sessionStorage; "noopener", and no rel at all, copy nothing), so it does not ask again. The portal
       // drops its link back to this tab on load. Not signed in, it asks to sign in, as before.
       acts = h('div', { class: 'copy-acts' }, [print, h('a', { class: 'btn go-portal', href: 'portal/', target: '_blank', rel: portalSession() ? 'opener' : 'noopener',
-        'aria-label': 'Go To Your Referrals (opens in a new tab)' }, [sym, 'Go To Your Referrals'])]);
+        'aria-label': 'Go To Your Referrals (opens in a new tab)', 'aria-describedby': 'portal-wait' }, [sym, 'Go To Your Referrals']),
+        // W135 1 (Dan: Go To Your Referrals "should warn that it may take a few minutes for a new referral to appear"):
+        // RIAC's copy for the portal runs up to about 20 minutes behind (RW)
+        h('p', { class: 'wait', id: 'portal-wait', text: D.PORTAL_WAIT })]);
     }
     var card = h('div', { class: 'sent-card' }, [h('h2', null, [h('span', { class: 'tick', 'aria-hidden': 'true', text: '✓' }), (email ? 'Emailed to ' : 'Sent to ') + c.short]),
       h('dl', { class: 'sent-facts' }, facts),
@@ -2357,6 +2395,20 @@
     });
   }
 
+  // W133 1 (Dan: "clicking send us a new case just sent me to the standard referral page with no attorney details
+  // showing"): while signed in to the portal in this tab, a trace bar over the form on every step: "‹ Back To Your
+  // Referrals" (Dan's trace-bar rule; the answers stay in the tab, so Send Us A New Case finds them again) and "✓ Signed
+  // in as …" in Your Referrals' own words, which the portal leaves in the tab. Gone after Send (sent()), when this page
+  // is the only copy and Your Referrals opens in a new tab. A completion has its own link back (complete.html).
+  function signedBar() {
+    if (COMPLETE || !portalSession()) return;
+    var who = null; try { who = sessionStorage.getItem(CFG.portalWhoKey); } catch (e) { who = null; }
+    app.parentNode.insertBefore(h('div', { class: 'wrap signed-wrap' }, [h('div', { class: 'signed-bar' }, [
+      h('a', { class: 'back-link', href: 'portal/', text: '‹ Back To Your Referrals' }),
+      who ? h('span', { class: 'who' }, [h('span', { class: 'tick', 'aria-hidden': 'true', text: '✓' }), 'Signed in as ', h('b', { text: who })]) : null])]), app);
+  }
+
+  signedBar();
   render();
   if (COMPLETE) startComplete();
   else api('GET', '/v1/lists').then(function (r) { if (r.status !== 200 || !r.body.counties) { cannotLoad(); return; } listsArrived(r.body); });
