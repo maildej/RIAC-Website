@@ -398,7 +398,7 @@
   // W134 1 (Dan: Review and send "could be read as a receipt of what you already submitted"): the bar pinned at the top
   // of the screen on Review and send, its long words on a computer and short on a phone
   var UNSENT = { title: 'Not sent yet.', long: 'Read your answers, then press Send at the foot of this page.', short: 'Send is at the foot.', go: 'Go to Send ↓', stamp: 'Not sent yet' };
-  var LIST_WAIT = 'A referral sent in the last few minutes may take up to 20 minutes to appear here.';
+  var LIST_WAIT = 'A referral may take up to 20 minutes after submission to appear here.';   // Dan's words (1 December 2026)
 
   // W59 A, W83 1: on Send RIAC A Message, with the worker's codes (contract draft 21): a note to RIAC unless the attorney
   // ticks "Report an offer" or "Report a disposition" (one at most), each tick tile with its symbol (W87 2b); the
