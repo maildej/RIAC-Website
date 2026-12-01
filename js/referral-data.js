@@ -14,6 +14,7 @@
     draftKey: 'riac-referral-draft',
     prefillKey: 'riac-referral-prefill',   // W104: the signed-in details, from the portal's Send Us A New Case to step 2
     portalSessionKey: 'riac_portal',       // RW14 2: the portal's sign-in in this tab (js/portal.js's SESSION_KEY, the same)
+    portalWhoKey: 'riac_portal_who',       // W133 1: who is signed in, as Your Referrals' card names them, for the form's trace bar
     // Send RIAC A Message (W59 A): the kinds of update offered, a note always; each other kind is a tick tile (W83 1).
     // Offers and dispositions on nyriac.com too since RIAC's database files them as such (W72, 23 October 2026).
     updateKinds: ['message', 'offer', 'disposition']
@@ -391,6 +392,14 @@
   // receipts went to Junk). "Not junk" only when the worker names the sending address.
   var RECEIPT_JUNK = 'Not in your inbox within a few minutes? Look in your Junk or Spam folder';
 
+  // W135 1: RIAC's copy for the portal runs up to about 20 minutes behind (RW), said under Go To Your Referrals after
+  // Send, and over the portal's list (where it said "a little while")
+  var PORTAL_WAIT = 'It may take up to 20 minutes to appear there.';
+  // W134 1 (Dan: Review and send "could be read as a receipt of what you already submitted"): the bar pinned at the top
+  // of the screen on Review and send, its long words on a computer and short on a phone
+  var UNSENT = { title: 'Not sent yet.', long: 'Read your answers, then press Send at the foot of this page.', short: 'Send is at the foot.', go: 'Go to Send ↓', stamp: 'Not sent yet' };
+  var LIST_WAIT = 'A referral sent in the last few minutes may take up to 20 minutes to appear here.';
+
   // W59 A, W83 1: on Send RIAC A Message, with the worker's codes (contract draft 21): a note to RIAC unless the attorney
   // ticks "Report an offer" or "Report a disposition" (one at most), each tick tile with its symbol (W87 2b); the
   // question over the box, and the name shown after Send. An offer or a disposition needs words (W68 a: a disposition
@@ -460,6 +469,6 @@
     STEPS: { county: COUNTY, about: ABOUT, court: COURT, client: CLIENT, immigration: IMMIGRATION },
     SECTIONS: SECTIONS, DOCS: DOCS, docKinds: docKinds, has: has, BOT_CHECK_FAILED: BOT_CHECK_FAILED, EMAIL_CHARS: EMAIL_CHARS, RECEIPT_JUNK: RECEIPT_JUNK, UPDATE_ABOUT: UPDATE_ABOUT,
     DOC_STATES: DOC_STATES, DOC_STATES_NOTE: DOC_STATES_NOTE, CHARGES: CHARGES, INFO_NEEDED: INFO_NEEDED, STILL_NEEDED: STILL_NEEDED,
-    REF_LINK: REF_LINK, COMPLETE: COMPLETE
+    REF_LINK: REF_LINK, COMPLETE: COMPLETE, PORTAL_WAIT: PORTAL_WAIT, LIST_WAIT: LIST_WAIT, UNSENT: UNSENT
   };
 })();

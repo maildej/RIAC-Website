@@ -1856,14 +1856,14 @@ reasoning, is rule 10 of `CLAUDE.md` in `maildej/RIAC-Airtable`.
   sign-in, any files sent again, and goes (the worker chat has put to the owner letting a batch last the sign-in's 12
   hours instead); a referral refused because its files are too large for a centre reached by email now says so, with a
   link to Documents, not "too long" (`tests\q02-q03-check.mjs`).
-- **Held on this branch, waiting for Dan's picks** (30 November 2026, under the dispatcher's D93): **W130's shared
+- **Held on this branch** (30 November 2026, under the dispatcher's D93, then D97): **W130's shared
   part** (7b00859, with fixes in 3b5dceb): on the referral form the browser's Back and Forward go through the steps as
   they were reached, with no change to the address (each draft has an id, `S.id`, kept in its history entries; a step no
-  longer open, or a draft since cleared, is passed over; after Send, Back leaves the form as before). Option 1's trace
-  bar or option 2's Next waits for his W130 pick. **W131's groundwork** (ec9b26d, fixes in 3b5dceb): contract draft 33's
+  longer open, or a draft since cleared, is passed over; after Send, Back leaves the form as before). W130 1's trace
+  bar is built too (see the next bullet but one). **W131's groundwork** (ec9b26d, fixes in 3b5dceb): contract draft 33's
   `portal/#referral=<reference>` (localStorage `riac_portal_open`, an hour; the line on the sign-in card, words in
-  `REF_LINK` in `js/referral-data.js`; the not-yet message; used only after the link or a sign-in just made). Whether the
-  line also shows on "Check your email" waits for his W131 pick. **A browser fact**: when the referral opens with no
+  `REF_LINK` in `js/referral-data.js`; the not-yet message; used only after the link or a sign-in just made). W131 1's repeat
+  on "Check your email" is built too (likewise). **A browser fact**: when the referral opens with no
   click on the page (the emailed link's new tab, or already signed in), Chrome treats the opening as a redirect, so Back
   does not return to Your Referrals; "‹ Back To Your Referrals" does (after a code typed in the tab, Back does). Checks
   `tests\w130-history-check.mjs` (78) and `tests\w131-check.mjs` (123), both after a second review's five fixes.
@@ -1885,13 +1885,30 @@ reasoning, is rule 10 of `CLAUDE.md` in `maildej/RIAC-Airtable`.
   not in `open-decisions.md`, review 5634c23 again before publishing. Mockup `design\cs250\` (`tests\cs250-shots.mjs`).
 - **From Dan's signed-in test relayed by RW, 30 November 2026 (afternoon):** the final step last (see Design rules) and
   **W136 (b)** (see Settled), **both live since that afternoon** (`main` 8ad3ea3, published without W130, W131 and
-  CS250, which stay held on this branch). **Mockups out,
-  waiting for Dan's picks** (`open-decisions.md`, 30 November): **W132** the Your Referrals card (1 the ruled grid,
-  recommended; 2 labels over values; both without the 12-hours line, the buttons centred), **W133** the form opened from
-  Send Us A New Case (1 a trace bar "‹ Back To Your Referrals" with "✓ Signed in as …", recommended; 2 a line at step 1),
-  **W134** Review and send read as a receipt (1 a pinned "Not sent yet" bar and a stamp on the copy, recommended; 2 Send
-  above the answers), **W135** the wait for a new referral (1 "It may take up to 20 minutes to appear there." under Go To
-  Your Referrals, recommended; 2 also a "Just sent" line on Your Referrals). Pictures `design\w132\`, `design\w134\`.
+  CS250, which stay held on this branch). **Built on each recommendation and held** (30 November 2026,
+  evening, under D97: Dan, through the dispatcher, until the reset on Tuesday morning, "where you have a recommendation,
+  build it ... rather than wait"), on this branch, not on `main`, for Dan's look in the morning: **W132 1** (59be87a) the
+  Your Referrals card's details a small ruled grid (grey label cells, white values; two by two above 600 px, label beside
+  value on a phone, each label a band over its value at 360 px or less; an odd last field fills its row; an address
+  breaks only after its @ or before a dot), the two buttons stacked at the right and centred on it, no 12-hours line and
+  no upright rule, the buttons one width (12.5rem) so the row fits from about 1000 px (from 901 to 999 px a long office
+  or address wraps in its cell): the card 181 px tall on a computer (213), 481 on a phone (530). **W133 1**: signed in to
+  the portal in the tab, a trace bar over the form on every step, "‹ Back To Your Referrals" and "✓ Signed in as Pat
+  Example, Esq." (the card's own words, which the portal leaves in the tab, `CONFIG.portalWhoKey`, removed at Sign
+  Out); the link alone when no name is kept; gone after Send; not on a completion. Found with it: an answer given less
+  than a quarter second before leaving the page was lost (the save waits 250 ms), so leaving writes it first
+  (`pagehide`). **W134 1**: on Review and send an orange "Not sent yet." bar pinned at the top of the screen ("Read your
+  answers, then press Send at the foot of this page.", on a phone "Send is at the foot."), "Go to Send ↓" moving the
+  page to Send and focusing it, no step added to Back; the card unclipped on that step only; the copy's letterhead
+  stamped "NOT SENT YET", on a phone too (`UNSENT` in `js/referral-data.js`). **W135 1**: "It may take up to 20 minutes
+  to appear there." under Go To Your Referrals (`PORTAL_WAIT`), the two buttons still one size, and the portal list's
+  line "up to 20 minutes" for "a little while" (`LIST_WAIT`). **W130 1**: a jump from Review and send (Change, or a
+  refusal's link) puts "‹ Back to Review and send" over the step it lands on; it checks the step as Next does and goes
+  straight back; gone when used or once the attorney moves on (Next, the browser's Back, Start over). **W131 1**: the
+  "Signing in opens referral …" line on "Check your email" too, over the code box. Checks `tests\w98-check.mjs` (245,
+  rewritten for W132), `w133-check.mjs` (62), `w134-check.mjs` (80, with W135), `w130-bar-check.mjs` (22),
+  `w131-check.mjs` (123, updated). Pictures `design\w130c\` to `w135c\` (`tests\w130-135c-shots.mjs`); the mockups
+  `design\w130\`, `w131\`, `w132\`, `w134\`.
 - **Security review SR2 (26 November 2026)**: report in `RIAC Parked Tweaks\Security review 26 Nov 2026\SR2 findings.md`
   on the desktop. The website's part:
   - **High, R2-D5-V1, the owner's to do in Netlify:** the Netlify site behind the admin page's GitHub sign-in (its name is
