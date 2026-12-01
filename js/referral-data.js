@@ -394,6 +394,9 @@
 
   // W135 1: RIAC's copy for the portal runs up to about 20 minutes behind (RW), said under Go To Your Referrals after
   // Send, and over the portal's list (where it said "a little while")
+  // Dan's words (1 December 2026), over Send on Review and send for a center on the system, a referral or a completion:
+  // the link is the portal
+  var SEND_NOTE = ['Once you have pressed submit, you can view, edit and update your referrals by going to your ', 'RIAC Portal', '.'];
   var PORTAL_WAIT = 'It may take up to 20 minutes to appear there.';
   // W134 1 (Dan: Review and send "could be read as a receipt of what you already submitted"): the bar pinned at the top
   // of the screen on Review and send, its long words on a computer and short on a phone
@@ -457,7 +460,7 @@
     sendNotMine: 'Send To RIAC ›',
     clientHint: 'RIAC has your client’s name from your office’s list.',
     clientAsHeld: 'as RIAC has it',
-    sendNote: ['Once sent, these answers cannot be changed here. To add to them later, use ', 'Your Referrals', '.'],
+    sendNote: SEND_NOTE,
     ready: 'Getting ready to send…',
     sentTitle: 'Answers Sent',
     sentLede: 'Your answers have gone to your regional center, with the referral. Below is the full copy of what you sent.',
@@ -480,6 +483,6 @@
     STEPS: { county: COUNTY, about: ABOUT, court: COURT, client: CLIENT, immigration: IMMIGRATION },
     SECTIONS: SECTIONS, DOCS: DOCS, docKinds: docKinds, has: has, BOT_CHECK_FAILED: BOT_CHECK_FAILED, EMAIL_CHARS: EMAIL_CHARS, RECEIPT_JUNK: RECEIPT_JUNK, UPDATE_ABOUT: UPDATE_ABOUT,
     DOC_STATES: DOC_STATES, DOC_STATES_NOTE: DOC_STATES_NOTE, CHARGES: CHARGES, INFO_NEEDED: INFO_NEEDED, STILL_NEEDED: STILL_NEEDED,
-    REF_LINK: REF_LINK, COMPLETE: COMPLETE, COMPLETE_LINK: COMPLETE_LINK, PORTAL_WAIT: PORTAL_WAIT, LIST_WAIT: LIST_WAIT, UNSENT: UNSENT
+    REF_LINK: REF_LINK, COMPLETE: COMPLETE, COMPLETE_LINK: COMPLETE_LINK, PORTAL_WAIT: PORTAL_WAIT, SEND_NOTE: SEND_NOTE, LIST_WAIT: LIST_WAIT, UNSENT: UNSENT
   };
 })();

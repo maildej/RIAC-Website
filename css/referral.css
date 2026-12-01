@@ -246,8 +246,7 @@ textarea.inbox:not(:placeholder-shown) + .inbox-hint { visibility: hidden; }
 .ruled .sub-field > .lab { margin-bottom: .3rem; }
 .ref-q.ruled .sub-field > .g { margin: -.15rem 0 .35rem; }
 .ruled .near-limit { font-size: var(--fs-note); }
-.cp-more { display: block; font-size: var(--fs-note); font-style: italic; color: var(--help); margin-bottom: .3rem; }
-.ruled .cp-lines { margin-bottom: .55rem; }
+.ruled .cp-lines { margin: .45rem 0 0; }   /* under the search, which stays at the top (Dan, 1 December 2026) */
 
 /* Choices: Yes / No / Unknown as pills of one size; longer lists as tiles with a round box. W119 2b (the owner: "reducing
    button and checkmark sizes"): pills 1.95rem, tiles 2.05rem, tick boxes .875rem, 14 px (2.3, 2.5 and 1.15 before) */
@@ -432,15 +431,15 @@ textarea.inbox:not(:placeholder-shown) + .inbox-hint { visibility: hidden; }
 /* Each charge chosen is a line (as Other People's): the charge, its class beneath, an "Attempted" tick on a Penal Law
    line, Remove. The search box holds its guidance inside (W17); the matches drop down under it. */
 .cp-lines { list-style: none; margin: 0 0 .7rem; padding: 0; border: 1px solid var(--line); border-radius: 8px; }
-.cp-lines li { display: grid; grid-template-columns: 1fr auto 4.2rem; align-items: center; gap: .35rem 1rem; padding: .6rem 1rem; border-bottom: 1px solid var(--line); font-size: var(--fs-small); }
+.cp-lines li { display: grid; grid-template-columns: 1fr auto 4.2rem; align-items: center; gap: .25rem 1rem; padding: .32rem .75rem; border-bottom: 1px solid var(--line); font-size: var(--fs-small); line-height: 1.35; }
 .cp-lines li:last-child { border-bottom: 0; }
 .cp-lines .what { min-width: 0; grid-column: 1; overflow-wrap: anywhere; }
 .cp-lines .att { grid-column: 2; display: inline-flex; align-items: center; gap: .35rem; white-space: nowrap; margin: 0; font-weight: 400; font-size: var(--fs-small); color: var(--ink); }
 .cp-lines .att input { margin: 0; width: auto; accent-color: var(--navy); }
 .cp-lines .rm { grid-column: 3; justify-self: end; line-height: 1.5; }
 .cp-lines .st { font-weight: 600; color: var(--navy); }
-.cp-lines .cls { display: block; color: var(--muted); font-size: var(--fs-note); margin-top: .1rem; }
-.cp-lines .note { display: block; color: var(--help); font-style: italic; font-size: var(--fs-note); margin-top: .1rem; }
+.cp-lines .cls { color: var(--muted); font-size: var(--fs-note); margin-left: .2rem; }   /* on the charge's line, a tight line (Dan) */
+.cp-lines .note { color: var(--help); font-style: italic; font-size: var(--fs-note); margin-left: .2rem; }
 .cp-search { position: relative; }
 .inbox-wrap.short input.inbox:not(:placeholder-shown) + .inbox-hint { display: none; }
 .field.has-err .cp-search input { border-color: var(--bad); box-shadow: 0 0 0 1px var(--bad); }
