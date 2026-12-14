@@ -425,7 +425,7 @@
     'not-available': { text: 'Not available', tone: 'grey' },
     'sent-before': { text: 'Sent before, as you said', tone: 'grey' }
   };
-  var DOC_STATES_NOTE = 'What RIAC has for this referral is shown beside each kind. A file you have just sent may take up to 20 minutes to show here.';
+  var DOC_STATES_NOTE = 'A file you have just sent may take up to 20 minutes to show here.';
   // W127 1 (DC43 2, contract draft 30): over the facts RIAC still needs the attorney to tell it, on Send RIAC a message
   var INFO_NEEDED = 'RIAC still needs to know';
   // W128 1: under each status box on the list, "Still needed: 1 document, 3 details" (only the parts that apply)
@@ -440,7 +440,7 @@
   var REF_LINK = {
     lead: 'Signing in opens referral {ref}.',
     rest: ' If no email comes, the referral may not be in the portal yet: try again in half an hour.',
-    notYet: 'Referral {ref} is not in the portal yet. A new referral can take up to half an hour to appear here: open the link in the email again later, or reply to the email.'
+    notYet: 'Referral {ref} is not in the portal yet. A new referral can take up to half an hour to appear here.'
   };
 
   // CS250 1 (Dan, 30 November 2026, through the case-start chat; contract draft 35): Complete This Referral

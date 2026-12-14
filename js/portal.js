@@ -219,12 +219,10 @@
     var back = heldAsk() ? h('p', { class: 'tinted code-back' }, ['Asked for a sign-in email in the last 15 minutes? ',   // W113 a
       h('button', { type: 'button', class: 'link-btn', on: { click: function () { checkEmail(''); } } }, ['Type the code from it ›'])]) : null;
     var card = h('div', { class: 'sign-card ref-q' }, [h('h2', { text: 'Sign in' }), refLine(), back,
-      h('div', { class: 'field' }, [h('label', { for: 'si-email', text: 'Your email address' }),
-        h('span', { class: 'desc', text: 'Use the email address you put on your referrals.' }), input]),   // W53 1
-      bot, msg, btn,
-      h('p', { class: 'small', text: 'No password needed. We’ll email you a link and a six-digit code. Open the link on this device, or type the code here if you read your email on another one. Either works once, within 15 minutes.' })]);
+      h('div', { class: 'field' }, [h('label', { for: 'si-email', text: 'Your email address' }), input]),   // D106: W53 1's line on which address struck
+      bot, msg, btn]);   // D106: the line on what the button sends struck
     app.appendChild(card);
-    app.appendChild(h('p', { class: 'under-card' }, ['Not sent us a case yet? ', h('a', { href: '../referral.html', text: 'Send Us A New Case ›' })]));
+    app.appendChild(h('p', { class: 'under-card' }, [h('a', { href: '../referral.html', text: 'Send Us A New Case ›' })]));
     var botFailed = false;   // W46 1: the check failed (not merely unfinished), so say so rather than "please wait"
     loadTurnstile(function () {
       if (!document.getElementById('bot-check')) return;
@@ -236,7 +234,7 @@
       var e = input.value.trim();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) { msg.textContent = 'Please enter your email address, like name@example.org.'; input.focus(); return; }
       if (!/^[A-Za-z0-9._%+-]+@/.test(e)) { msg.textContent = D.EMAIL_CHARS + '. Please contact your RIAC.'; input.focus(); return; }   // W-Q06
-      if (!token) { msg.textContent = botFailed ? D.BOT_CHECK_FAILED : 'Please wait for the check that you are not a robot to finish, then press the button again.'; return; }
+      if (!token) { msg.textContent = botFailed ? D.BOT_CHECK_FAILED : 'Please wait for the check that you are not a robot to finish.'; return; }
       btn.disabled = true; btn.textContent = 'Sending…';
       var secret = heldAsk() || keptSecret();   // the same secret within 15 minutes of asking, or 30 days of signing in
       if (!secret) { secret = randomSecret(); try { localStorage.removeItem(SIGNED_KEY); } catch (x) { /* none */ } }
@@ -264,10 +262,9 @@
     clear();
     var busy = false;
     var input = h('input', { type: 'text', id: 'si-code', class: 'code-one', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: '11',
-      spellcheck: 'false', autocapitalize: 'off', 'aria-describedby': 'si-code-desc si-code-msg' });
+      spellcheck: 'false', autocapitalize: 'off', 'aria-describedby': 'si-code-msg' });
     var msg = h('p', { class: 'field-err', id: 'si-code-msg', role: 'alert' });
-    var field = h('div', { class: 'field code-field' }, [h('label', { for: 'si-code', text: 'Type the code from the email' }),
-      h('span', { class: 'desc', id: 'si-code-desc', text: 'Reading your email on your phone or another computer? Type its code here.' }), input, msg]);
+    var field = h('div', { class: 'field code-field' }, [h('label', { for: 'si-code', text: 'Type the code from the email' }), input, msg]);
     var btn = h('button', { type: 'button', class: 'btn btn-navy', on: { click: send } }, ['Sign In']);
     var again = h('button', { type: 'button', class: 'btn btn-plain', on: { click: function () { signInCard(email); } } }, ['Send Another Email']);
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') send(); });
@@ -278,8 +275,8 @@
       refLine(),   // W131 1: the referral the sign-in opens, here as on the sign-in card
       field, btn,
       h('div', { class: 'sign-or' }, [h('span', { text: 'or' })]),
-      h('p', { class: 'tinted' }, [h('strong', { text: 'Open the link in the email on this device, in this browser.' }), ' The link and the code work only here, so a forwarded email lets nobody in.']),   // W110 1
-      h('p', { class: 'small', text: 'Each works once, within 15 minutes. Nothing after a few minutes? Look in your junk folder, or send another.' }),
+      h('p', { class: 'tinted' }, [h('strong', { text: 'Open the link in the email on this device, in this browser.' })]),   // W110 1 (D106: its why struck)
+      h('p', { class: 'small', text: 'Nothing after a few minutes? Look in your junk folder.' }),
       again,
       h('button', { type: 'button', class: 'btn btn-plain', on: { click: function () { forget(); signInCard(''); } } }, ['Use A Different Email Address'])]));
 
@@ -288,7 +285,7 @@
     // is kept: after ten wrong codes in a day the link still works, and the box says to use it.
     function gone() {
       forget(true);
-      wrong('This code has expired or has been tried too often. Use the link in the email, or ask for a new one.');
+      wrong('This code has expired or has been tried too often.');
       input.disabled = true;
       if (btn.parentNode) btn.parentNode.removeChild(btn);
       again.className = 'btn btn-navy';
@@ -308,7 +305,7 @@
         // W129 2 (26 November 2026; SR2's R2-D3-3, contract draft 32): the worker answers every refused code alike, wrong
         // or no longer usable, so a stranger cannot tell whether an address uses the portal; one message, the box usable
         // (a stray code-expired the same). It was W113 1's two, "not right" and "expired", the second greying the box.
-        if (r.status === 401) { wrong('That code did not work. Check it and try again, use the link in the email, or send another email.'); input.focus(); input.select(); return; }
+        if (r.status === 401) { wrong('That code did not work.'); input.focus(); input.select(); return; }
         if (r.status === 400) { wrong('Please type the six digits from the email.'); input.focus(); return; }
         if (r.status === 429) { wrong('Too many tries from here. Please wait a few minutes and try again.'); return; }
         if (r.status === 0 || r.status >= 500) { wrong('RIAC could not be reached just now. Please try again in a minute or two.'); return; }
@@ -322,7 +319,6 @@
     app.appendChild(h('div', { class: 'sign-card ref-q' }, [h('h2', { text: 'This sign-in link cannot be used' }),
       h('p', { text: 'It has been used already, it is more than 15 minutes old, or it was opened in a different browser from the one that asked for it.' }),
       h('p', { class: 'tinted' }, [h('strong', { text: 'Reading the email on another device?' }), ' Go back to the browser where you asked to sign in, and type the code from the email there.']),   // W113 1
-      h('p', { class: 'small', text: 'Or ask for a new email in the browser you will use.' }),
       h('button', { type: 'button', class: 'btn btn-navy', on: { click: function () { signInCard(''); } } }, ['Email Me A New Link'])]));
   }
 
@@ -559,7 +555,7 @@
     app.appendChild(h('p', { class: 'list-note', text: D.LIST_WAIT }));
     var area = h('div', { 'aria-live': 'polite' });
     app.appendChild(area);
-    app.appendChild(h('p', { class: 'under-card' }, ['Sending a new one? ', h('a', { href: '../referral.html', text: 'Send Us A New Case ›' })]));
+    app.appendChild(h('p', { class: 'under-card' }, [h('a', { href: '../referral.html', text: 'Send Us A New Case ›' })]));
 
     var all = (data.referrals || []).slice();
     function draw() {
@@ -662,7 +658,7 @@
       app.appendChild(h('a', { class: 'back-link', href: './', text: '‹ Back To Your Referrals' }));
       // W131: from a link, the same message whether the referral has not reached the portal yet or is not this address's
       if (!found && opening && opening === ref && r.status === 200) { app.appendChild(h('div', { class: 'empty-note' }, withRef(D.REF_LINK.notYet, ref))); return; }
-      if (!found) { app.appendChild(h('div', { class: 'empty-note', text: 'This referral is not in your list. Go back to Your Referrals and choose it there.' })); return; }
+      if (!found) { app.appendChild(h('div', { class: 'empty-note', text: 'This referral is not in your list.' })); return; }
       drawAdd(found);
       api('POST', '/v1/uploads', {}).then(function (b) {
         if (b.status === 201) { A.batch = b.body; showLimits(); pump(); }
@@ -713,7 +709,7 @@
     var inputs = [];
     // W87 2b: each tile's symbol and words centred on it, the tick as far from its left as from its top and bottom
     var about = !ticks.length ? null : h('div', { class: 'field' }, [h('fieldset', { class: 'plain-fieldset' }, [
-      h('legend', { class: 'visually-hidden', text: 'Does this message report an offer or a disposition? Tick one, or neither for a note.' }),
+      h('legend', { class: 'visually-hidden', text: 'Does this message report an offer or a disposition?' }),
       h('div', { class: 'about-ticks' }, ticks.map(function (a) {
         var input = h('input', { type: 'checkbox', name: 'add-about', value: a.code });
         inputs.push(input);
@@ -752,8 +748,7 @@
     var id = 'n-' + f.id;
     return h('div', { class: 'field fnote', id: id + '-w' }, [
       h('label', { for: id }, ['What is it? ', h('span', { class: 'req', 'aria-hidden': 'true', text: '*' })]),
-      h('span', { class: 'g', id: id + '-g', text: 'e.g. letter of support; bail decision' }),
-      h('input', { type: 'text', id: id, maxlength: '200', value: f.note || '', autocomplete: 'off', 'data-fnote': f.id, 'aria-describedby': id + '-g',
+      h('input', { type: 'text', id: id, maxlength: '200', value: f.note || '', autocomplete: 'off', 'data-fnote': f.id,
         on: { input: function (e) {
           f.note = e.target.value;
           if (f.note.trim()) { var w = document.getElementById(id + '-w'); if (w) w.classList.remove('has-err'); e.target.removeAttribute('aria-invalid'); }
@@ -879,13 +874,13 @@
             A.list.forEach(function (f) { if (f.state === 'done') { f.state = 'queued'; f.pct = 0; f.fileId = null; } });
             showLimits(); pump();
             if (!A.list.length) sendAddition(r);
-            else err.appendChild(h('div', { class: 'err-summary', text: 'The page had been open a while, so your files are being sent again. Press Send To RIAC once they have finished.' }));
+            else err.appendChild(h('div', { class: 'err-summary', text: 'Your files are being sent again. Press Send To RIAC once they have finished.' }));
           });
           return;
         }
         var t = res.status === 404 ? 'This referral is not one you can add to.' : res.status === 0
-          ? 'It may not have been sent: the connection failed. Press Send To RIAC again; it will not arrive twice.'
-          : 'It could not be sent just now. Please try again in a few minutes; it will not arrive twice.';
+          ? 'It may not have been sent: the connection failed. Press Send To RIAC again.'
+          : 'It could not be sent just now. Please try again in a few minutes.';
         err.appendChild(h('div', { class: 'err-summary', text: t }));
       });
   }
@@ -907,7 +902,7 @@
       return h('li', { text: (d.kind === 'other' ? 'Something else (' + d.note + ')' : D.DOCS[d.kind].name) + ': ' + (f ? f.name : '') });
     });
     app.appendChild(h('div', { class: 'add-card' }, [h('h2', null, [h('span', { class: 'tick', 'aria-hidden': 'true', text: '✓' }), 'Sent to RIAC']),
-      h('div', { class: 'inner' }, [which(r), h('p', { text: 'Received ' + fmtWhen(body.receivedAt) + '. RIAC sees it with this referral.' }),
+      h('div', { class: 'inner' }, [which(r), h('p', { text: 'Received ' + fmtWhen(body.receivedAt) + '.' }),
         receipt(body),
         h('p', null, [h('strong', { text: 'What you sent: ' }), h('span', { class: 'about-tag', text: aboutOf(about).sent })]),
         message ? h('p', { class: 'copy-rows' }, [h('span', { class: 'pre', text: message })]) : null,
