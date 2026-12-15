@@ -811,8 +811,8 @@ every key and code the pages send.
   "The trial run, then the go-live" above). Chosen over waiting until each finished its current work.
 - **W39 1b, with the owner's change** (21 October 2026): during the trial the form and the portal pages carry a **magenta
   "Trial run" band** under the page title: *"This page is being tested with invented details. Please do not enter a real
-  client's details here: nothing sent from it is treated as a real case. To send us a case today, use the intake
-  forms."* (linking `intake.html`). Magenta is used nowhere else on the site. The owner's change: **the white "Trial run"
+  client's details here. To send us a case today, use the intake
+  forms."* (it went on "here: nothing sent from it is treated as a real case" until D106; linking `intake.html`). Magenta is used nowhere else on the site. The owner's change: **the white "Trial run"
   label fades slowly out and in**; settled as **three fades as the page opens, then it stays on** (W39 1b), chosen over
   fading all the time (the band scrolls away once the form is begun, and the accessibility standard asks that anything
   blinking past five seconds can be stopped). Built as three fades of 1.6 seconds (4.8 in all; the mockup's 2.4 would
@@ -846,7 +846,7 @@ every key and code the pages send.
 - **W53 1** (22 October 2026, the owner trying the portal on his phone: "This wording needs improvement"): the sign-in
   card says under "Your email address" **"Use the email address you put on your referrals."** and under the button **"No
   password needed. We'll email you a sign-in link: open it on this device, in this same browser, within 15 minutes.
-  Each link works once."** The old line for office staff is gone: letting staff sign in for their attorney is not built
+  Each link works once."** (both lines gone since D106) The old line for office staff is gone: letting staff sign in for their attorney is not built
   yet. Chosen over keeping a line for office staff. Pictures in `riac-handover\W\design\w53\`.
 - **W54 1** (22 October 2026): **Region 2's email on this site is cny@nyriac.com** (Find Your RIAC, and the form's
   centre card), matching the emails the worker sends and where replies to receipts go. It was RIAC2@ocbaacp.org.
@@ -915,7 +915,7 @@ every key and code the pages send.
   alone on nyriac.com (no question shown) while RIAC's database could not yet tag offers and dispositions; **all three
   since W72** (23 October 2026, once the database chat had the tagging live). `updateKinds` in `js/referral-data.js`
   lists the kinds offered; with one, the question is not asked.
-  The page promises no reply ("RIAC sees it with this referral"). Pictures in `riac-handover\W\design\w59\` (mockup)
+  The page promises no reply (it said "RIAC sees it with this referral" until D106). Pictures in `riac-handover\W\design\w59\` (mockup)
   and `w59c\` (as built); checks `tests\w59c-check.mjs`, and `tests\w59-e2e.mjs` against the worker chat's local worker.
 - **W69, the owner's layout** (22 October 2026): on the portal list, **under the client's name, labels with their values
   lined up from card to card**: **Reference:** (the reference in an outlined pill; the owner's "reference is good", over
@@ -968,8 +968,8 @@ every key and code the pages send.
   the attorney said on the referral was sent before reads **"Sent before, as you said"** (grey); when one has arrived but
   RIAC needs another (a RAP sheet found too old, say), the orange box reads **"Still needed"** with **"One received Oct 5"**
   under it, inside the box of one size (12rem on a computer, full width on a phone); "Received" with no day known reads
-  "✓ Received", and a day in another year carries the year. Under "Documents (optional)": *What RIAC has for this
-  referral is shown beside each kind. A file you have just sent may take up to 20 minutes to show here.* (RIAC's copy for
+  "✓ Received", and a day in another year carries the year. Under "Documents (optional)": *A file you have just sent may
+  take up to 20 minutes to show here.* (D106 took off the sentence before it; RIAC's copy for
   the portal runs up to about 20 minutes behind.) A kind RIAC lists that the page had no box for (the completed intake
   form, family court pleadings, probation paperwork, the immigration advice, transcripts) **gets a box of its own**, in the
   form's order, before Something else, so it can be attached there; "None chosen" is left out beside a state. The page
@@ -993,7 +993,7 @@ every key and code the pages send.
   Update**, "What is this about?" and **Note to RIAC** go; above the box, **two tick tiles of one size, "Report an offer"
   and "Report a disposition"**; neither ticked sends a note. **Ticking one unticks the other** (one update is filed as
   one kind at RIAC; the worker chat's advice, so `addition.about` is unchanged); the box's question still follows the
-  tick. A screen reader hears "Does this update report an offer or a disposition? Tick one, or neither for a note." The
+  tick. A screen reader hears "Does this message report an offer or a disposition?" (D106's words). The
   owner then asked for symbols that read easily (W87): **the handshake** (`i-plea`, the plea advisory's) for an offer and
   **a gavel on an orange block** (`i-disposition`, new: the judge's gavel without its question) for a disposition, set
   **before the words, the symbol and words centred on the tile, and the tick as far from the tile's left as from its top
@@ -1199,7 +1199,7 @@ every key and code the pages send.
   case-type cards and the county box drawn, the featured advisory's words navy). The shared brief is `riac-handover\W\mockup-brief-overnight.md`; the mockups are in `design\w104\` to `w111\`.
 - **W110 1** (27 October 2026; the overnight review's W-Q13): after "Email Me A Sign-In Link", the "Check your email"
   card's tinted box reads **"Open the link on this device, in this browser. It works only here, so a forwarded email lets
-  nobody in."** (it said "It will not work anywhere else, so that a forwarded email lets nobody in."). Chosen over "It
+  nobody in."** (since D106 only "Open the link in the email on this device, in this browser."; before W110 it said "It will not work anywhere else, so that a forwarded email lets nobody in."). Chosen over "It
   will not work on another phone or computer, or in another browser, …" ("2"). Pictures `riac-handover\W\design\w110\`
   (mockup) and `w110c\` (as built); check `tests\w110c-shots.mjs`.
 - **W111 1** (27 October 2026; the overnight review's W-S06: a half-filled referral can come back in some browsers after
@@ -1213,8 +1213,8 @@ every key and code the pages send.
   each step ("2"). Pictures `riac-handover\W\design\w111\` (mockup) and `w111c\` (as built); checks
   `tests\w111-check.mjs`.
 - **W109 1** (27 October 2026; the overnight review's W-Q08): on **Send RIAC a message**, **each "Something else" file has
-  its own "What is it?"** under its name (required, one line, up to 200; *e.g. letter of support; bail decision* under
-  the label, no placeholder in the box), as the form's Your Documents (W36), since each becomes that document's
+  its own "What is it?"** under its name (required, one line, up to 200; no example under
+  the label since D106, no placeholder in the box), as the form's Your Documents (W36), since each becomes that document's
   description at RIAC; there is none until a file is chosen. On a computer Something else's files sit beside its name, as
   the other kinds'. A name left empty at Send is outlined in red with no words (W31) and the focus goes to it; a name being
   typed keeps its place while another file's progress is redrawn. Each document is sent with its own `note` (the contract
@@ -1344,7 +1344,9 @@ every key and code the pages send.
   card as today with a small code box under the link ("2") and six boxes of one digit each ("3"). Pictures
   `riac-handover\W\design\w113\` (mockup) and `w113c\` (as built); checks `tests\w113-check.mjs` (stubbed, 1360 to 320
   px) and `tests\w113-local.mjs` (the worker chat's local worker: a wrong code refused, the first email's code still
-  signing in after a second request). **Live since 29 October 2026** (2:30 PM, the owner's "Yes, publish": `main`
+  signing in after a second request). **Since D106** the line under the code's label, the sign-in card's line, the
+  "forwarded email" sentence and the new-email line on the "link cannot be used" card are gone, and an expired code says
+  only "This code has expired or has been tried too often." **Live since 29 October 2026** (2:30 PM, the owner's "Yes, publish": `main`
   c0a24a7, Pages run 133; checked on nyriac.com: the three changed files served as published, the sign-in card's new
   line and the "link cannot be used" card drawn, no errors). **Checked by the owner** (1 November 2026, his own Chrome:
   a sign-in asked on the computer, the code typed from the email read on his phone, and signed in).
@@ -1590,7 +1592,8 @@ every key and code the pages send.
 - **W129 2** (26 November 2026; the security review SR2's R2-D3-3 and RW's contract draft 32): the worker answers
   every refused sign-in code with one `401 code-invalid`, wrong or no longer usable (`code-expired` stops), because two
   answers had told a stranger whether an address uses the portal. So **"Check your email" shows one message for a
-  refused code: "That code did not work. Check it and try again, use the link in the email, or send another email."**,
+  refused code: "That code did not work. Check it and try again, use the link in the email, or send another email."**
+  (since D106 only "That code did not work."),
   the label and box red, the box still usable, Sign In kept, the secret and the time kept (W113 1 had two: "That code is
   not right…", and "This code has expired or has been tried too often…", which greyed the box, took Sign In away and
   made Send Another Email navy). A stray `code-expired` reads the same. A browser holding no secret keeps W113 1's
@@ -1681,6 +1684,21 @@ every key and code the pages send.
   and `w137c\` (`W138c-*`, as built); checks `tests\w137-check.mjs` (part B: 1360, 390 and 320 px, what is sent);
   `e2e.mjs` updated for it (not yet run: it needs the worker chat's local worker). **Live since 1 December 2026** (`main`
   bdbd354).
+- **D106, no helper text on the portal** (the owner's "no helper text", 14 December 2026, in the dispatcher's chat; the
+  worker chat's sweep, 999a1a2): words that explain a button or a box, or say again what the page already shows, are
+  struck from the sign-in, the list and Send RIAC a message, and its messages say only what went wrong, with what to do
+  next only where that is not plain. **Do not put the struck words back**; the entries above that quote them are marked.
+  Now: the sign-in card is the label, the box and the button; "Check your email" has "Type the code from the email", the
+  tinted "Open the link in the email on this device, in this browser." and "Nothing after a few minutes? Look in your
+  junk folder."; a refused code says "That code did not work."; "Send Us A New Case ›" stands alone under the cards; a
+  referral not yet in the portal says only that it can take up to half an hour to appear (`REF_LINK.notYet`, which
+  `complete.html` shows too); after a message, "Received" and the time,
+  then where the receipt went (W86 1). **Kept:** the limits on files, the 20
+  minutes a sent file takes to show, the junk-folder line. **The 15 minutes the link and the code last** is now said
+  only on the "This sign-in link cannot be used" card and in "Asked for a sign-in email in the last 15 minutes?". The form's
+  trial band was cut to match (7342bca); the form's own guidance has not been swept. **Live since 15 December 2026**
+  (`main` 7342bca; checked on nyriac.com: the five changed files served as published, the portal's sign-in and the form
+  drawing; no signed-in page checked there).
 - **All guidance is in italics** (the owner's instruction, 18 October 2026): every piece of grey
   guidance on the form, inside the boxes and out, the length notes, "Select any which apply" and
   the step hints included. Inside a box, the example and the instruction are then told apart by
