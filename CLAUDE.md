@@ -1699,6 +1699,16 @@ every key and code the pages send.
   trial band was cut to match (7342bca); the form's own guidance has not been swept. **Live since 15 December 2026**
   (`main` 7342bca; checked on nyriac.com: the five changed files served as published, the portal's sign-in and the form
   drawing; no signed-in page checked there).
+- **CS298, "Why is it needed by then?"** (the owner, 15 December 2026, in another chat: "I think the attorney should be
+  asked why they need the advisal by a particular date (and it can be optional)"): on the Court & case step, **once
+  "Advice needed by" has a date, the question appears beside it on a computer and under it on a phone**: optional, up to
+  500 characters, no helper text (D106) and no "(optional)", as the form's other optional ones. It comes as the date is
+  typed without redrawing the step, so the cursor stays in the date (`whyByThen` in `js/referral.js`), and **emptying the
+  date empties it**. Asked wherever the form asks for that date: every case type, the completed-form way, and Complete
+  This Referral. Review and send, and the copy, read "Why it is needed by then". **Sent with every referral as
+  `case.advisalNeededByWhy`**, null when there is none; the worker takes it since 15 December 2026 (it refuses a reason with
+  no date). Pictures `riac-handover\W\design\cs298\`; checks `tests\cs298-check.mjs` (606, 1360 to 320 px, the worker
+  stood in for). **Live since 15 December 2026.** No real referral had carried an answer by then.
 - **All guidance is in italics** (the owner's instruction, 18 October 2026): every piece of grey
   guidance on the form, inside the boxes and out, the length notes, "Select any which apply" and
   the step hints included. Inside a box, the example and the instruction are then told apart by
