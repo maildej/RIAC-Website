@@ -290,6 +290,10 @@
   var COURT = [
     SEC(function (A) { return isRemoval(A) ? 'Immigration court or USCIS' : 'The court'; }),
     Q('case.urgentBy', 'Advice needed by', 'date', { guidance: 'If this case is urgent, the date you need advice by. Leave blank otherwise.', copy: 'Advice needed by' }),
+    // CS298 (Dan, 15 December 2026: "the attorney should be asked why they need the advisal by a particular date (and it
+    // can be optional)"): its own cell beside the date, once a date is given; forgotten when the date is cleared
+    Q('case.urgentWhy', 'Why is it needed by then? (optional)', 'note', { max: 500, half: true, copy: 'Why it is needed by then',
+      show: function (A) { return !!A['case.urgentBy']; } }),
     GROUP('Court', [
       Q('court.name', 'Court', 'search', { list: 'courts', way: 'questions', show: function (A, X) { return !!X.county && A['court.notListed'] !== true && notRemoval(A); } }),
       Q('court.notListed', 'Court not listed / non-NY court?', 'check', { way: 'questions', show: function (A, X) { return !!X.county && notRemoval(A); } }),

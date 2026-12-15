@@ -354,7 +354,7 @@
     var t = q.type;
     var ans = t === 'radio' ? radioAnswer(q, id) : t === 'ticks' ? ticksAnswer(q, id) : t === 'check' ? checkAnswer(q, id) : t === 'charges' ? chargesAnswer(q, id) :
       t === 'dob' ? dobAnswer(id, dobPartsOf(S.dobParts[q.key], S.A[q.key]), { key: q.key, by: describedBy(q, id), ageCheck: q.ageCheck }) : control(q, id);
-    return qrow(id, qHead(q, id, ['radio', 'ticks', 'check', 'dob'].indexOf(t) === -1 ? id : null), ans, 'qt-' + t);   // its kind, for the grid (W137 3)
+    return qrow(id, qHead(q, id, ['radio', 'ticks', 'check', 'dob'].indexOf(t) === -1 ? id : null), ans, 'qt-' + t + (q.half ? ' half' : ''));   // its kind, for the grid (W137 3); half: a note that keeps to one column (CS298)
   }
 
   // CS202 3 (24 November 2026; the owner's pick in the case-start chat, "but make the upper age 75"): a date of birth is
@@ -810,10 +810,14 @@
   // does a question left alone at the end of a row.
   function gridify(sec) {
     sec.classList.add('grid');
+    Array.prototype.forEach.call(sec.querySelectorAll(':scope > .qrow:not(.para)'), function (r) { r.classList.add('gcell'); boxIn(r); });
+    placeCells(sec);
+  }
+  function placeCells(sec) {   // also after a question comes or goes without the step being drawn again (CS298)
     var open = null;
     Array.prototype.slice.call(sec.querySelectorAll(':scope > .qrow')).forEach(function (r) {
-      var wide = r.classList.contains('para') || r.classList.contains('qt-long') || r.classList.contains('qt-note') || r.classList.contains('qt-charges') || !!r.querySelector('.sub-field');
-      if (!r.classList.contains('para')) { r.classList.add('gcell'); boxIn(r); }
+      var wide = r.classList.contains('para') || r.classList.contains('qt-long') || (r.classList.contains('qt-note') && !r.classList.contains('half')) || r.classList.contains('qt-charges') || !!r.querySelector('.sub-field');
+      r.classList.remove('wide', 'right');
       if (wide) { if (open) open.classList.add('wide'); open = null; r.classList.add('wide'); return; }
       if (open) { r.classList.add('right'); open = null; } else open = r;
     });
@@ -1920,7 +1924,7 @@
 
   var KEYS = {
     attorney: ['firstName', 'lastName', 'email', 'phone', 'officeType', 'office', 'officeNotListed', 'officeDetails', 'privateDetails'],
-    case: ['caseType', 'urgentBy', 'sendAs'],
+    case: ['caseType', 'urgentBy', 'urgentWhy', 'sendAs'],
     client: ['firstName', 'lastName', 'dob', 'aliases', 'aliasDetails', 'address', 'countryOfBirth', 'english', 'language', 'entryStatus', 'entryDate', 'currentStatus',
       'currentStatusDate', 'aNumber', 'pendingApplications', 'screeningClient', 'screeningClientUnknownWhy', 'screeningIce', 'screeningIceUnknownWhy',
       'screeningImmigration', 'screeningImmigrationUnknownWhy', 'immigrationAttorney', 'familyAny', 'familyAnyUnknownWhy', 'family', 'familyUnknownWhy', 'details'],
@@ -2493,10 +2497,29 @@
       var n = document.getElementById(t.id + '-n');
       if (n) n.textContent = nearLimit(t.value.length, parseInt(t.getAttribute('maxlength'), 10) || 6000);
       if (t.dataset.key === 'outOfRegionNote') S.A.outOfRegionNote = t.value;
+      if (t.dataset.key === 'case.urgentBy') whyByThen(t);
       save();
     } else if (t.dataset.person) { S.adding[t.dataset.person] = t.value; save(); }
     else if (t.dataset.fnote) { var nf = docState(t.dataset.fkind).files.filter(function (x) { return x.id === t.dataset.fnote; })[0]; if (nf) { nf.note = t.value; save(); } }
     else if (t.dataset.docnote) { docState(t.dataset.docnote).note = t.value; save(); }
+  });
+  // CS298: "Why is it needed by then?" comes and goes beside "Advice needed by" as the date is typed or cleared. The step
+  // is not drawn again, since that would take the cursor out of the date part-way through it. A date being retyped can
+  // be empty for a moment, so the reason is forgotten only once the attorney leaves the date empty.
+  var WHY = 'case.urgentWhy';
+  function whyByThen(date) {
+    var row = date.closest('.qrow'), was = document.getElementById(fid(WHY) + '-w');
+    if (!!date.value === !!was) return;
+    if (was) was.parentNode.removeChild(was);
+    else {
+      var cell = field(D.STEPS.court.filter(function (q) { return q.key === WHY; })[0]);
+      cell.classList.add('gcell'); boxIn(cell);
+      row.parentNode.insertBefore(cell, row.nextSibling);
+    }
+    placeCells(row.parentNode);
+  }
+  app.addEventListener('focusout', function (e) {
+    if (e.target.dataset && e.target.dataset.key === 'case.urgentBy' && !e.target.value && S.A[WHY]) { delete S.A[WHY]; save(); }
   });
   app.addEventListener('paste', function (e) { if (e.target.dataset && e.target.dataset.dob) dobPaste(e); });
   // W137 3: a press anywhere on a box (its guidance included, or the cell around a one-line box) puts the cursor in it
