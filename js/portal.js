@@ -282,7 +282,7 @@
 
     function wrong(words) { field.classList.add('has-err'); input.setAttribute('aria-invalid', 'true'); msg.textContent = words; }
     // No code this browser holds can work now (used, past 15 minutes, tried too often, or ten wrong in a day). The secret
-    // is kept: after ten wrong codes in a day the link still works, and the box says to use it.
+    // is kept: after ten wrong codes in a day the link still works (its box is just below).
     function gone() {
       forget(true);
       wrong('This code has expired or has been tried too often.');
