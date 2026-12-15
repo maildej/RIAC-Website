@@ -1924,7 +1924,7 @@
 
   var KEYS = {
     attorney: ['firstName', 'lastName', 'email', 'phone', 'officeType', 'office', 'officeNotListed', 'officeDetails', 'privateDetails'],
-    case: ['caseType', 'urgentBy', 'urgentWhy', 'sendAs'],
+    case: ['caseType', 'urgentBy', 'advisalNeededByWhy', 'sendAs'],
     client: ['firstName', 'lastName', 'dob', 'aliases', 'aliasDetails', 'address', 'countryOfBirth', 'english', 'language', 'entryStatus', 'entryDate', 'currentStatus',
       'currentStatusDate', 'aNumber', 'pendingApplications', 'screeningClient', 'screeningClientUnknownWhy', 'screeningIce', 'screeningIceUnknownWhy',
       'screeningImmigration', 'screeningImmigrationUnknownWhy', 'immigrationAttorney', 'familyAny', 'familyAnyUnknownWhy', 'family', 'familyUnknownWhy', 'details'],
@@ -2506,7 +2506,7 @@
   // CS298: "Why is it needed by then?" comes and goes beside "Advice needed by" as the date is typed or cleared. The step
   // is not drawn again, since that would take the cursor out of the date part-way through it. A date being retyped can
   // be empty for a moment, so the reason is forgotten only once the attorney leaves the date empty.
-  var WHY = 'case.urgentWhy';
+  var WHY = 'case.advisalNeededByWhy';
   function whyByThen(date) {
     var row = date.closest('.qrow'), was = document.getElementById(fid(WHY) + '-w');
     if (!!date.value === !!was) return;
