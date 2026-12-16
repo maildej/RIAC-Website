@@ -494,6 +494,8 @@ textarea.inbox:not(:placeholder-shown) + .inbox-hint { visibility: hidden; }
 .pp-form h4 { margin: 0; padding: .35rem .75rem; background: #edf2f8; border-bottom: 1px solid #dde4ec; font-family: var(--sans); font-size: var(--fs-small); font-weight: 600; color: var(--navy); }
 .pp-form .qrow + .qrow { border-top-width: 1px; }
 .pp-form select.role { width: 100%; }
+/* CS302: the address is one line tall and grows as it is typed; a browser that cannot grow it shows two lines and scrolls */
+@supports not (field-sizing: content) { .ref-q.ruled .pp-form textarea { height: calc(2lh + .6rem); overflow: auto; } }
 .pp-acts { display: flex; justify-content: flex-end; gap: .5rem; padding: .5rem .75rem; border-top: 1px solid #e1e4e9; }
 .pp-acts .btn { min-width: 9rem; height: 2.2rem; display: inline-flex; align-items: center; justify-content: center; padding: 0 1rem; }
 @media (max-width: 600px) {

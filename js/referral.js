@@ -1517,9 +1517,10 @@
   // ---------- Step 7: Other People (W27 2, W138 1a) --------------------------------------------------------------
   // W138 1a (Dan, 1 December 2026: "names not known and add a person are actually two alternatives"; then "138 is
   // great"): after Yes, the people added as tight lines (as the charges), then two add buttons of one size, each opening
-  // its own small form: someone by name (first name, middle & last names, date of birth, role, relationship), or someone
-  // whose name is not known (who they are, and their role); Cancel, then Add This Person, the final step last, at the
-  // right. What is sent is unchanged: the named in people[], the others joined into peopleNote, one a line
+  // its own small form: someone by name (first name, middle & last names, date of birth, address, role, relationship),
+  // or someone whose name is not known (who they are, and their role); Cancel, then Add This Person, the final step last,
+  // at the right. The address is CS302's (15 December 2026), if known: several lines, up to 500 characters, sent as
+  // people[].address. Otherwise what is sent is unchanged: the named in people[], the others joined into peopleNote, one a line
   // ("Co-defendant: two unidentified co-defendants"), so the worker's contract stays as it is. W27 2's safeguard is kept:
   // Next with an open form's details adds them, or stops and points at what is missing.
 
@@ -1529,9 +1530,12 @@
   function unnamedLine(u) { var r = roleLabel(u.role); return (r ? r + ': ' : '') + String(u.who || '').trim(); }
   function unnamedNote(list) { return (list || S.unnamed).map(unnamedLine).filter(function (x) { return x.trim(); }).join('\n'); }
   function personName(p) { return (p.firstName + ' ' + p.lastName).trim(); }
+  // What is known of a person beside the name, on their line, in Review and send and in the copy: an address typed on
+  // several lines runs on one; what is blank is not mentioned
+  function personBits(p) { return [roleLabel(p.role), p.relationship, p.dob ? 'born ' + fmtDate(p.dob) : '', (clean(p.address) || '').replace(/[\s,]*\n\s*/g, ', ')].filter(Boolean); }
   function personDob(p) { return dobRead(dobPartsOf(p.dobParts, p.dob)); }   // CS202 3: the date checked as the client's, with no age line
   function personComplete(p) { return !!(p.firstName && p.firstName.trim() && p.lastName && p.lastName.trim() && p.role) && !personDob(p).err; }
-  function personStarted(p) { return ['firstName', 'lastName', 'dob', 'role', 'relationship'].some(function (k) { return p[k] && String(p[k]).trim(); }) || dobTyped(p.dobParts); }
+  function personStarted(p) { return ['firstName', 'lastName', 'dob', 'address', 'role', 'relationship'].some(function (k) { return p[k] && String(p[k]).trim(); }) || dobTyped(p.dobParts); }
   function unnamedErrors(a) {
     var e = [];
     if (!clean(a.who)) e.push({ id: 'p-who', empty: true, text: 'who they are' });
@@ -1548,7 +1552,7 @@
   function commitAdding() {   // the open form's person into the list: a new one at its foot, a changed one in its place
     var a = S.adding, list = a.kind === 'unnamed' ? S.unnamed : S.people;
     var p = a.kind === 'unnamed' ? { who: a.who.trim(), role: a.urole }
-      : { firstName: a.firstName.trim(), lastName: a.lastName.trim(), dob: a.dob || null, role: a.role, relationship: (a.relationship || '').trim() };
+      : { firstName: a.firstName.trim(), lastName: a.lastName.trim(), dob: a.dob || null, address: (a.address || '').trim(), role: a.role, relationship: (a.relationship || '').trim() };
     if (typeof a.at === 'number' && list[a.at]) list[a.at] = p; else list.push(p);
     S.adding = {};
   }
@@ -1591,7 +1595,7 @@
   function personLines() {
     var items = [];
     S.people.forEach(function (p, i) {
-      var bits = [roleLabel(p.role), p.relationship, p.dob ? 'born ' + fmtDate(p.dob) : ''].filter(Boolean);
+      var bits = personBits(p);
       items.push(ppLine('named', i, [h('span', { class: 'nm', text: personName(p) }), bits.length ? ' ' : null, bits.length ? h('span', { class: 'meta', text: bits.join(' · ') }) : null], personName(p)));
     });
     S.unnamed.forEach(function (u, i) {
@@ -1612,12 +1616,14 @@
     if (g && one) ctrl.setAttribute('aria-describedby', id + '-g');
     if (g && !inside) head.push(g);
     var row = qrow(id, head, one ? [ctrl] : ctrl);
-    if (one && ctrl.tagName === 'INPUT') inBox(ctrl, inside ? g : null, 'bd');
+    if (one && ctrl.tagName !== 'SELECT') inBox(ctrl, inside ? g : null, 'bd');
     return row;
   }
   function addForm() {
     var a = S.adding, change = typeof a.at === 'number', rows;
     function box(id, prop, max) { return h('input', { type: 'text', id: id, maxlength: String(max), value: a[prop] || '', autocomplete: 'off', 'data-person': prop }); }
+    var addr = h('textarea', { id: 'p-addr', rows: '1', maxlength: '500', autocomplete: 'off', 'data-person': 'address' });   // one line tall, growing as it is typed
+    addr.value = a.address || '';
     if (a.kind === 'unnamed') rows = [
       prow('p-who', 'Who are they?', true, 'e.g. "two unidentified co-defendants"; "the complainant’s mother"', box('p-who', 'who', 200), true),
       prow('p-urole', 'Their role', true, null, roleSelect('p-urole', 'urole', a.urole))];
@@ -1625,6 +1631,7 @@
       prow('p-first', 'First name', true, 'First name only. If in doubt, put a name in the next box.', box('p-first', 'firstName', 100), true),
       prow('p-last', 'Middle & last names', true, null, box('p-last', 'lastName', 100)),
       prow('p-dob', 'Date of birth', false, 'If known', dobAnswer('p-dob', dobPartsOf(a.dobParts, a.dob), { key: '#person', by: 'p-dob-g' })),
+      prow('p-addr', 'Address', false, 'If known', addr, true),   // CS302 (Dan, 15 December 2026)
       prow('p-role', 'Their role', true, null, roleSelect('p-role', 'role', a.role)),
       prow('p-rel', 'Relationship to the client', false, 'e.g. "former partner"; "brother"; "none"', box('p-rel', 'relationship', 200), true)];
     var title = change ? (a.kind === 'unnamed' ? 'Change: someone whose name you don’t know' : 'Change: ' + (personName({ firstName: a.firstName || '', lastName: a.lastName || '' }) || 'this person')) : ADD_WORDS[a.kind];
@@ -1999,7 +2006,7 @@
       family: !up && sections.family ? section('family') : null,
       removal: !up && sections.removal ? section('removal') : null,
       people: up ? [] : S.A.noOtherPeople === 'yes' ? S.people.map(function (p) {
-        return { firstName: p.firstName, lastName: p.lastName, dob: p.dob || null, role: p.role, relationship: clean(p.relationship) };
+        return { firstName: p.firstName, lastName: p.lastName, dob: p.dob || null, address: clean(p.address), role: p.role, relationship: clean(p.relationship) };
       }) : [],
       peopleNote: !up && S.A.noOtherPeople === 'yes' ? clean(unnamedNote()) : null,   // W138 1a: one line each, "Co-defendant: …"
       noOtherPeople: up || S.A.noOtherPeople === 'yes' || !S.A.noOtherPeople ? null : S.A.noOtherPeople,
@@ -2164,7 +2171,7 @@
       if (S.A.noOtherPeople !== 'yes') pr.push(['Anyone else involved?', oth]);
       if (S.A.noOtherPeople === 'yes') {
         S.people.forEach(function (p) {
-          pr.push([personName(p), [roleLabel(p.role), p.relationship, p.dob ? 'born ' + fmtDate(p.dob) : ''].filter(Boolean).join(' · ')]);
+          pr.push([personName(p), personBits(p).join(' · ')]);
         });
         S.unnamed.forEach(function (u) { pr.push(['Name not known', [String(u.who || '').trim(), roleLabel(u.role)].filter(Boolean).join(' · ')]); });
       }
@@ -2394,7 +2401,7 @@
       f = { key: k0.replace(/\[\d+\].*$/, ''), problem: f.problem };   // one charge of several: the question itself
       var q = findQuestion(f.key) || (COMPLETE && /^complete\./.test(f.key) ? [D.COMPLETE.mine, D.COMPLETE.why].filter(function (x) { return x.key === f.key; })[0] : null);
       var lab = q ? (q.labelHtml ? plain(q.label) : q.label) : f.key;
-      if (who) lab += ', ' + (who.firstName + ' ' + who.lastName).trim() + (pm[2] === 'dob' ? ' (date of birth)' : '');
+      if (who) lab += ', ' + (who.firstName + ' ' + who.lastName).trim() + (pm[2] === 'dob' ? ' (date of birth)' : pm[2] === 'address' ? ' (address)' : '');
       var id = fid(f.key);
       return h('li', null, [h('a', { href: '#' + id, class: 'err-link', on: { click: function (ev) {
         ev.preventDefault();
