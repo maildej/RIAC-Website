@@ -1709,6 +1709,14 @@ every key and code the pages send.
   `case.advisalNeededByWhy`**, null when there is none; the worker takes it since 15 December 2026 (it refuses a reason with
   no date). Pictures `riac-handover\W\design\cs298\`; checks `tests\cs298-check.mjs` (606, 1360 to 320 px, the worker
   stood in for). **Live since 15 December 2026.** No real referral had carried an answer by then.
+- **CS302, an address for each other person named** (the owner, 15 December 2026, in another chat, with the drawing
+  built from): on Other people, the form for someone by name has **one more row, "Address", after the date of birth**,
+  "If known" in the box and no other words (D106): never required, up to 500 characters, one line tall and growing as it is
+  typed. It shows last on the person's line, on Review and send, and in the copy (several lines run on as one, with
+  commas); Change brings it back as typed. Someone whose name is not known has none. Complete This Referral has it too.
+  **Sent as `people[].address`**, null when blank, its line breaks kept; the worker takes it since 16 December 2026.
+  Pictures `riac-handover\W\design\cs302\`; checks `tests\cs302-check.mjs` (134, 1360 to 320 px, the worker stood in
+  for). **Live since 16 December 2026.** No real referral had carried one by then.
 - **All guidance is in italics** (the owner's instruction, 18 October 2026): every piece of grey
   guidance on the form, inside the boxes and out, the length notes, "Select any which apply" and
   the step hints included. Inside a box, the example and the instruction are then told apart by
