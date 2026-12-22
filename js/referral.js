@@ -778,7 +778,10 @@
 
   // The step's questions as one ruled sheet: a section for each SEC, a navy band with its name (none for a section with
   // no name); a section with nothing to show is left out. Returns the sheet, so a step can add rows of its own.
-  function section(title) { return h('section', { class: 'sec' }, title ? [h('h3', { class: 'sec-h', text: title })] : []); }
+  // 57, point 4 (Dan, 20 December 2026: under "Anything else" the question's own title "is superfluous. Probably just
+  // delete the middle title and leave the dark blue/helper text"): an "Anything else" section is marked, and its question
+  // is kept for screen readers only (css/referral.css)
+  function section(title) { return h('section', { class: 'sec' + (title === 'Anything else' ? ' else' : '') }, title ? [h('h3', { class: 'sec-h', text: title })] : []); }
   function drawList(list, parent) {
     var sheet = h('div', { class: 'sheet' }), sec = null;
     list.forEach(function (q) {

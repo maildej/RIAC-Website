@@ -409,6 +409,22 @@ textarea.inbox:not(:placeholder-shown) + .inbox-hint { visibility: hidden; }
 /* Two to a row only where the sheet is wide enough for two cells of a useful width (42rem: a date of birth's boxes, or
    two pills, fit a cell); narrower, one to a row */
 .ruled .sheet { container-type: inline-size; }
+/* 57 (Dan, 20 December 2026, on the live form; points 1, 3 and 4 of his notes, built as he wrote them):
+   3: "Let's break each section into a separate table - so at least a one line white space between each": each section
+      is a table of its own, ruled, with a line and a half of white between them (the sheet no longer draws an edge);
+   1: "some white space to give visual breathing room between the screening options (i.e. pad the top and bottom of the
+      existing cell)": a tick list's answer cell has room above and below its tiles;
+   4: under "Anything else" the question's own title is gone from sight (the navy band and the box's guidance stay), and
+      kept for screen readers. */
+.ruled .sheet { border: 0; background: none; }
+.ruled .sheet > .sec { border: 1px solid #c3c9d2; background: #fff; }
+.ruled .sheet > .sec + .sec { margin-top: 1.5rem; }
+.ruled .qrow.qt-ticks > .a { padding-top: .8rem; padding-bottom: .8rem; }
+@media (min-width: 601px) {
+  .ruled .qrow.qt-ticks:not(.para):not(.ro-row):not(.gcell) > .a > :first-child { margin-top: .8rem; }   /* over W120 1's .35rem */
+  .ruled .qrow.qt-ticks:not(.para):not(.ro-row):not(.gcell) > .a > :last-child { margin-bottom: .8rem; }
+}
+.ruled .sec.else > .qrow > .q { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; padding: 0; border: 0; }
 @container (min-width: 42rem) {
   .ruled .sec.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ruled .sec.grid > .qrow.gcell { grid-row: span 2; grid-template-rows: subgrid; }
