@@ -328,8 +328,8 @@
     Q('client.firstName', 'Client first name', 'name', { required: true, third: true }),
     Q('client.middleName', 'Client middle name', 'name', { third: true }),
     Q('client.lastName', 'Client last name', 'name', { required: true, third: true }),
-    Q('client.dob', 'Client DoB', 'dob', { desc: 'If unknown, please leave blank.', ageCheck: true }),   // CS202 3: Month / Day / Year, the age line
-    Q('client.aliases', 'Any known aliases, or variations to the name or date of birth?', 'radio', { choices: CHOICES.aliases, inline: true, required: true }),
+    Q('client.dob', 'Client DoB', 'dob', { desc: 'If unknown, please leave blank.', ageCheck: true, third: true }),   // CS202 3: Month / Day / Year, the age line
+    Q('client.aliases', 'Any known aliases, or variations to the name or date of birth?', 'radio', { choices: CHOICES.aliases, inline: true, required: true, twoThirds: true }),   // W140 2: a third and two-thirds under the names
     Q('client.aliasDetails', 'Details of known aliases, or variations to the name or date of birth', 'note', { show: function (A) { return has(A, 'client.aliases', 'yes'); } }),
     SEC('Background'),
     Q('client.address', 'Client’s address (if known)', 'note', { max: 500, guidance: { eg: 'e.g. "123 Main Street, Apt 4, Syracuse, NY 13202"' } }),   // W40 1 (CS58 2): both ways

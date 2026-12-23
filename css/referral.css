@@ -452,6 +452,7 @@ textarea.inbox:not(:placeholder-shown) + .inbox-hint { visibility: hidden; }
   .ruled .sec.grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .ruled .sec.grid > .qrow.gcell { grid-row: span 2; grid-template-rows: subgrid; grid-column: span 3; }
   .ruled .sec.grid > .qrow.gcell.third { grid-column: span 2; }
+  .ruled .sec.grid > .qrow.gcell.two3 { grid-column: span 4; }   /* beside a third, its edge under the first name's */
   .ruled .sec.grid > .qrow.gcell.right { border-left: 1px solid #c3c9d2; }
   .ruled .sec.grid > .qrow.gcell.wide { grid-column: 1 / -1; }
 }
@@ -494,7 +495,8 @@ textarea.inbox:not(:placeholder-shown) + .inbox-hint { visibility: hidden; }
    is (W137 3): MM / DD / YYYY typed where the format shows in grey, as a date box shows it, a slash between the parts;
    the part being typed tinted, the cell outlined while any part has the focus. The age line's year in the warning colour,
    underlined. */
-.gcell > .a > .dmy { flex: 1 1 auto; align-items: flex-start; margin: 0; padding: .45rem .75rem; min-height: 2.4rem; gap: 0; font-size: var(--fs-small); line-height: 1.5; }   /* the slashes at the typed size: the cell as tall as a box for words */
+.gcell > .a > .dmy { flex: 1 1 auto; align-items: center;   /* W140 2 (Dan: "doesn't look vertically centered"): in the middle of its cell, as the pills */
+   margin: 0; padding: .45rem .75rem; min-height: 2.4rem; gap: 0; font-size: var(--fs-small); line-height: 1.5; }   /* the slashes at the typed size: the cell as tall as a box for words */
 .gcell > .a > .dmy:focus-within { outline: 2px solid var(--navy); outline-offset: -2px; }
 .gcell .dmy-b { gap: 0; }
 .gcell .dmy-b > div { flex-direction: row; align-items: center; }

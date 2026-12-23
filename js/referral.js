@@ -354,7 +354,7 @@
     var t = q.type;
     var ans = t === 'radio' ? radioAnswer(q, id) : t === 'ticks' ? ticksAnswer(q, id) : t === 'check' ? checkAnswer(q, id) : t === 'charges' ? chargesAnswer(q, id) :
       t === 'dob' ? dobAnswer(id, dobPartsOf(S.dobParts[q.key], S.A[q.key]), { key: q.key, by: describedBy(q, id), ageCheck: q.ageCheck }) : control(q, id);
-    return qrow(id, qHead(q, id, ['radio', 'ticks', 'check', 'dob'].indexOf(t) === -1 ? id : null), ans, 'qt-' + t + (q.half ? ' half' : '') + (q.third ? ' third' : ''));   // its kind, for the grid (W137 3); half: a note that keeps to one column (CS298); third: three to a row (W140 2)
+    return qrow(id, qHead(q, id, ['radio', 'ticks', 'check', 'dob'].indexOf(t) === -1 ? id : null), ans, 'qt-' + t + (q.half ? ' half' : '') + (q.third ? ' third' : '') + (q.twoThirds ? ' two3' : ''));   // its kind, for the grid (W137 3); half: a note that keeps to one column (CS298); third, two3: a third and two-thirds of a row (W140 2)
   }
 
   // CS202 3 (24 November 2026; the owner's pick in the case-start chat, "but make the upper age 75"): a date of birth is
@@ -823,18 +823,24 @@
     Array.prototype.forEach.call(sec.querySelectorAll(':scope > .qrow:not(.para)'), function (r) { r.classList.add('gcell'); boxIn(r); });
     placeCells(sec);
   }
+  // A row is six columns: a cell takes three (two to a row), a third two, two-thirds four, a wide one all six. W140 2 (Dan,
+  // 22 December 2026: "I don't like having first, middle / last separated"; then the date of birth, fixed in width, "at 1/3rd
+  // / 2/3rd to align with rows above it"): the three names a row of their own, and under them a third beside two-thirds,
+  // their edge under the first name's. A cell that does not fit what is left of a row starts the next one; a cell left
+  // alone in its row runs across.
   function placeCells(sec) {   // also after a question comes or goes without the step being drawn again (CS298)
-    var open = null, trio = 0;
+    var row = [], used = 0;
+    function done() { if (row.length === 1) row[0].classList.add('wide'); row = []; used = 0; }
     Array.prototype.slice.call(sec.querySelectorAll(':scope > .qrow')).forEach(function (r) {
       var wide = r.classList.contains('para') || r.classList.contains('qt-long') || (r.classList.contains('qt-note') && !r.classList.contains('half')) || r.classList.contains('qt-charges') || !!r.querySelector('.sub-field');
+      var span = wide ? 6 : r.classList.contains('third') ? 2 : r.classList.contains('two3') ? 4 : 3;
       r.classList.remove('wide', 'right');
-      // W140 2 (Dan: "I don't like having first, middle / last separated"): the three names a row of their own
-      if (r.classList.contains('third')) { if (open) { open.classList.add('wide'); open = null; } if (trio % 3) r.classList.add('right'); trio++; return; }
-      trio = 0;
-      if (wide) { if (open) open.classList.add('wide'); open = null; r.classList.add('wide'); return; }
-      if (open) { r.classList.add('right'); open = null; } else open = r;
+      if (used + span > 6) done();
+      if (used) r.classList.add('right');
+      row.push(r); used += span;
+      if (used === 6) { if (wide) r.classList.add('wide'); done(); }
     });
-    if (open) open.classList.add('wide');
+    done();
   }
   // W137 3, the guidance inside the box (Dan's pick of 3): a box's guidance is laid over it, in grey italics a little in
   // from where typing starts, and goes once anything is typed. Never cut off: the box is as tall as its guidance (the box
@@ -1644,10 +1650,10 @@
       prow('p-first', 'First name', true, null, box('p-first', 'firstName', 100), 'third'),
       prow('p-mid', 'Middle name', false, null, box('p-mid', 'middleName', 100), 'third'),
       prow('p-last', 'Last name', true, null, box('p-last', 'lastName', 100), 'third'),
-      prow('p-dob', 'Date of birth', false, 'If known', dobAnswer('p-dob', dobPartsOf(a.dobParts, a.dob), { key: '#person', by: 'p-dob-g' })),
-      prow('p-addr', 'Address', false, 'If known', addr),   // CS302 (Dan, 15 December 2026)
-      prow('p-role', 'Their role', true, null, roleSelect('p-role', 'role', a.role)),
-      prow('p-rel', 'Relationship to the client', false, 'e.g. "former partner"; "brother"; "none"', box('p-rel', 'relationship', 200))];
+      prow('p-dob', 'Date of birth', false, 'If known', dobAnswer('p-dob', dobPartsOf(a.dobParts, a.dob), { key: '#person', by: 'p-dob-g' }), 'third'),
+      prow('p-addr', 'Address', false, 'If known', addr, 'two3'),   // CS302 (Dan, 15 December 2026)
+      prow('p-role', 'Their role', true, null, roleSelect('p-role', 'role', a.role), 'third'),   // W140 2: under the date, the edge kept
+      prow('p-rel', 'Relationship to the client', false, 'e.g. "former partner"; "brother"; "none"', box('p-rel', 'relationship', 200), 'two3')];
     var grid = h('div', { class: 'sec grid pp-grid' }, rows);
     gridify(grid);
     var title = change ? (a.kind === 'unnamed' ? 'Change: someone whose name you don’t know' : 'Change: ' + (personName(a) || 'this person')) : ADD_WORDS[a.kind];
