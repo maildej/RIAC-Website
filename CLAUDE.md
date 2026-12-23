@@ -1717,6 +1717,25 @@ every key and code the pages send.
   **Sent as `people[].address`**, null when blank, its line breaks kept; the worker takes it since 16 December 2026.
   Pictures `riac-handover\W\design\cs302\`; checks `tests\cs302-check.mjs` (134, 1360 to 320 px, the worker stood in
   for). **Live since 16 December 2026.** No real referral had carried one by then.
+- **57, Dan's notes on Send Us A New Case, with W141 4 and W142 3** (his five notes typed in another chat on 20 December
+  2026, parked as item 57; built overnight 21 to 22 December, his picks typed here on 22 December: "Yes, 4 and 3"). Points
+  1, 3 and 4 were built as he wrote them, with no mockup. **(3) Each section of a step is a table of its own**, ruled, with
+  1.5rem of white between sections; the sheet has no edge of its own. This changes W103 3's "one ruled sheet". **(1) A tick
+  list's answer cell has .8rem above and below its tiles.** **(4) Under an "Anything else" band the question's own line is
+  hidden**: the band and the box's guidance stay, and the question is still read out by a screen reader (`.sec.else`).
+  **W141 4** (point 2: "the helper text initially read like filled in data"): **what the attorney types is navy and
+  semibold**, in every box on the steps. A date box or a drop-down takes it only once it holds an answer (empty, they show
+  mm/dd/yyyy and "Choose one"; `has-v` on a date box). The grey italic guidance keeps W18 1's colour. Chosen over lighter
+  guidance ("2", below the reading standard) and upright guidance ("3"). **W142 3** (point 5: the screening question and its
+  line "seems haphazard"): **in a section that holds a tick list** (marked `has-ticks` from its whole list, so the column
+  does not move when a list opens under Yes), the line under each question starts where the question starts, no longer
+  indented (it was W137 3's indent). On a computer the question column is 16rem, so the questions wrap less. On a
+  narrower window the column shrinks with the sheet, reaching 13rem by a window of about 900 px. At 768 px a 16rem column
+  had put a third more of the tiles onto two lines. At full width two of family court's screening tiles take two lines.
+  Chosen over the line inside the answer cell above the tiles ("2", Dan's own idea, which would read like the guidance he
+  says looks like data). Keys, codes and what is sent are unchanged. Pictures `riac-handover\W\design\w57\` (mockups, before and after)
+  and `w141c\` (as built); checks `tests\w141-check.mjs` (109, 1360 to 320 px, the site served on 8791), with the form's
+  other checks passing. **Live since 22 December 2026.**
 - **All guidance is in italics** (the owner's instruction, 18 October 2026): every piece of grey
   guidance on the form, inside the boxes and out, the length notes, "Select any which apply" and
   the step hints included. Inside a box, the example and the instruction are then told apart by

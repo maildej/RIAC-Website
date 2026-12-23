@@ -224,6 +224,14 @@ textarea.inbox:not(:placeholder-shown) + .inbox-hint { visibility: hidden; }
 }
 /* W108 1 (the overnight review's W-Q10): the boxes' and tick boxes' edges #838d9b, 3.4 to 1 on white (#b4bcc7 was 1.9,
    #9aa4b0 2.5; the line for an edge is 3) */
+/* W141 4 (Dan, 22 December 2026; 57 point 2, his note of 20 December: "When I saw this the helper text initially read
+   like filled in data ... Darken the real text elswehere?"): what the attorney types is navy and semibold, so an answer
+   reads as entered and the grey italic guidance as guidance (which keeps its colour, W18 1). Every box on the steps: words,
+   names, numbers, email, phone, the searches, a date of birth's three boxes; a date box and a drop-down only once they hold
+   an answer (empty, they show mm/dd/yyyy and "Choose one"). A box's own placeholder stays regular. */
+.ref-q.ruled input[type="text"], .ref-q.ruled input[type="email"], .ref-q.ruled input[type="tel"], .ref-q.ruled input[type="search"],
+.ref-q.ruled textarea, .ref-q.ruled input[type="date"].has-v, .ref-q.ruled select:has(> option:checked:not([value=""])) { color: var(--navy); font-weight: 600; }
+.ref-q.ruled input::placeholder, .ref-q.ruled textarea::placeholder { font-weight: 400; }
 .ref-q.ruled input[type="date"] { max-width: 12rem; }
 .ref-q.ruled textarea { min-height: 0; }
 .ref-q.ruled textarea.l2 { min-height: calc(2lh + .6rem + 2px); }
@@ -425,6 +433,20 @@ textarea.inbox:not(:placeholder-shown) + .inbox-hint { visibility: hidden; }
   .ruled .qrow.qt-ticks:not(.para):not(.ro-row):not(.gcell) > .a > :last-child { margin-bottom: .8rem; }
 }
 .ruled .sec.else > .qrow > .q { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; padding: 0; border: 0; }
+/* W142 3 (Dan, 22 December 2026; 57 point 5, his note: "The formatting (including wrapping) between screening question
+   and helper text seems haphazard"): in a section that holds a tick list (js/referral.js marks it, from its whole list)
+   the line under each question starts where the question starts, with no indent, and on a computer the question column
+   is 16rem (13rem elsewhere, W137 3), so the questions wrap less. On a narrower window it narrows with the sheet, to
+   13rem by a sheet of 48rem (a window of about 900 px), so the tiles beside it keep their room (at 768 px a 16rem column
+   put a third more of them onto two lines) */
+.ruled .sec.has-ticks { --qcol: clamp(13rem, 26.7cqw, 16rem); }   /* cqw: of the sheet, the container (W137 3) */
+.ruled .sec.has-ticks > .qrow > .q > .g, .ruled .sec.has-ticks > .qrow > .q > .desc, .ruled .sec.has-ticks > .qrow > .q > .desc-list { padding-left: 0; }
+@media (min-width: 601px) {
+  .ruled .sec.has-ticks > .qrow { grid-template-columns: var(--qcol) minmax(0, 1fr); }
+  .ruled .sec.has-ticks > .qrow:not(.para):not(.ro-row):not(.gcell) { background: linear-gradient(90deg, #f3f4f7 calc(var(--qcol) - 1px), #e1e4e9 calc(var(--qcol) - 1px), #e1e4e9 var(--qcol), #fff var(--qcol)); }
+  .ruled .sec.has-ticks > .qrow.has-err:not(.para):not(.ro-row):not(.gcell) {
+    background: linear-gradient(90deg, #fbeeee calc(var(--qcol) - 1px), #e1e4e9 calc(var(--qcol) - 1px), #e1e4e9 var(--qcol), #fff var(--qcol)); }
+}
 @container (min-width: 42rem) {
   .ruled .sec.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ruled .sec.grid > .qrow.gcell { grid-row: span 2; grid-template-rows: subgrid; }

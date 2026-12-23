@@ -265,7 +265,7 @@
 
   function control(q, id) {
     var v = S.A[q.key], by = describedBy(q, id), max = limitOf(q);
-    if (q.type === 'date') return [h('input', { type: 'date', id: id, value: v || '', 'data-key': q.key, 'aria-describedby': by })];
+    if (q.type === 'date') return [h('input', { type: 'date', id: id, value: v || '', 'data-key': q.key, 'aria-describedby': by, class: v ? 'has-v' : null })];   // has-v: W141 4
     if (q.type === 'search') {
       var opts = q.list === 'offices' ? (LISTS ? LISTS.offices : []) : courtOptions();
       return [h('div', { class: 'srch' }, [lens(), h('input', { type: 'search', id: id, list: id + '-list', value: v || '', autocomplete: 'off', 'data-key': q.key, maxlength: '200', 'aria-describedby': by })]),
@@ -794,6 +794,10 @@
     Array.prototype.slice.call(sheet.children).forEach(function (x) {
       if (!x.querySelector('.qrow')) sheet.removeChild(x);
       else if (gridKind(x.qs) === 'grid') gridify(x);
+      // W142 3 (Dan, 22 December 2026): a section that holds a tick list has a wider question column, with the line
+      // under each question lined up with it (css/referral.css). Decided from the whole list, as gridKind, so the column
+      // does not move when a tick list opens under an answer
+      else if (flat(x.qs).some(function (q) { return q.type === 'ticks'; })) x.classList.add('has-ticks');
     });
     if (parent && sheet.firstChild) parent.appendChild(sheet);
     return sheet;
@@ -2504,6 +2508,7 @@
     if (t.dataset.dob) { dobInput(t.closest('.dmy')); return; }   // CS202 3
     if (t.dataset.key &&(t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && ['text', 'email', 'tel', 'search', 'date'].indexOf(t.type) !== -1))) {
       S.A[t.dataset.key] = t.value;
+      if (t.type === 'date') t.classList.toggle('has-v', !!t.value);   // W141 4: an empty date box shows mm/dd/yyyy, which must not look entered
       var n = document.getElementById(t.id + '-n');
       if (n) n.textContent = nearLimit(t.value.length, parseInt(t.getAttribute('maxlength'), 10) || 6000);
       if (t.dataset.key === 'outOfRegionNote') S.A.outOfRegionNote = t.value;
