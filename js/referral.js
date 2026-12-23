@@ -353,7 +353,7 @@
     var id = fid(q.key, q.alias);
     var t = q.type;
     var ans = t === 'radio' ? radioAnswer(q, id) : t === 'ticks' ? ticksAnswer(q, id) : t === 'check' ? checkAnswer(q, id) : t === 'charges' ? chargesAnswer(q, id) :
-      t === 'dob' ? dobAnswer(id, dobPartsOf(S.dobParts[q.key], S.A[q.key]), { key: q.key, by: describedBy(q, id), ageCheck: q.ageCheck }) : control(q, id);
+      t === 'dob' ? dobAnswer(id, dobPartsOf(S.dobParts[q.key], S.A[q.key]), { key: q.key, by: describedBy(q, id), ageCheck: q.ageCheck, approx: { key: q.key + 'Approximate', checked: S.A[q.key + 'Approximate'] === true } }) : control(q, id);
     return qrow(id, qHead(q, id, ['radio', 'ticks', 'check', 'dob'].indexOf(t) === -1 ? id : null), ans, 'qt-' + t + (q.half ? ' half' : '') + (q.third ? ' third' : '') + (q.twoThirds ? ' two3' : ''));   // its kind, for the grid (W137 3); half: a note that keeps to one column (CS298); third, two3: a third and two-thirds of a row (W140 2)
   }
 
@@ -402,7 +402,8 @@
   }
   // The three parts on one line, MM / DD / YYYY (W137 3 had the format to the left of three boxes, "MM/DD/YYYY:"; since
   // W140 2 it is in the parts themselves); Month / Day / Year are kept for screen readers, and the question names the
-  // group. opts: key (a question's key, or '#person' for step 7's form), by (the guidance's id), ageCheck.
+  // group. opts: key (a question's key, or '#person' for step 7's form), by (the guidance's id), ageCheck, approx (W143 2:
+  // the Approximate tick's { key } or { person }, and whether it is ticked).
   function dobAnswer(id, parts, opts) {
     var r = dobRead(parts), line = opts.ageCheck ? ageLine(r) : '';
     function box(part, label, max) {
@@ -415,9 +416,17 @@
           'data-dob': part, 'data-dobk': opts.key, 'aria-describedby': [opts.by, opts.ageCheck ? id + '-age' : null].filter(Boolean).join(' ') || null })]);
     }
     var out = [h('div', { class: 'dmy', role: 'group', id: id, 'aria-labelledby': id + '-l', 'data-age': opts.ageCheck ? '1' : null },
-      [h('span', { class: 'dmy-b' }, [box('m', 'Month', 2), box('d', 'Day', 2), box('y', 'Year', 4)])])];   // the parts kept together
+      [h('span', { class: 'dmy-b' }, [box('m', 'Month', 2), box('d', 'Day', 2), box('y', 'Year', 4)])].concat(opts.approx ? [approxTick(id, opts.approx)] : []))];   // the parts kept together
     if (opts.ageCheck) out.push(h('p', { class: 'dob-warn', id: id + '-age', 'aria-live': 'polite', text: line }));
     return out;
+  }
+  // W143 2 (Dan, 22 December 2026: "can we include the approximate signal like in the app"; then "Yes to all"): an
+  // Approximate tick beside a date of birth, beside the date on one line (under it where the cell is narrow). It is sent
+  // with the date (client.dobApproximate, people[].dobApproximate, contract draft 41) and sets RIAC's own approximate tick
+  // for that date of birth; without a date it means nothing and goes as false.
+  function approxTick(id, a) {
+    return h('label', { class: 'tick-under approx', for: id + '-approx' }, [h('input', { type: 'checkbox', id: id + '-approx', checked: !!a.checked,
+      'data-key': a.key || null, 'data-person': a.person || null }), 'Approximate']);
   }
   function dobInput(g) {   // something typed or pasted in the three boxes: digits only
     var parts = {}, k = g.querySelector('input').dataset.dobk;
@@ -1551,7 +1560,7 @@
   function personName(p) { return [p.firstName, p.middleName, p.lastName].map(function (x) { return String(x || '').trim(); }).filter(Boolean).join(' '); }   // W140 2: with the middle name
   // What is known of a person beside the name, on their line, in Review and send and in the copy: an address typed on
   // several lines runs on one; what is blank is not mentioned
-  function personBits(p) { return [roleLabel(p.role), p.relationship, p.dob ? 'born ' + fmtDate(p.dob) : '', (clean(p.address) || '').replace(/[\s,]*\n\s*/g, ', ')].filter(Boolean); }
+  function personBits(p) { return [roleLabel(p.role), p.relationship, p.dob ? 'born ' + fmtDate(p.dob) + (p.dobApproximate ? ' (approximate)' : '') : '', (clean(p.address) || '').replace(/[\s,]*\n\s*/g, ', ')].filter(Boolean); }
   function personDob(p) { return dobRead(dobPartsOf(p.dobParts, p.dob)); }   // CS202 3: the date checked as the client's, with no age line
   function personComplete(p) { return !!(p.firstName && p.firstName.trim() && p.lastName && p.lastName.trim() && p.role) && !personDob(p).err; }
   function personStarted(p) { return ['firstName', 'middleName', 'lastName', 'dob', 'address', 'role', 'relationship'].some(function (k) { return p[k] && String(p[k]).trim(); }) || dobTyped(p.dobParts); }
@@ -1571,7 +1580,7 @@
   function commitAdding() {   // the open form's person into the list: a new one at its foot, a changed one in its place
     var a = S.adding, list = a.kind === 'unnamed' ? S.unnamed : S.people;
     var p = a.kind === 'unnamed' ? { who: a.who.trim(), role: a.urole }
-      : { firstName: a.firstName.trim(), middleName: (a.middleName || '').trim(), lastName: a.lastName.trim(), dob: a.dob || null, address: (a.address || '').trim(), role: a.role, relationship: (a.relationship || '').trim() };
+      : { firstName: a.firstName.trim(), middleName: (a.middleName || '').trim(), lastName: a.lastName.trim(), dob: a.dob || null, dobApproximate: !!(a.dob && a.dobApproximate), address: (a.address || '').trim(), role: a.role, relationship: (a.relationship || '').trim() };
     if (typeof a.at === 'number' && list[a.at]) list[a.at] = p; else list.push(p);
     S.adding = {};
   }
@@ -1650,7 +1659,7 @@
       prow('p-first', 'First name', true, null, box('p-first', 'firstName', 100), 'third'),
       prow('p-mid', 'Middle name', false, null, box('p-mid', 'middleName', 100), 'third'),
       prow('p-last', 'Last name', true, null, box('p-last', 'lastName', 100), 'third'),
-      prow('p-dob', 'Date of birth', false, 'If known', dobAnswer('p-dob', dobPartsOf(a.dobParts, a.dob), { key: '#person', by: 'p-dob-g' }), 'third'),
+      prow('p-dob', 'Date of birth', false, 'If known', dobAnswer('p-dob', dobPartsOf(a.dobParts, a.dob), { key: '#person', by: 'p-dob-g', approx: { person: 'dobApproximate', checked: a.dobApproximate === true } }), 'third'),
       prow('p-addr', 'Address', false, 'If known', addr, 'two3'),   // CS302 (Dan, 15 December 2026)
       prow('p-role', 'Their role', true, null, roleSelect('p-role', 'role', a.role), 'third'),   // W140 2: under the date, the edge kept
       prow('p-rel', 'Relationship to the client', false, 'e.g. "former partner"; "brother"; "none"', box('p-rel', 'relationship', 200), 'two3')];
@@ -2028,7 +2037,7 @@
       family: !up && sections.family ? section('family') : null,
       removal: !up && sections.removal ? section('removal') : null,
       people: up ? [] : S.A.noOtherPeople === 'yes' ? S.people.map(function (p) {
-        return { firstName: p.firstName, middleName: clean(p.middleName), lastName: p.lastName, dob: p.dob || null, address: clean(p.address), role: p.role, relationship: clean(p.relationship) };
+        return { firstName: p.firstName, middleName: clean(p.middleName), lastName: p.lastName, dob: p.dob || null, dobApproximate: !!(p.dob && p.dobApproximate), address: clean(p.address), role: p.role, relationship: clean(p.relationship) };
       }) : [],
       peopleNote: !up && S.A.noOtherPeople === 'yes' ? clean(unnamedNote()) : null,   // W138 1a: one line each, "Co-defendant: …"
       noOtherPeople: up || S.A.noOtherPeople === 'yes' || !S.A.noOtherPeople ? null : S.A.noOtherPeople,
@@ -2036,6 +2045,7 @@
       rapSheetComplete: null, rapSheetMore: null,
       anythingElse: clean(S.A.anythingElse)
     };
+    r.client.dobApproximate = !!(r.client.dob && S.A['client.dobApproximate'] === true);   // W143 2: only with a date
     if (r.criminal && S.charges.length) r.criminal.charges = S.charges.map(chargeOut);   // W101 1a: only when chosen
     if (COMPLETE) {   // CS250 1 (contract draft 35): not asked of a completion, or "as RIAC has it"
       delete r.county; delete r.centre; delete r.outOfRegionReason; delete r.outOfRegionNote; delete r.attorney;
@@ -2158,7 +2168,7 @@
       return c + (q.unknownNote && v === 'unknown' && clean(S.A[q.key + 'UnknownWhy']) ? ': ' + S.A[q.key + 'UnknownWhy'].trim() : '');
     }
     if (q.type === 'check') return v === true ? 'Yes' : 'No';
-    if (q.type === 'date' || q.type === 'dob') return v ? fmtDate(v) : '—';
+    if (q.type === 'date' || q.type === 'dob') return v ? fmtDate(v) + (q.type === 'dob' && S.A[q.key + 'Approximate'] === true ? ' (approximate)' : '') : '—';   // W143 2
     return clean(v) || '—';
   }
   function rowsFor(list) {
@@ -2418,12 +2428,12 @@
   function workerErrors(fields) {
     var items = fields.map(function (f) {
       var pm = /^people\[(\d+)\]\.(\w+)$/.exec(String(f.key)), who = pm && S.people[+pm[1]];   // one person's answer: named
-      var k0 = String(f.key).replace(/^(completion|addition|referral)\./, '');   // CS250 1: the key as the form names it
+      var k0 = String(f.key).replace(/^(completion|addition|referral)\./, '').replace(/^client\.dobApproximate$/, 'client.dob');   // CS250 1: the key as the form names it; W143 2: the tick is the date's
       if (COMPLETE && /^message$/.test(k0)) k0 = 'complete.notMineWhy';   // "not my case": its reason
       f = { key: k0.replace(/\[\d+\].*$/, ''), problem: f.problem };   // one charge of several: the question itself
       var q = findQuestion(f.key) || (COMPLETE && /^complete\./.test(f.key) ? [D.COMPLETE.mine, D.COMPLETE.why].filter(function (x) { return x.key === f.key; })[0] : null);
       var lab = q ? (q.labelHtml ? plain(q.label) : q.label) : f.key;
-      if (who) lab += ', ' + personName(who) + (pm[2] === 'dob' ? ' (date of birth)' : pm[2] === 'address' ? ' (address)' : '');
+      if (who) lab += ', ' + personName(who) + (pm[2] === 'dob' || pm[2] === 'dobApproximate' ? ' (date of birth)' : pm[2] === 'address' ? ' (address)' : '');
       var id = fid(f.key);
       return h('li', null, [h('a', { href: '#' + id, class: 'err-link', on: { click: function (ev) {
         ev.preventDefault();
@@ -2529,7 +2539,7 @@
       if (t.dataset.key === 'outOfRegionNote') S.A.outOfRegionNote = t.value;
       if (t.dataset.key === 'case.urgentBy') whyByThen(t);
       save();
-    } else if (t.dataset.person) { S.adding[t.dataset.person] = t.value; save(); }
+    } else if (t.dataset.person) { S.adding[t.dataset.person] = t.type === 'checkbox' ? t.checked : t.value; save(); }   // W143 2: the person's Approximate tick
     else if (t.dataset.fnote) { var nf = docState(t.dataset.fkind).files.filter(function (x) { return x.id === t.dataset.fnote; })[0]; if (nf) { nf.note = t.value; save(); } }
     else if (t.dataset.docnote) { docState(t.dataset.docnote).note = t.value; save(); }
   });
