@@ -191,7 +191,7 @@
   var APPEAL = [
     SEC('The conviction and the advice'),
     Q('appeal.adviceBefore', 'Did the client receive formal immigration advice before disposition?', 'radio', { choices: CHOICES.adviceBefore, cols: 2,
-      desc: 'Choose "Unclear" if you asked and could not establish it — that is more useful to us than leaving this blank.' }),
+      desc: 'Choose "Unclear" if you asked and could not establish it.' }),
     Q('appeal.adviceDetails', 'Details of immigration advice received by client', 'long', {
       show: function (A) { return has(A, 'appeal.adviceBefore', 'yes-riac') || has(A, 'appeal.adviceBefore', 'yes-other'); },
       guidance: { eg: 'e.g. "Defense counsel told client at the plea that it could affect immigration; client did not ask"',
@@ -200,7 +200,6 @@
     Q('appeal.adviceDetails', 'Please provide any information relevant to whether your client received immigration advice before the disposition', 'long', {
       alias: true, show: function (A) { return has(A, 'appeal.adviceBefore', 'no') || has(A, 'appeal.adviceBefore', 'unclear'); } }),
     Q('appeal.disposition', 'Details of the disposition', 'long', { guidance: { eg: 'e.g. "Pled guilty to PL 120.00(1) Assault 3rd on May 4, 2026; sentenced to 3 years probation"' } }),
-    { type: 'para', desc: 'You can attach a copy of any immigration advice your client received, and any relevant transcripts (e.g. the plea colloquy), at step 8, Documents.' }
   ];
 
   var SECTIONS = {
@@ -210,7 +209,7 @@
     vop: [
       SEC('The underlying case'),
       Q('vop.underlyingAdvised', 'Did RIAC advise on the underlying criminal case?', 'radio', { choices: YNU, inline: true }),
-      Q('vop.underlyingCaseNumber', 'RIAC case number for the underlying case', 'short', { guidance: 'If you know it',
+      Q('vop.underlyingCaseNumber', 'RIAC case number for the underlying case', 'short', {
         show: function (A) { return has(A, 'vop.underlyingAdvised', 'yes'); } }),
       // W20: under No or Unknown, the owner's header over a notes box.
       Q('vop.underlyingAdvisedUnknownWhy', 'Please provide any information relevant to whether your client received immigration advice prior to the underlying conviction', 'note', {
@@ -272,7 +271,7 @@
     SEC('Your office'),
     Q('attorney.officeType', 'Your office type', 'radio', { choices: CHOICES.officeType, cols: 2, required: true }),
     GROUP('Attorney’s office / affiliation', [
-      Q('attorney.office', 'Attorney’s office / affiliation', 'search', { list: 'offices', guidance: 'Choose from the list, or type part of the name.', show: isOffice }),
+      Q('attorney.office', 'Attorney’s office / affiliation', 'search', { list: 'offices', show: isOffice }),
       Q('attorney.officeNotListed', 'Office not listed?', 'check', { show: function (A) { return ['public-defender', 'assigned-counsel'].indexOf(A['attorney.officeType']) !== -1; } }),
       Q('attorney.officeDetails', 'If your office was not listed, enter office details here', 'note', {
         show: function (A) { return (A['attorney.officeNotListed'] === true && ['public-defender', 'assigned-counsel'].indexOf(A['attorney.officeType']) !== -1) || ['none', 'non-profit'].indexOf(A['attorney.officeType']) !== -1; } })])
@@ -289,7 +288,7 @@
   function isRemoval(A) { return A['case.caseType'] === 'removal'; }
   var COURT = [
     SEC(function (A) { return isRemoval(A) ? 'Immigration court or USCIS' : 'The court'; }),
-    Q('case.urgentBy', 'Advice needed by', 'date', { guidance: 'If this case is urgent, the date you need advice by. Leave blank otherwise.', copy: 'Advice needed by' }),
+    Q('case.urgentBy', 'Advice needed by', 'date', { guidance: 'Only if the case is urgent.', copy: 'Advice needed by' }),
     // CS298 (Dan, 15 December 2026: "the attorney should be asked why they need the advisal by a particular date (and it
     // can be optional)"): its own cell beside the date, once a date is given; forgotten when the date is cleared
     Q('case.advisalNeededByWhy', 'Why is it needed by then?', 'note', { max: 500, half: true, copy: 'Why it is needed by then',
@@ -328,11 +327,11 @@
     Q('client.firstName', 'Client first name', 'name', { required: true, third: true }),
     Q('client.middleName', 'Client middle name', 'name', { third: true }),
     Q('client.lastName', 'Client last name', 'name', { required: true, third: true }),
-    Q('client.dob', 'Client DoB', 'dob', { desc: 'If unknown, please leave blank.', ageCheck: true, third: true }),   // CS202 3: Month / Day / Year, the age line
+    Q('client.dob', 'Client DoB', 'dob', { ageCheck: true, third: true }),   // CS202 3: Month / Day / Year, the age line
     Q('client.aliases', 'Any known aliases, or variations to the name or date of birth?', 'radio', { choices: CHOICES.aliases, inline: true, required: true, twoThirds: true }),   // W140 2: a third and two-thirds under the names
     Q('client.aliasDetails', 'Details of known aliases, or variations to the name or date of birth', 'note', { show: function (A) { return has(A, 'client.aliases', 'yes'); } }),
     SEC('Background'),
-    Q('client.address', 'Client’s address (if known)', 'note', { max: 500, guidance: { eg: 'e.g. "123 Main Street, Apt 4, Syracuse, NY 13202"' } }),   // W40 1 (CS58 2): both ways
+    Q('client.address', 'Client’s address (if known)', 'note', { max: 500 }),   // W40 1 (CS58 2): both ways
     Q('client.countryOfBirth', 'Client’s country of birth', 'short', { way: 'questions' }),
     Q('client.language', 'Client’s primary language', 'short', { way: 'questions' }),
     Q('client.english', 'Client’s level of English', 'radio', { choices: CHOICES.english, inline: true, way: 'questions' })
@@ -366,16 +365,16 @@
 
   // Documents (W28): names and descriptions from the paper criminal intake form.
   var DOCS = {
-    'completed-intake-form': { name: 'Completed RIAC intake form', desc: 'The intake form you filled in (the PDF)', sentBefore: false },
+    'completed-intake-form': { name: 'Completed RIAC intake form', desc: '', sentBefore: false },
     'rap-sheet': { name: 'Fingerprint RAP sheet', desc: 'Repository inquiries are generally insufficient', sentBefore: true },
     'charging-documents': { name: 'All accusatory instruments', desc: 'Must include supporting affidavits / police reports', sentBefore: true },
     'family-court-pleadings': { name: 'Family court pleadings', desc: 'The petitions and any orders', sentBefore: false },
     'probation-paperwork': { name: 'Violation of probation paperwork', desc: 'The declaration of delinquency, and the original sentence and conditions', sentBefore: false },
     'immigration-documents': { name: 'All immigration documents', desc: 'e.g. green card, work permit, USCIS receipt or passport visa', sentBefore: true },
-    'immigration-advice': { name: 'Immigration advice the client received', desc: 'A copy of any written advice', sentBefore: false },
+    'immigration-advice': { name: 'Immigration advice the client received', desc: '', sentBefore: false },
     transcripts: { name: 'Transcripts', desc: 'e.g. the plea colloquy', sentBefore: false },
     // W36: files the attorney names one by one (the worker's kind `other`); no Attach Now / To Follow choice
-    other: { name: 'Your documents', desc: 'Attach as many as you like, and say what each one is', sentBefore: false, named: true }
+    other: { name: 'Your documents', desc: '', sentBefore: false, named: true }
   };
   function docKinds(caseType, sendAs) {
     var k = [];

@@ -228,7 +228,7 @@
   function iceSym(small) { return h('span', { class: 'ice-sym' + (small ? ' sm' : ''), 'aria-hidden': 'true', html: ICE }); }
 
   function hintOf(q) {
-    if (q.list === 'courts') return COMPLETE ? 'Choose from the list, or type part of the name.' : 'The courts of ' + S.route.county + ' County: choose from the list, or type part of the name.';
+    if (q.list === 'courts') return null;   // W144 2: the list opens on a press, so it needs no words
     return q.guidance || q.help || null;
   }
   function courtOptions() {   // the county's courts; in a completion (CS250 1), those of every county of the referral's centre
@@ -1211,7 +1211,7 @@
   function countyBox(words) {
     var chosen = S.route.outside ? words.outside : S.route.county || '';
     var input = h('input', { type: 'search', id: 'f-county', autocomplete: 'off', value: chosen, role: 'combobox', 'aria-autocomplete': 'list', 'aria-expanded': 'false',
-      'aria-controls': 'f-county-m', 'aria-describedby': (caseType() === 'removal' ? 'f-county-d ' : '') + 'f-county-g' });
+      'aria-controls': 'f-county-m' });
     var chev = h('button', { type: 'button', class: 'chev', tabindex: '-1', 'aria-label': 'Show every county' });
     chev.innerHTML = CHEVRON;
     var sc = h('ul', { class: 'sc', role: 'presentation' });
@@ -1288,12 +1288,10 @@
 
   function drawCounty(q) {
     if (COMPLETE) { drawYourCase(q); return; }
-    heading(q, 'Case type and county', 'The kind of case, and the county that decides which regional center receives your referral.');
+    heading(q, 'Case type and county', null);   // W144 2: no line under the heading (D106 for the form)
     var sheet = drawList(D.STEPS.county, q);
     var words = countyWords();
     var head = [h('label', { class: 'lab', for: 'f-county', id: 'f-county-l' }, [words.label, '\u00a0', h('span', { class: 'req', 'aria-hidden': 'true', text: '*' })])];
-    if (caseType() === 'removal') head.push(h('span', { class: 'g', id: 'f-county-d', text: 'For removal defense or a USCIS application, your office location decides which regional center receives your referral.' }));
-    head.push(h('span', { class: 'g', id: 'f-county-g', text: 'Type part of its name, or open the whole list with the arrow.' }));
     var ans = [countyBox(words)];
     var sec = sheet.lastChild;
     var cc = countyCentre();
@@ -1493,7 +1491,7 @@
   }
 
   function drawAbout(q) {
-    heading(q, 'About you', 'So RIAC knows who is asking, and how to reach you.');
+    heading(q, 'About you', null);
     if (S.signIn && !S.signIn.open && signInComplete()) signInSummary(q); else drawList(D.STEPS.about, q);
     if (S.A['attorney.officeType'] === 'private') {   // W12 1: the form stops here
       var c = centreOf(receivingCentre());
@@ -1509,7 +1507,7 @@
   }
 
   function drawCourt(q) {
-    heading(q, 'Court and case', 'The court, and any immediate issues.');
+    heading(q, 'Court and case', null);
     if (COMPLETE) { /* CS250 1: a completion is answered here; documents still go at step 8 (CS, 30 Nov) */ }
     else if (S.sendAs === 'completed-form') {   // W13 2
       q.appendChild(h('div', { class: 'upload-on' }, ['You are sending a completed RIAC intake form. Next you give the client’s name, then upload the form at step 8, with any other documents. ',
@@ -1529,7 +1527,7 @@
   }
 
   function drawImmigration(q) {
-    heading(q, 'Immigration', 'Provide as much detail as possible. If your client does not know the answer, please say so.');
+    heading(q, 'Immigration', null);
     drawList(D.STEPS.immigration, q);
     q.appendChild(actions());
   }
@@ -1537,7 +1535,7 @@
   function drawCaseType(q) {
     var t = caseTypeInfo();
     if (!t) { heading(q, 'Case details', 'Choose the case type at step 1 first.'); q.appendChild(actions({ noNext: true })); return; }
-    heading(q, t.heading, t.code === 'removal' ? null : 'The questions for ' + (t.code === 'appeal' ? 'an appeal' : t.code === 'post-conviction' ? 'post-conviction relief' : t.code === 'family' ? 'family court or a divorce' : 'a ' + t.heading.toLowerCase()) + ', the case type chosen at step 1.');
+    heading(q, t.heading, null);
     drawList(D.SECTIONS[t.code] || [], q);
     q.appendChild(actions());
   }
@@ -1681,7 +1679,7 @@
   }
 
   function drawPeople(q) {
-    heading(q, 'Other people', 'Anyone else named in this case.');
+    heading(q, 'Other people', null);
     var sheet = drawList([{ key: 'noOtherPeople', label: 'Is anyone else involved in this case?', type: 'radio', inline: true, required: true,
       choices: D.CHOICES.others, desc: 'Co-defendants, complainants or victims, witnesses, family members, or anyone else named.' }], q);
     if (S.A.noOtherPeople === 'yes') {
@@ -1705,13 +1703,13 @@
   }
 
   function drawDocuments(q) {
-    heading(q, 'Documents', 'For each document, attach it now or say where it is. Files go only to the center.');
+    heading(q, 'Documents', null);
     var bc = h('div', { class: 'bot-check' + (COMPLETE ? ' none' : ''), id: 'bot-check' });
     q.appendChild(bc);
     var lim = S.batch && batchValid() ? S.batch : null;
     q.appendChild(h('p', { class: 'limits', id: 'limits' }, lim ? limitsText(lim) : [COMPLETE ? 'The file limits show here in a moment…' : 'Checking that you are not a robot, then the file limits show here…']));
     if (modeOf(receivingCentre()) === 'email') {
-      q.appendChild(h('p', { class: 'desc', text: 'This center receives referrals by email, so the files travel inside the email. Larger files can be sent to the center directly after Send.' }));
+      q.appendChild(h('p', { class: 'desc', text: 'Larger files can be sent to the center directly after Send.' }));
     }
     D.docKinds(caseType(), S.sendAs).forEach(function (kind) { q.appendChild(docBox(kind)); });
     var rap = docState('rap-sheet'), more = [];
@@ -1751,7 +1749,7 @@
     if (st.status === 'attached') {
       var input = h('input', { type: 'file', multiple: true, class: 'visually-hidden', id: id + '-file', 'data-file': kind,
         accept: '.pdf,.docx,.jpg,.jpeg,.png,.heic,application/pdf,image/jpeg,image/png,image/heic' });
-      var drop = h('div', { class: 'drop' }, [h('label', { class: 'btn btn-step', for: id + '-file', text: 'Choose Files' }), input, h('span', { class: 'drop-note', text: 'or drop them here' })]);
+      var drop = h('div', { class: 'drop' }, [h('label', { class: 'btn btn-step', for: id + '-file', text: 'Choose Files' }), input]);
       drop.addEventListener('dragover', function (e) { e.preventDefault(); drop.classList.add('over'); });
       drop.addEventListener('dragleave', function () { drop.classList.remove('over'); });
       drop.addEventListener('drop', function (e) { e.preventDefault(); drop.classList.remove('over'); addFiles(kind, e.dataTransfer.files); });
@@ -1763,7 +1761,7 @@
       var ta = nf.querySelector('textarea'); ta.removeAttribute('data-key'); ta.setAttribute('data-docnote', kind); ta.value = st.note || '';
       body.appendChild(nf);
     }
-    return h('div', { class: 'sq-box', id: id + '-w' }, [h('div', { class: 'sq-head' }, [h('span', { class: 'nm' }, [info.name, h('span', { class: 'ds', text: info.desc })])]), body]);
+    return h('div', { class: 'sq-box', id: id + '-w' }, [h('div', { class: 'sq-head' }, [h('span', { class: 'nm' }, [info.name, info.desc ? h('span', { class: 'ds', text: info.desc }) : null])]), body]);
   }
 
   function fileRow(kind, f) {
@@ -2237,10 +2235,10 @@
     var rc = receivingCentre();
     sheet.appendChild(h('h2', { class: 'copy-title', text: COMPLETE ? D.COMPLETE.copyTitle.replace('{ref}', C.ref) + ', to ' + centreOf(rc).name
       : (opts.sent && opts.sent.delivery === 'email' ? 'Referral emailed to ' : 'Referral to ') + centreOf(rc).name }));
-    sheet.appendChild(h('p', { class: 'copy-sub', text: opts.sent
+    // W144 2: before Send, no line here (the pinned "Not sent yet" bar says to read the answers, W134 1)
+    if (opts.sent || opts.daily) sheet.appendChild(h('p', { class: 'copy-sub', text: opts.sent
       ? 'Sent ' + fmtWhen(opts.sent.sentAt) + '.' + (opts.sent.receiptTo ? ' A receipt went to ' + opts.sent.receiptTo + '.' : '')
-      : opts.daily ? 'Your answers, to print or save and send with the intake form.'
-      : 'Please read every answer. Change any section before you send; this is also the copy you will keep.' }));
+      : 'Your answers, to print or save and send with the intake form.' }));
     copySections().forEach(function (s) {
       var h3 = h('h3', null, [h('span', { text: s[0] })]);
       if (!opts.sent && !opts.daily) h3.appendChild(h('button', { type: 'button', class: 'link-btn', 'aria-label': 'Change ' + s[0], on: { click: function () { jumpTo(s[2]); } } }, ['Change']));
