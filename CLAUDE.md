@@ -1736,6 +1736,31 @@ every key and code the pages send.
   says looks like data). Keys, codes and what is sent are unchanged. Pictures `riac-handover\W\design\w57\` (mockups, before and after)
   and `w141c\` (as built); checks `tests\w141-check.mjs` (109, 1360 to 320 px, the site served on 8791), with the form's
   other checks passing. **Live since 22 December 2026.**
+- **W140 2, with Dan's changes, redrawn as W140c** (22 December 2026; CH241, found by Dan on the live form: step 4 asked
+  "Client middle & last names" in one box). Dan's notes on W140 2 were three. He wanted "grid style throughout", without
+  "first, middle / last separated". He wanted "the internal box" removed from grid-style cells, as in the app. And with
+  three name boxes the helper text "designed for two name boxes" was not needed. On W140c: "the dob helper text doesn't
+  look vertically centered"; the date of birth "could be at 1/3rd / 2/3rd to align with rows above it". Then "Yes to all".
+  **The middle name has a box of its own and is not required**: "Client first name", "Client middle name" and
+  "Client last name", and at step 7 "First name", "Middle name" and "Last name". The last name is required, and the
+  first-name guidance is gone. This reverses W19's "Client middle & last names". **On a computer the three names share a
+  row.** A grid row is now six columns: a cell takes three (two to a row), a third takes two (the names), two-thirds take
+  four. Under the names, the date of birth is a third, under the first name, beside two-thirds: the aliases at step 4, the
+  address at step 7. Step 7's role and relationship rows follow the same split. A cell left alone in its row runs across
+  (`placeCells`). On a phone each cell is full width, so the names sit one under another. **Step 7's small forms are grids**
+  (W137 3's cells: the question in a pale strip, a box's guidance inside it), both by name and name not known. The form's
+  title is on white. **No box inside a grid cell:** a date of birth is typed where "MM / DD / YYYY" shows in grey, as a
+  date box shows it. It has a slash between the parts, centred in its cell. The part being typed is tinted, and the cell is
+  outlined while it has the focus. The age line's year is underlined in the warning colour. "MM/DD/YYYY:" no longer stands
+  to the left (W137 3), and Month / Day / Year are still read out by a screen reader. The role drop-down fills its cell.
+  **Sent as `client.middleName` and `people[].middleName`** (contract draft 40, live on the worker since 22 December,
+  7:28 AM), null when blank. A completion sends no client name. A person's line, Review and send and the copy read the
+  name with the middle name; a draft from before keeps its words in the last name's box. Pictures
+  `riac-handover\W\design\w140b\`, `w140c\`; checks `tests\w140-check.mjs` (194, 1360 to 320 px, the worker stood in for).
+  `cs202-check`, `cs302-check` and `w137-check` were updated for it. **Live since 22 December 2026.**
+  **W143 2, yes** (the same day; Dan: "can we include the approximate signal like in the app"). An Approximate tick will
+  sit beside each date of birth, sent with the date, so the base's own approximate ticks for a date of birth are set from
+  the referral. It waits for the worker's keys (RW) and the base's side (RR).
 - **All guidance is in italics** (the owner's instruction, 18 October 2026): every piece of grey
   guidance on the form, inside the boxes and out, the length notes, "Select any which apply" and
   the step hints included. Inside a box, the example and the instruction are then told apart by
