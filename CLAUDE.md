@@ -1792,6 +1792,16 @@ every key and code the pages send.
   lines: `riac-handover\W\design\w144\`. Checks: the form's whole set, with a stand-in worker; `w90-check`,
   `w106-check`, `w107-check` and `cs202-check` now accept the form with or without the lines. **Live since 23 December
   2026.**
+- **W139 3, Dan's version** (23 December 2026). Dan, 21 December: "what should be shown on the list for the attorney
+  portal needs to emphasize FINGERPRINT rap sheet, rather than repository inquiry". Shown capitals, he asked "Can we try
+  bold & underlined lowercase?", then picked "Your version (3)". **In the RAP sheet's name, "Fingerprint" is bold and
+  underlined**, on Send RIAC a message and on the form's Documents step. On the form the name is already bold, so there
+  the underline is what marks it. The words are unchanged ("Fingerprint RAP sheet"), and the copy, the list after a
+  message is sent, and what a screen reader hears keep them plain. `DOCS['rap-sheet'].em` names the word; `docName()` in
+  `js/referral.js` and `js/portal.js` draws it as `<strong class="nm-em">` (`css/referral.css`). Chosen over the name
+  as it was ("1") and "FINGERPRINT RAP sheet" in capitals ("2"). Pictures `riac-handover\W\design\w139b\`. Checks:
+  every-step (108), `w80`, `w45-portal`, `w137`, `w127`, `w109`, `w128`, `w59c`, `cs250-review`. **Live since 23
+  December 2026.**
 - **All guidance is in italics** (the owner's instruction, 18 October 2026): every piece of grey
   guidance on the form, inside the boxes and out, the length notes, "Select any which apply" and
   the step hints included. Inside a box, the example and the instruction are then told apart by
