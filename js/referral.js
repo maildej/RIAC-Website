@@ -95,6 +95,10 @@
 
   // ---------- Small DOM helpers (user text always goes in as text, never as HTML) ------------------------------
 
+  function docName(info) {   // W139 3: the word a document's name stresses (em), bold and underlined
+    if (!info.em || info.name.indexOf(info.em) !== 0) return [info.name];
+    return [h('strong', { class: 'nm-em', text: info.em }), info.name.slice(info.em.length)];
+  }
   function h(tag, attrs, kids) {
     var el = document.createElement(tag);
     if (attrs) Object.keys(attrs).forEach(function (k) {
@@ -1761,7 +1765,7 @@
       var ta = nf.querySelector('textarea'); ta.removeAttribute('data-key'); ta.setAttribute('data-docnote', kind); ta.value = st.note || '';
       body.appendChild(nf);
     }
-    return h('div', { class: 'sq-box', id: id + '-w' }, [h('div', { class: 'sq-head' }, [h('span', { class: 'nm' }, [info.name, info.desc ? h('span', { class: 'ds', text: info.desc }) : null])]), body]);
+    return h('div', { class: 'sq-box', id: id + '-w' }, [h('div', { class: 'sq-head' }, [h('span', { class: 'nm' }, docName(info).concat([info.desc ? h('span', { class: 'ds', text: info.desc }) : null]))]), body]);
   }
 
   function fileRow(kind, f) {

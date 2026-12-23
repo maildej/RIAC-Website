@@ -47,6 +47,10 @@
     (kids || []).forEach(function (c) { if (c !== null && c !== undefined && c !== false) el.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
     return el;
   }
+  function docName(info) {   // W139 3: the word a document's name stresses (em), bold and underlined
+    if (!info.em || info.name.indexOf(info.em) !== 0) return [info.name];
+    return [h('strong', { class: 'nm-em', text: info.em }), info.name.slice(info.em.length)];
+  }
   function symbol(name) {   // one of the site's symbols (images/symbols.svg), for the eye only
     var NS = 'http://www.w3.org/2000/svg';
     var svg = document.createElementNS(NS, 'svg'), use = document.createElementNS(NS, 'use');
@@ -740,7 +744,7 @@
     var input = h('input', { type: 'file', multiple: true, class: 'visually-hidden', id: id + '-file', accept: '.pdf,.docx,.jpg,.jpeg,.png,.heic,application/pdf,image/jpeg,image/png,image/heic' });
     input.addEventListener('change', function () { addFiles(kind, input.files); input.value = ''; });
     var right = h('div', { id: id + '-files' }, [kind === 'other' ? null : docState(r, kind)]);
-    return h('div', { class: 'add-doc', id: id }, [h('span', { class: 'nm', text: info.name }), right, h('label', { class: 'btn btn-plain', for: id + '-file', text: 'Choose Files' }), input]);
+    return h('div', { class: 'add-doc', id: id }, [h('span', { class: 'nm' }, docName(info)), right, h('label', { class: 'btn btn-plain', for: id + '-file', text: 'Choose Files' }), input]);
   }
   // W109 1 (the overnight review's W-Q08): each Something else file has its own "What is it?", as the form's Your
   // Documents (W36), since each becomes that document's description at RIAC

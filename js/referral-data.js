@@ -366,7 +366,7 @@
   // Documents (W28): names and descriptions from the paper criminal intake form.
   var DOCS = {
     'completed-intake-form': { name: 'Completed RIAC intake form', desc: '', sentBefore: false },
-    'rap-sheet': { name: 'Fingerprint RAP sheet', desc: 'Repository inquiries are generally insufficient', sentBefore: true },
+    'rap-sheet': { name: 'Fingerprint RAP sheet', em: 'Fingerprint', desc: 'Repository inquiries are generally insufficient', sentBefore: true },
     'charging-documents': { name: 'All accusatory instruments', desc: 'Must include supporting affidavits / police reports', sentBefore: true },
     'family-court-pleadings': { name: 'Family court pleadings', desc: 'The petitions and any orders', sentBefore: false },
     'probation-paperwork': { name: 'Violation of probation paperwork', desc: 'The declaration of delinquency, and the original sentence and conditions', sentBefore: false },
