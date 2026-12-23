@@ -1758,9 +1758,16 @@ every key and code the pages send.
   name with the middle name; a draft from before keeps its words in the last name's box. Pictures
   `riac-handover\W\design\w140b\`, `w140c\`; checks `tests\w140-check.mjs` (194, 1360 to 320 px, the worker stood in for).
   `cs202-check`, `cs302-check` and `w137-check` were updated for it. **Live since 22 December 2026.**
-  **W143 2, yes** (the same day; Dan: "can we include the approximate signal like in the app"). An Approximate tick will
-  sit beside each date of birth, sent with the date, so the base's own approximate ticks for a date of birth are set from
-  the referral. It waits for the worker's keys (RW) and the base's side (RR).
+  **W143 2, yes** (the same day; Dan: "can we include the approximate signal like in the app", then "Yes to all"). **An
+  "Approximate" tick sits beside each date of birth**, the client's and each named person's, inside the date's group. At
+  full width it is on the date's line; where the cell is narrow it goes under the date. That is a third of the row from
+  about 900 to 1100 px, and on a phone. **Sent with the date as `client.dobApproximate` and `people[].dobApproximate`**
+  (contract draft 41, on the live worker since 22 December, 10:00 PM). It is true only when there is a date, since the
+  worker refuses a tick without one. RIAC's base sets its own approximate tick for that date of birth from it (RR's 65.),
+  so a guessed date no longer arrives looking firm. Review and send, the copy and a person's line read "(approximate)"
+  after the date. A refusal of the tick is named as the date of birth's. It is sent on a referral, a completed form and
+  a completion. Pictures `riac-handover\W\design\w143c\`; check `tests\w143-check.mjs` (86, the worker stood in for), with
+  `w137-check`, `w140-check`, `cs202-check` and `cs302-check` updated for it. **Live since 22 December 2026.**
 - **All guidance is in italics** (the owner's instruction, 18 October 2026): every piece of grey
   guidance on the form, inside the boxes and out, the length notes, "Select any which apply" and
   the step hints included. Inside a box, the example and the instruction are then told apart by
