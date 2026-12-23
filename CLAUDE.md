@@ -1696,7 +1696,7 @@ every key and code the pages send.
   then where the receipt went (W86 1). **Kept:** the limits on files, the 20
   minutes a sent file takes to show, the junk-folder line. **The 15 minutes the link and the code last** is now said
   only on the "This sign-in link cannot be used" card and in "Asked for a sign-in email in the last 15 minutes?". The form's
-  trial band was cut to match (7342bca); the form's own guidance has not been swept. **Live since 15 December 2026**
+  trial band was cut to match (7342bca); the form's own guidance was swept later, by W144 2 (below). **Live since 15 December 2026**
   (`main` 7342bca; checked on nyriac.com: the five changed files served as published, the portal's sign-in and the form
   drawing; no signed-in page checked there).
 - **CS298, "Why is it needed by then?"** (the owner, 15 December 2026, in another chat: "I think the attorney should be
@@ -1768,6 +1768,30 @@ every key and code the pages send.
   after the date. A refusal of the tick is named as the date of birth's. It is sent on a referral, a completed form and
   a completion. Pictures `riac-handover\W\design\w143c\`; check `tests\w143-check.mjs` (86, the worker stood in for), with
   `w137-check`, `w140-check`, `cs202-check` and `cs302-check` updated for it. **Live since 22 December 2026.**
+- **W144 2, D106 for the form** (23 December 2026; drawn overnight under the dispatcher's D119, from Dan's "no helper
+  text" of 14 December and his rule that helper text is the last resort; Dan: "Remove it (2)"): **the form's grey lines
+  that explain a box, a button or an empty answer, or say again what a heading says, are struck**, as the portal's
+  were. **Gone:** the line under every step's heading except Your client's ("Their name as it appears on their
+  documents, if you know it." stays). The county's "Type part of its name, or open the whole list with the arrow." goes.
+  So does the removal county's "For removal defense or a USCIS application, your office location decides …" (W90 2's;
+  the question already says "County where your office is"). Also gone: the office's and the court's "… choose from the
+  list, or type part of the name." (W107 3's); the date of birth's "If unknown, please leave blank."; the client's
+  address example (W40 1's); the probation step's "If you know it"; the appeal's closing pointer to step 8 (W22's); and
+  Documents' "or drop them here" (dropping still works). The descriptions of the completed intake form, the immigration
+  advice and Your documents go too (W34's, W36's), since they said their names again. Review and send's "Please read
+  every answer …" over the copy goes; the pinned "Not sent yet" bar (W134 1) says it. **Shortened:** Advice needed by
+  reads *Only if the case is urgent.* The appeal's reads *Choose "Unclear" if you asked and could not establish it.* (W22's
+  second half gone). An emailed center's Documents line reads *Larger files can be sent to the center directly after
+  Send.* **Kept, on purpose:** ICE involvement's "Choose Yes if …"; every "Anything else" line (`ELSE_G`, note 57's
+  point 4); the immigration status line with its C08 code, "estimate" and the A number; the case-type step's examples
+  and instructions in the boxes; the children list (W25); "Select any which apply"; Other people's "Co-defendants,
+  complainants …" and CS302's "If known"; the file limits; and the RAP sheet's and accusatory instruments' lines (the
+  paper form's). Complete This Referral's own lines are unchanged. **Do not put the struck words back.** The entries
+  above that quote them (W13 2, W22, W34, W36, W40 1, W90 2, W106 1, W107 3, W115) are left as written, so read them
+  with this one. What is sent is unchanged. Chosen over keeping them ("1"). Mockup and the list of the form's 49 grey
+  lines: `riac-handover\W\design\w144\`. Checks: the form's whole set, with a stand-in worker; `w90-check`,
+  `w106-check`, `w107-check` and `cs202-check` now accept the form with or without the lines. **Live since 23 December
+  2026.**
 - **All guidance is in italics** (the owner's instruction, 18 October 2026): every piece of grey
   guidance on the form, inside the boxes and out, the length notes, "Select any which apply" and
   the step hints included. Inside a box, the example and the instruction are then told apart by
