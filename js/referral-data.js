@@ -323,8 +323,11 @@
 
   var CLIENT = [
     SEC('Identity'),
-    Q('client.firstName', 'Client first name', 'name', { required: true, guidance: 'First name only. If in doubt, put a name in the next box.' }),
-    Q('client.lastName', 'Client middle & last names', 'name', { required: true }),   // W19
+    // W140 2 (Dan, 22 December 2026, with CH241): the middle name in a box of its own, not required; the three side by side
+    // on a computer (third), with no guidance (it was written for two boxes). W19's "Client middle & last names" before
+    Q('client.firstName', 'Client first name', 'name', { required: true, third: true }),
+    Q('client.middleName', 'Client middle name', 'name', { third: true }),
+    Q('client.lastName', 'Client last name', 'name', { required: true, third: true }),
     Q('client.dob', 'Client DoB', 'dob', { desc: 'If unknown, please leave blank.', ageCheck: true }),   // CS202 3: Month / Day / Year, the age line
     Q('client.aliases', 'Any known aliases, or variations to the name or date of birth?', 'radio', { choices: CHOICES.aliases, inline: true, required: true }),
     Q('client.aliasDetails', 'Details of known aliases, or variations to the name or date of birth', 'note', { show: function (A) { return has(A, 'client.aliases', 'yes'); } }),

@@ -169,7 +169,7 @@
 
   function visible(q) {
     if (q.way && q.way !== S.sendAs) return false;
-    if (COMPLETE && (q.key === 'client.firstName' || q.key === 'client.lastName')) return false;   // CS250 1: as RIAC has it
+    if (COMPLETE && /^client\.(first|middle|last)Name$/.test(q.key)) return false;   // CS250 1: as RIAC has it
     if (q.show && !q.show(S.A, { county: COMPLETE ? receivingCentre() : S.route.outside ? null : S.route.county })) return false;
     return true;
   }
@@ -354,7 +354,7 @@
     var t = q.type;
     var ans = t === 'radio' ? radioAnswer(q, id) : t === 'ticks' ? ticksAnswer(q, id) : t === 'check' ? checkAnswer(q, id) : t === 'charges' ? chargesAnswer(q, id) :
       t === 'dob' ? dobAnswer(id, dobPartsOf(S.dobParts[q.key], S.A[q.key]), { key: q.key, by: describedBy(q, id), ageCheck: q.ageCheck }) : control(q, id);
-    return qrow(id, qHead(q, id, ['radio', 'ticks', 'check', 'dob'].indexOf(t) === -1 ? id : null), ans, 'qt-' + t + (q.half ? ' half' : ''));   // its kind, for the grid (W137 3); half: a note that keeps to one column (CS298)
+    return qrow(id, qHead(q, id, ['radio', 'ticks', 'check', 'dob'].indexOf(t) === -1 ? id : null), ans, 'qt-' + t + (q.half ? ' half' : '') + (q.third ? ' third' : ''));   // its kind, for the grid (W137 3); half: a note that keeps to one column (CS298); third: three to a row (W140 2)
   }
 
   // CS202 3 (24 November 2026; the owner's pick in the case-start chat, "but make the upper age 75"): a date of birth is
@@ -400,19 +400,22 @@
   function ageLine(r) {
     return r.iso && (r.age <= DOB_YOUNG || r.age > DOB_OLD) ? '⚠ This makes your client ' + r.age + (r.age === 1 ? ' year' : ' years') + ' old: check the year' : '';
   }
-  // The three boxes on one line after "MM/DD/YYYY:" (W137 3, Dan: the format to the left, not Month / Day / Year over
-  // them; those words are kept for screen readers); the question names the group. opts: key (a question's key, or
-  // '#person' for step 7's form), by (the guidance's id), ageCheck.
+  // The three parts on one line, MM / DD / YYYY (W137 3 had the format to the left of three boxes, "MM/DD/YYYY:"; since
+  // W140 2 it is in the parts themselves); Month / Day / Year are kept for screen readers, and the question names the
+  // group. opts: key (a question's key, or '#person' for step 7's form), by (the guidance's id), ageCheck.
   function dobAnswer(id, parts, opts) {
     var r = dobRead(parts), line = opts.ageCheck ? ageLine(r) : '';
     function box(part, label, max) {
       var bid = id + '-' + label.toLowerCase();   // -month, -day, -year (the question's description is already -d)
+      // W140 2 (Dan: no box inside a grid cell): the three parts have no boxes of their own, the format in grey where each
+      // part is typed (MM, DD, YYYY), as a date box shows it, with a slash between
       return h('div', { class: 'dmy-' + part }, [h('label', { class: 'visually-hidden', for: bid, text: label }),
         h('input', { type: 'text', inputmode: 'numeric', id: bid, maxlength: String(max), value: parts[part] || '', autocomplete: 'off', class: part === 'y' && line ? 'warn' : null,
+          placeholder: { m: 'MM', d: 'DD', y: 'YYYY' }[part],
           'data-dob': part, 'data-dobk': opts.key, 'aria-describedby': [opts.by, opts.ageCheck ? id + '-age' : null].filter(Boolean).join(' ') || null })]);
     }
     var out = [h('div', { class: 'dmy', role: 'group', id: id, 'aria-labelledby': id + '-l', 'data-age': opts.ageCheck ? '1' : null },
-      [h('span', { class: 'dmy-fmt', 'aria-hidden': 'true', text: 'MM/DD/YYYY:' }), h('span', { class: 'dmy-b' }, [box('m', 'Month', 2), box('d', 'Day', 2), box('y', 'Year', 4)])])];   // the boxes kept together
+      [h('span', { class: 'dmy-b' }, [box('m', 'Month', 2), box('d', 'Day', 2), box('y', 'Year', 4)])])];   // the parts kept together
     if (opts.ageCheck) out.push(h('p', { class: 'dob-warn', id: id + '-age', 'aria-live': 'polite', text: line }));
     return out;
   }
@@ -821,10 +824,13 @@
     placeCells(sec);
   }
   function placeCells(sec) {   // also after a question comes or goes without the step being drawn again (CS298)
-    var open = null;
+    var open = null, trio = 0;
     Array.prototype.slice.call(sec.querySelectorAll(':scope > .qrow')).forEach(function (r) {
       var wide = r.classList.contains('para') || r.classList.contains('qt-long') || (r.classList.contains('qt-note') && !r.classList.contains('half')) || r.classList.contains('qt-charges') || !!r.querySelector('.sub-field');
       r.classList.remove('wide', 'right');
+      // W140 2 (Dan: "I don't like having first, middle / last separated"): the three names a row of their own
+      if (r.classList.contains('third')) { if (open) { open.classList.add('wide'); open = null; } if (trio % 3) r.classList.add('right'); trio++; return; }
+      trio = 0;
       if (wide) { if (open) open.classList.add('wide'); open = null; r.classList.add('wide'); return; }
       if (open) { r.classList.add('right'); open = null; } else open = r;
     });
@@ -1536,13 +1542,13 @@
   function roleLabel(code) { return (D.CHOICES.roles.filter(function (r) { return r.code === code; })[0] || {}).label || ''; }
   function unnamedLine(u) { var r = roleLabel(u.role); return (r ? r + ': ' : '') + String(u.who || '').trim(); }
   function unnamedNote(list) { return (list || S.unnamed).map(unnamedLine).filter(function (x) { return x.trim(); }).join('\n'); }
-  function personName(p) { return (p.firstName + ' ' + p.lastName).trim(); }
+  function personName(p) { return [p.firstName, p.middleName, p.lastName].map(function (x) { return String(x || '').trim(); }).filter(Boolean).join(' '); }   // W140 2: with the middle name
   // What is known of a person beside the name, on their line, in Review and send and in the copy: an address typed on
   // several lines runs on one; what is blank is not mentioned
   function personBits(p) { return [roleLabel(p.role), p.relationship, p.dob ? 'born ' + fmtDate(p.dob) : '', (clean(p.address) || '').replace(/[\s,]*\n\s*/g, ', ')].filter(Boolean); }
   function personDob(p) { return dobRead(dobPartsOf(p.dobParts, p.dob)); }   // CS202 3: the date checked as the client's, with no age line
   function personComplete(p) { return !!(p.firstName && p.firstName.trim() && p.lastName && p.lastName.trim() && p.role) && !personDob(p).err; }
-  function personStarted(p) { return ['firstName', 'lastName', 'dob', 'address', 'role', 'relationship'].some(function (k) { return p[k] && String(p[k]).trim(); }) || dobTyped(p.dobParts); }
+  function personStarted(p) { return ['firstName', 'middleName', 'lastName', 'dob', 'address', 'role', 'relationship'].some(function (k) { return p[k] && String(p[k]).trim(); }) || dobTyped(p.dobParts); }
   function unnamedErrors(a) {
     var e = [];
     if (!clean(a.who)) e.push({ id: 'p-who', empty: true, text: 'who they are' });
@@ -1559,7 +1565,7 @@
   function commitAdding() {   // the open form's person into the list: a new one at its foot, a changed one in its place
     var a = S.adding, list = a.kind === 'unnamed' ? S.unnamed : S.people;
     var p = a.kind === 'unnamed' ? { who: a.who.trim(), role: a.urole }
-      : { firstName: a.firstName.trim(), lastName: a.lastName.trim(), dob: a.dob || null, address: (a.address || '').trim(), role: a.role, relationship: (a.relationship || '').trim() };
+      : { firstName: a.firstName.trim(), middleName: (a.middleName || '').trim(), lastName: a.lastName.trim(), dob: a.dob || null, address: (a.address || '').trim(), role: a.role, relationship: (a.relationship || '').trim() };
     if (typeof a.at === 'number' && list[a.at]) list[a.at] = p; else list.push(p);
     S.adding = {};
   }
@@ -1615,16 +1621,16 @@
     return h('select', { id: id, class: 'role', 'data-person': prop }, [h('option', { value: '', text: 'Choose one' })].concat(
       D.CHOICES.roles.map(function (r) { return h('option', { value: r.code, text: r.label, selected: val === r.code }); })));
   }
-  // A row of the small form; ctrl is a box, or a list of parts (the date's). inside: the guidance in the box (W137 3).
-  function prow(id, label, req, guidance, ctrl, inside) {
+  // A cell of the small form; ctrl is a box, or a list of parts (the date's); cls 'third' for the three names. W140 2 (Dan,
+  // 22 December 2026: the form in "grid style throughout", no box inside a cell): the small form is a grid as the steps'
+  // sections are (W137 3), each question a cell, its question in the pale strip and a box's guidance inside the box.
+  function prow(id, label, req, guidance, ctrl, cls) {
     var one = !Array.isArray(ctrl);
     var head = [h(one ? 'label' : 'span', { class: 'lab', for: one ? id : null, id: id + '-l' }, req ? [label, '\u00a0', h('span', { class: 'req', 'aria-hidden': 'true', text: '*' })] : [label])];
     var g = guidance ? h('span', { class: 'g', id: id + '-g', text: guidance }) : null;
     if (g && one) ctrl.setAttribute('aria-describedby', id + '-g');
-    if (g && !inside) head.push(g);
-    var row = qrow(id, head, one ? [ctrl] : ctrl);
-    if (one && ctrl.tagName !== 'SELECT') inBox(ctrl, inside ? g : null, 'bd');
-    return row;
+    if (g) head.push(g);   // gridify moves a box's guidance into the box; a date's stays in the strip
+    return qrow(id, head, one ? [ctrl] : ctrl, cls);
   }
   function addForm() {
     var a = S.adding, change = typeof a.at === 'number', rows;
@@ -1632,24 +1638,27 @@
     var addr = h('textarea', { id: 'p-addr', rows: '1', maxlength: '500', autocomplete: 'off', 'data-person': 'address' });   // one line tall, growing as it is typed
     addr.value = a.address || '';
     if (a.kind === 'unnamed') rows = [
-      prow('p-who', 'Who are they?', true, 'e.g. "two unidentified co-defendants"; "the complainant’s mother"', box('p-who', 'who', 200), true),
+      prow('p-who', 'Who are they?', true, 'e.g. "two unidentified co-defendants"; "the complainant’s mother"', box('p-who', 'who', 200)),
       prow('p-urole', 'Their role', true, null, roleSelect('p-urole', 'urole', a.urole))];
-    else rows = [
-      prow('p-first', 'First name', true, 'First name only. If in doubt, put a name in the next box.', box('p-first', 'firstName', 100), true),
-      prow('p-last', 'Middle & last names', true, null, box('p-last', 'lastName', 100)),
+    else rows = [   // W140 2: the middle name a box of its own, not required (people[].middleName, CH241)
+      prow('p-first', 'First name', true, null, box('p-first', 'firstName', 100), 'third'),
+      prow('p-mid', 'Middle name', false, null, box('p-mid', 'middleName', 100), 'third'),
+      prow('p-last', 'Last name', true, null, box('p-last', 'lastName', 100), 'third'),
       prow('p-dob', 'Date of birth', false, 'If known', dobAnswer('p-dob', dobPartsOf(a.dobParts, a.dob), { key: '#person', by: 'p-dob-g' })),
-      prow('p-addr', 'Address', false, 'If known', addr, true),   // CS302 (Dan, 15 December 2026)
+      prow('p-addr', 'Address', false, 'If known', addr),   // CS302 (Dan, 15 December 2026)
       prow('p-role', 'Their role', true, null, roleSelect('p-role', 'role', a.role)),
-      prow('p-rel', 'Relationship to the client', false, 'e.g. "former partner"; "brother"; "none"', box('p-rel', 'relationship', 200), true)];
-    var title = change ? (a.kind === 'unnamed' ? 'Change: someone whose name you don’t know' : 'Change: ' + (personName({ firstName: a.firstName || '', lastName: a.lastName || '' }) || 'this person')) : ADD_WORDS[a.kind];
-    return h('div', { class: 'pp-form', id: 'p-form', role: 'group', 'aria-labelledby': 'p-form-h' }, [h('h4', { id: 'p-form-h', text: title })].concat(rows, [
+      prow('p-rel', 'Relationship to the client', false, 'e.g. "former partner"; "brother"; "none"', box('p-rel', 'relationship', 200))];
+    var grid = h('div', { class: 'sec grid pp-grid' }, rows);
+    gridify(grid);
+    var title = change ? (a.kind === 'unnamed' ? 'Change: someone whose name you don’t know' : 'Change: ' + (personName(a) || 'this person')) : ADD_WORDS[a.kind];
+    return h('div', { class: 'pp-form', id: 'p-form', role: 'group', 'aria-labelledby': 'p-form-h' }, [h('h4', { id: 'p-form-h', text: title }), grid].concat([
       h('div', { class: 'pp-acts' }, [h('button', { type: 'button', class: 'btn btn-step', id: 'p-cancel', on: { click: cancelAdd } }, ['Cancel']),
         h('button', { type: 'button', class: 'btn btn-step', id: 'p-add-this', on: { click: addThisPerson } }, [change ? 'Save Changes' : 'Add This Person'])])]));
   }
   function personErrors(p) {
     var e = [];
     if (!p.firstName || !p.firstName.trim()) e.push({ id: 'p-first', empty: true, text: 'first name' });
-    if (!p.lastName || !p.lastName.trim()) e.push({ id: 'p-last', empty: true, text: 'middle and last names' });
+    if (!p.lastName || !p.lastName.trim()) e.push({ id: 'p-last', empty: true, text: 'last name' });
     if (!p.role) e.push({ id: 'p-role', empty: true, text: 'role' });
     var dr = personDob(p);
     if (dr.err) e.push({ id: 'p-dob', text: dr.err });
@@ -1939,7 +1948,7 @@
   var KEYS = {
     attorney: ['firstName', 'lastName', 'email', 'phone', 'officeType', 'office', 'officeNotListed', 'officeDetails', 'privateDetails'],
     case: ['caseType', 'urgentBy', 'advisalNeededByWhy', 'sendAs'],
-    client: ['firstName', 'lastName', 'dob', 'aliases', 'aliasDetails', 'address', 'countryOfBirth', 'english', 'language', 'entryStatus', 'entryDate', 'currentStatus',
+    client: ['firstName', 'middleName', 'lastName', 'dob', 'aliases', 'aliasDetails', 'address', 'countryOfBirth', 'english', 'language', 'entryStatus', 'entryDate', 'currentStatus',
       'currentStatusDate', 'aNumber', 'pendingApplications', 'screeningClient', 'screeningClientUnknownWhy', 'screeningIce', 'screeningIceUnknownWhy',
       'screeningImmigration', 'screeningImmigrationUnknownWhy', 'immigrationAttorney', 'familyAny', 'familyAnyUnknownWhy', 'family', 'familyUnknownWhy', 'details'],
     court: ['name', 'notListed', 'notListedDetails', 'docket', 'nextDate', 'iceInvolvement', 'iceInvolvementUnknown', 'protectionOrder', 'protectionOrderUnknownWhy', 'protectionOrders',
@@ -2013,7 +2022,7 @@
       family: !up && sections.family ? section('family') : null,
       removal: !up && sections.removal ? section('removal') : null,
       people: up ? [] : S.A.noOtherPeople === 'yes' ? S.people.map(function (p) {
-        return { firstName: p.firstName, lastName: p.lastName, dob: p.dob || null, address: clean(p.address), role: p.role, relationship: clean(p.relationship) };
+        return { firstName: p.firstName, middleName: clean(p.middleName), lastName: p.lastName, dob: p.dob || null, address: clean(p.address), role: p.role, relationship: clean(p.relationship) };
       }) : [],
       peopleNote: !up && S.A.noOtherPeople === 'yes' ? clean(unnamedNote()) : null,   // W138 1a: one line each, "Co-defendant: …"
       noOtherPeople: up || S.A.noOtherPeople === 'yes' || !S.A.noOtherPeople ? null : S.A.noOtherPeople,
@@ -2024,7 +2033,7 @@
     if (r.criminal && S.charges.length) r.criminal.charges = S.charges.map(chargeOut);   // W101 1a: only when chosen
     if (COMPLETE) {   // CS250 1 (contract draft 35): not asked of a completion, or "as RIAC has it"
       delete r.county; delete r.centre; delete r.outOfRegionReason; delete r.outOfRegionNote; delete r.attorney;
-      delete r.client.firstName; delete r.client.lastName;
+      delete r.client.firstName; delete r.client.middleName; delete r.client.lastName;
       // CS (30 Nov): the court, docket and next court date go only when changed from what the list filled in, and are left
       // out otherwise ("as RIAC has it"), so an untouched one never reads as a difference once RIAC corrects the case
       var hd = S.held;
@@ -2408,7 +2417,7 @@
       f = { key: k0.replace(/\[\d+\].*$/, ''), problem: f.problem };   // one charge of several: the question itself
       var q = findQuestion(f.key) || (COMPLETE && /^complete\./.test(f.key) ? [D.COMPLETE.mine, D.COMPLETE.why].filter(function (x) { return x.key === f.key; })[0] : null);
       var lab = q ? (q.labelHtml ? plain(q.label) : q.label) : f.key;
-      if (who) lab += ', ' + (who.firstName + ' ' + who.lastName).trim() + (pm[2] === 'dob' ? ' (date of birth)' : pm[2] === 'address' ? ' (address)' : '');
+      if (who) lab += ', ' + personName(who) + (pm[2] === 'dob' ? ' (date of birth)' : pm[2] === 'address' ? ' (address)' : '');
       var id = fid(f.key);
       return h('li', null, [h('a', { href: '#' + id, class: 'err-link', on: { click: function (ev) {
         ev.preventDefault();

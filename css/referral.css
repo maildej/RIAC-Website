@@ -448,8 +448,10 @@ textarea.inbox:not(:placeholder-shown) + .inbox-hint { visibility: hidden; }
     background: linear-gradient(90deg, #fbeeee calc(var(--qcol) - 1px), #e1e4e9 calc(var(--qcol) - 1px), #e1e4e9 var(--qcol), #fff var(--qcol)); }
 }
 @container (min-width: 42rem) {
-  .ruled .sec.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ruled .sec.grid > .qrow.gcell { grid-row: span 2; grid-template-rows: subgrid; }
+  /* six columns, a cell taking three (two to a row), and the three names two each (W140 2: a row of their own) */
+  .ruled .sec.grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .ruled .sec.grid > .qrow.gcell { grid-row: span 2; grid-template-rows: subgrid; grid-column: span 3; }
+  .ruled .sec.grid > .qrow.gcell.third { grid-column: span 2; }
   .ruled .sec.grid > .qrow.gcell.right { border-left: 1px solid #c3c9d2; }
   .ruled .sec.grid > .qrow.gcell.wide { grid-column: 1 / -1; }
 }
@@ -484,10 +486,32 @@ textarea.inbox:not(:placeholder-shown) + .inbox-hint { visibility: hidden; }
 .ref-q.ruled .gcell > .a > input[type="date"]:focus { outline: 2px solid var(--navy); outline-offset: -2px; }
 .ref-q.ruled .gcell.has-err > .a > input[type="date"] { box-shadow: inset 0 0 0 2px var(--bad); }
 /* Choices in a cell (Dan: never touching its top or edges): centred in the cell, with room round them */
-.gcell > .a:has(> .seg), .gcell > .a:has(> .dmy) { justify-content: center; }
+.gcell > .a:has(> .seg) { justify-content: center; }
 .gcell > .a > .seg { width: calc(100% - 1.5rem); max-width: 22rem; margin: .55rem auto; }
 .gcell > .a > .seg.long { max-width: 32rem; }
-.gcell > .a > .dmy { margin: .5rem .75rem; }
+/* W140 2 (Dan, 22 December 2026: "In the app we have tried to remove the internal box from grid-style cells. We should
+   do that on the portal too"): a date of birth in a cell has no boxes of its own. The cell is the box, as a box for words
+   is (W137 3): MM / DD / YYYY typed where the format shows in grey, as a date box shows it, a slash between the parts;
+   the part being typed tinted, the cell outlined while any part has the focus. The age line's year in the warning colour,
+   underlined. */
+.gcell > .a > .dmy { flex: 1 1 auto; align-items: flex-start; margin: 0; padding: .45rem .75rem; min-height: 2.4rem; gap: 0; font-size: var(--fs-small); line-height: 1.5; }   /* the slashes at the typed size: the cell as tall as a box for words */
+.gcell > .a > .dmy:focus-within { outline: 2px solid var(--navy); outline-offset: -2px; }
+.gcell .dmy-b { gap: 0; }
+.gcell .dmy-b > div { flex-direction: row; align-items: center; }
+.gcell .dmy-m, .gcell .dmy-d { width: auto; }
+.gcell .dmy-y { width: auto; }
+.gcell .dmy-m::after, .gcell .dmy-d::after { content: "/"; color: var(--help); padding: 0 .3rem; }
+.ref-q.ruled .gcell .dmy input { border: 0; border-radius: 3px; box-shadow: none; background: transparent; padding: 0 .1rem; line-height: 1.5; outline: 0; }
+.ref-q.ruled .gcell .dmy-m input, .ref-q.ruled .gcell .dmy-d input { width: 2.3em; }
+.ref-q.ruled .gcell .dmy-y input { width: 3.3em; }
+.ref-q.ruled .gcell .dmy input:focus { background: #edf2f8; }
+.ref-q.ruled .gcell .dmy input.warn { border: 0; color: var(--warn); box-shadow: inset 0 -2px 0 var(--warn); }
+.ref-q.ruled .gcell.has-err .dmy input { border: 0; box-shadow: none; }
+.gcell.has-err > .a > .dmy { box-shadow: inset 0 0 0 2px var(--bad); }
+/* the role, a drop-down: it fills its cell too, with no box of its own */
+.ref-q.ruled .gcell > .a > select { border: 0; border-radius: 0; width: 100%; min-height: 2.4rem; padding: .45rem .75rem; background-color: #fff; }
+.ref-q.ruled .gcell > .a > select:focus { outline: 2px solid var(--navy); outline-offset: -2px; }
+.ref-q.ruled .gcell.has-err > .a > select { box-shadow: inset 0 0 0 2px var(--bad); }
 .gcell > .a > .dob-warn:not(:empty) { margin: -.15rem .75rem .5rem; }
 .gcell > .a > .near-limit, .gcell > .a > .field-err, .gcell > .a > .auto { margin: .1rem .75rem .45rem; }
 /* The court from its list, and the charges' search: the box fills the cell too, its guidance inside it */
@@ -529,12 +553,12 @@ textarea.inbox:not(:placeholder-shown) + .inbox-hint { visibility: hidden; }
 .pp-add .btn { width: 100%; min-height: 2.3rem; display: inline-flex; align-items: center; justify-content: center; white-space: normal; text-align: center; padding: .3rem .8rem; }
 .pp-add.has-err .btn { border-color: var(--bad); box-shadow: 0 0 0 1px var(--bad); }
 .pp-form { border: 1px solid #c3c9d2; border-radius: 8px; overflow: hidden; }
-.pp-form h4 { margin: 0; padding: .35rem .75rem; background: #edf2f8; border-bottom: 1px solid #dde4ec; font-family: var(--sans); font-size: var(--fs-small); font-weight: 600; color: var(--navy); }
+.pp-form h4 { margin: 0; padding: .35rem .75rem; background: #fff; font-family: var(--sans); font-size: var(--fs-small); font-weight: 600; color: var(--navy); }   /* W140 2: white, so the cells' pale strips under it read as questions */
 .pp-form .qrow + .qrow { border-top-width: 1px; }
 .pp-form select.role { width: 100%; }
 /* CS302: the address is one line tall and grows as it is typed; a browser that cannot grow it shows two lines and scrolls */
 @supports not (field-sizing: content) { .ref-q.ruled .pp-form textarea { height: calc(2lh + .6rem); overflow: auto; } }
-.pp-acts { display: flex; justify-content: flex-end; gap: .5rem; padding: .5rem .75rem; border-top: 1px solid #e1e4e9; }
+.pp-acts { display: flex; justify-content: flex-end; gap: .5rem; padding: .5rem .75rem; border-top: 1px solid #c3c9d2; }
 .pp-acts .btn { min-width: 9rem; height: 2.2rem; display: inline-flex; align-items: center; justify-content: center; padding: 0 1rem; }
 @media (max-width: 600px) {
   .pp-body { padding: .55rem .6rem .65rem; }
