@@ -1826,6 +1826,20 @@ every key and code the pages send.
   closed for now shows the worker's own words**, the message kept in its box. Pictures
   `riac-handover\W\design\draft43c\`; checks `tests\draft43-check.mjs` (49, the worker stood in for). **Live since 24
   December 2026**, ahead of the worker's half.
+- **Contract draft 45, the last two ways to a second copy** (24 December 2026; the worker chat's answer to this chat's two
+  gaps; a fault, so no mockup, and no new words): **an upload whose Send was never answered is no longer renewed by the
+  page's clock.** The draft marks it (`batch.unanswered`, set as Send goes, so a reload part-way through remembers it);
+  Send, or a file added, goes to the old upload first, however late. The worker answers "used" with `alreadySent` (for 24
+  hours from the send, now for a file too): **the card after Send shows**, a file added later listed in the copy as not
+  sent. "Expired": nothing had arrived, and the page makes a new upload and sends as new. A plain refusal (4xx, not 429) of
+  an upload's only Send is an answer, so the clock counts again; no answer, a 429 or a 5xx is not. Another center chosen
+  since is another referral, so a new upload. While a Send is out, a file refused waits for Send's own answer. **"Not my
+  case"** made a new upload at every press, so a changed reason could go twice: it keeps its unanswered one now
+  (`notMine.uploadId`). **Send RIAC a message** never used a clock; a file added there now shows the card too, or on
+  "expired" goes with the others into a new upload (it had said only "Did not upload."). Pictures
+  `riac-handover\W\design\draft45c\`; checks `tests\draft45-check.mjs` (61, the worker stood in for; `ONLY=` and `TIMES=`
+  repeat one case). **Built and checked 24 December 2026, not yet published** (branch `claude/unanswered-send`). It can go
+  ahead of the worker's half: until then today's worker answers as before.
 - **All guidance is in italics** (the owner's instruction, 18 October 2026): every piece of grey
   guidance on the form, inside the boxes and out, the length notes, "Select any which apply" and
   the step hints included. Inside a box, the example and the instruction are then told apart by
