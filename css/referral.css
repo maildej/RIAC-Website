@@ -1070,6 +1070,7 @@ mark { background: #fff3a8; color: inherit; padding: 0 .05em; }
   .ref-table td.rcv { padding-top: 0; }
   .ref-table .nums { margin-bottom: .3rem; }
   .ref-table .act { text-align: left; }
+  .ref-table .act:empty { display: none; } /* CS311 3: a closed line with nothing to send */
   .ref-table .act .btn { width: 100%; justify-content: center; }
 }
 .empty-note { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: .9rem 1rem; font-size: var(--fs-small); color: var(--muted); }

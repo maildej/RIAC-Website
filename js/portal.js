@@ -367,6 +367,10 @@
     if (info) parts.push(info + ' ' + W.info[info === 1 ? 0 : 1]);
     return parts.length ? h('span', { class: 'owed', text: W.lead + parts.join(', ') }) : null;
   }
+  // CS311 3 (Dan, 24 December 2026): an attorney who sent a referral and has since been replaced keeps one closed line,
+  // "Closed: attorney changed", with nothing to send from it: the worker says so with canMessage false (absent or true,
+  // as any other line)
+  function canMessage(r) { return r.canMessage !== false; }
   // CS254 2b (Dan, 1 December 2026): where RIAC wants the referral completed, "Complete This Referral" (navy) under Send a
   // message, the main step last (Dan's principle 18); once answers are sent, a grey "Update Your Answers" under it, one
   // size with it, and "Answers sent Nov 29" small under both. Either opens the form for the referral,
@@ -471,9 +475,9 @@
       var received = h('td', { class: 'rcv' }, [h('div', { class: 'rcv-wide' }, [h('div', { text: fmtDay(r.receivedOn) }),
         r.closedOn ? h('div', { class: 'sub', text: 'Closed ' + fmtDay(r.closedOn) }) : null]), dates]);
       var court = h('td', null, [h('div', null, [marked(r.court, term)]), h('div', { class: 'sub' }, [marked(r.docket, term)])]);
-      tb.appendChild(h('tr', null, [client, received, court, h('td', null, [statusPill(r), owedLine(r)]),
+      tb.appendChild(h('tr', { 'data-ref': r.reference }, [client, received, court, h('td', null, [statusPill(r), owedLine(r)]),
         // W97 1 (the owner: "a grey button with a symbol just saying send a message"); a screen reader hears whose
-        h('td', { class: 'act' }, [h('a', { class: 'btn btn-msg', href: 'add.html#' + encodeURIComponent(r.reference),
+        h('td', { class: 'act' }, !canMessage(r) ? null : [h('a', { class: 'btn btn-msg', href: 'add.html#' + encodeURIComponent(r.reference),
           'aria-label': 'Send a message about ' + (r.clientName || r.reference) }, [symbol('i-message'), 'Send a message'])].concat(completeLink(r)))]));
     });
     return h('table', { class: 'ref-table' }, [head ? h('thead', null, [headRow(head)]) : null, tb]);
@@ -490,10 +494,11 @@
       refNow = false;
       if (ref) {   // W131: signed in with a place kept: the referral opens as a step after Your Referrals
         dropRef();
+        var it = (r.body.referrals || []).filter(function (x) { return x && x.reference === ref; })[0];
+        if (it && !canMessage(it)) { drawList(r.body, ref); return; }   // CS311 3: nothing to open, so the list, at its line
         try { sessionStorage.setItem(OPENING_KEY, ref); } catch (e) { /* the page then gives the usual message if not found */ }
         leaving = true;
         // CS250 1 (contract draft 35): a referral whose completion RIAC wants, or has had, opens Complete This Referral
-        var it = (r.body.referrals || []).filter(function (x) { return x && x.reference === ref; })[0];
         location.assign(it && (it.completion === 'wanted' || it.completion === 'sent') ? '../complete.html#' + encodeURIComponent(ref) : 'add.html#' + encodeURIComponent(ref));
         return;
       }
@@ -501,7 +506,7 @@
     });
   }
 
-  function drawList(data) {
+  function drawList(data, at) {   // at: a closed line that an emailed link asked for (CS311 3)
     clear();
     var me = data.me || {};
     // Each row's attorney is named for office staff signing in for an attorney, which is not built yet: until then the
@@ -536,7 +541,7 @@
     // instead, W99 1), then five buttons of one size, All and the four groups, each with its count (of the matches while
     // searching). Sorted by Status, All shows the four groups as their own headings, Closed folded; any other sort shows
     // one list, each status on its row.
-    var view = keptView();
+    var view = at ? { show: 'all', sort: 'status' } : keptView();
     var search = h('input', { type: 'search', id: 'ref-search', 'aria-label': 'Search your referrals by name, court, referral reference or docket number' });
     // The owner's wording; on a phone it does not fit the box, so a shorter form there, and shorter again on the smallest.
     var mq = function (q) { return window.matchMedia ? window.matchMedia(q) : { matches: false }; };
@@ -585,7 +590,7 @@
           var rows = inGroup(hits, g[0]).sort(SORT_BY.newest);
           if (!rows.length) return;
           var total = inGroup(all, g[0]).length;
-          area.appendChild(h('details', { class: 'ref-group ' + g[0], open: g[0] !== 'closed' || !!term }, [h('summary', null, [g[1] + ' ',
+          area.appendChild(h('details', { class: 'ref-group ' + g[0], open: g[0] !== 'closed' || !!term || rows.some(function (r) { return r.reference === at; }) }, [h('summary', null, [g[1] + ' ',
             h('span', { text: term ? '(' + rows.length + ' of ' + total + ' match' + (rows.length === 1 ? 'es' : '') + ')' : '(' + rows.length + ')' })]),
             table(rows, term, staff, !area.childNodes.length && hd)]));
         });
@@ -598,6 +603,7 @@
     sortSel.addEventListener('change', function () { view.sort = sortSel.value; keepView(view); draw(); });
     search.addEventListener('input', draw);
     draw();
+    if (at) [].forEach.call(area.querySelectorAll('tr[data-ref]'), function (tr) { if (tr.getAttribute('data-ref') === at) tr.scrollIntoView({ block: 'center' }); });
   }
 
   function signOut() {
@@ -657,11 +663,12 @@
     app.appendChild(h('p', { class: 'under-card', text: 'Loading…' }));
     api('GET', '/v1/portal/referrals').then(function (r) {
       if (r.status === 401) { location.replace('./'); return; }
-      var found = r.status === 200 && (r.body.referrals || []).filter(function (x) { return x.reference === ref; })[0];
+      var row = r.status === 200 && (r.body.referrals || []).filter(function (x) { return x.reference === ref; })[0];
+      var found = row && canMessage(row) ? row : null;   // CS311 3: a closed line has no page of its own
       clear();
       app.appendChild(h('a', { class: 'back-link', href: './', text: '‹ Back To Your Referrals' }));
       // W131: from a link, the same message whether the referral has not reached the portal yet or is not this address's
-      if (!found && opening && opening === ref && r.status === 200) { app.appendChild(h('div', { class: 'empty-note' }, withRef(D.REF_LINK.notYet, ref))); return; }
+      if (!row && opening && opening === ref && r.status === 200) { app.appendChild(h('div', { class: 'empty-note' }, withRef(D.REF_LINK.notYet, ref))); return; }
       if (!found) { app.appendChild(h('div', { class: 'empty-note', text: 'This referral is not in your list.' })); return; }
       drawAdd(found);
       api('POST', '/v1/uploads', {}).then(function (b) {
