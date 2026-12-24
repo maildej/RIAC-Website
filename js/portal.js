@@ -862,7 +862,8 @@
       return;
     }
     if (!A.batch) { err.appendChild(h('div', { class: 'err-summary', text: 'Messages and files cannot be sent just now. Please try again in a few minutes.' })); return; }
-    A.key = A.key || uuid();
+    var what = JSON.stringify([about, message, docs]);   // the same message keeps its key, so a retry never sends twice; a changed one needs its own
+    if (!A.key || A.keyFor !== what) { A.key = uuid(); A.keyFor = what; }
     A.sending = true;
     var btn = document.getElementById('add-send'); btn.disabled = true; btn.textContent = 'Sending…';
     api('POST', '/v1/portal/referrals/' + encodeURIComponent(r.reference) + '/additions', { uploadId: A.batch.uploadId, addition: { about: about, message: message || null, documents: docs } }, { 'Idempotency-Key': A.key })
@@ -872,6 +873,9 @@
         btn.disabled = false; btn.textContent = 'Send To RIAC';
         if (res.status === 401) { location.replace('./'); return; }
         if (res.status === 400 && (res.body.fields || []).some(function (f) { return f.key === 'addition.message' && f.problem === 'required'; })) { wordsNeeded(); return; }
+        // Contract draft 43: the batch is "used" because the first Send arrived, its answer lost; nothing is sent again
+        var was = res.status === 400 && (res.body.fields || []).some(function (f) { return f.key === 'uploadId'; }) ? res.body.alreadySent : null;
+        if (was && was.sentAt) { added(r, { receivedAt: was.sentAt, already: true }, message, docs, about); return; }
         // The upload batch lasts an hour (W-Q02): past it, a new one with the same sign-in, any files sent into it again,
         // and the message sent again under a new key (the old key went with the old batch); once a minute at most
         if (res.status === 400 && (res.body.fields || []).some(function (f) { return f.key === 'uploadId' && (f.problem === 'expired' || f.problem === 'used'); })
@@ -891,6 +895,7 @@
         }
         var t = res.status === 404 ? 'This referral is not one you can add to.' : res.status === 0
           ? 'It may not have been sent: the connection failed. Press Send To RIAC again.'
+          : res.status === 503 && typeof res.body.message === 'string' && res.body.message && res.body.message.length < 300 ? res.body.message   // a center closed for now (draft 43): the worker's words
           : 'It could not be sent just now. Please try again in a few minutes.';
         err.appendChild(h('div', { class: 'err-summary', text: t }));
       });
@@ -914,8 +919,9 @@
     });
     app.appendChild(h('div', { class: 'add-card' }, [h('h2', null, [h('span', { class: 'tick', 'aria-hidden': 'true', text: '✓' }), 'Sent to RIAC']),
       h('div', { class: 'inner' }, [which(r), h('p', { text: 'Received ' + fmtWhen(body.receivedAt) + '.' }),
+        body.already ? h('p', { class: 'sent-note already', text: D.ALREADY_SENT.note }) : null,
         receipt(body),
-        h('p', null, [h('strong', { text: 'What you sent: ' }), h('span', { class: 'about-tag', text: aboutOf(about).sent })]),
+        h('p', null, [h('strong', { text: body.already ? 'Your message: ' : 'What you sent: ' }), h('span', { class: 'about-tag', text: aboutOf(about).sent })]),
         message ? h('p', { class: 'copy-rows' }, [h('span', { class: 'pre', text: message })]) : null,
         names.length ? h('ul', { class: 'added-list' }, names) : null,
         h('div', { class: 'add-actions' }, [h('button', { type: 'button', class: 'btn btn-plain', on: { click: function () { window.print(); } } }, ['Print Or Save As PDF']),

@@ -815,6 +815,8 @@ textarea.inbox:not(:placeholder-shown) + .inbox-hint { visibility: hidden; }
   .copy-acts .btn { height: auto; min-height: 2.4rem; padding-top: .45rem; padding-bottom: .45rem; }
 }
 .sent-note { margin: 0 1.6rem 1.2rem; font-size: var(--fs-small); background: color-mix(in srgb, var(--navy) 5%, white); border-radius: 8px; padding: .8rem 1rem; }
+.sent-facts + .sent-note { margin-top: .9rem; }   /* draft 43: "It had already arrived", under the facts */
+.add-card .sent-note { margin: 0 0 1rem; }
 
 .result-card { background: #fff; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; max-width: 46rem; margin: 0 auto; }
 .result-card > h2 { background: var(--navy); color: #fff; font-size: var(--fs-card); padding: .9rem 1.5rem; }

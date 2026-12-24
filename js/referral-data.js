@@ -400,6 +400,11 @@
   // receipts went to Junk). "Not junk" only when the worker names the sending address.
   var RECEIPT_JUNK = 'Not in your inbox within a few minutes? Look in your Junk or Spam folder';
 
+  // Contract draft 43 (24 December 2026): the first Send arrived though its answer never came back, and it was pressed
+  // again with something changed. On the card after Send, after a referral and after a message; `copy` on the copy itself.
+  var ALREADY_SENT = { note: 'It had already arrived, so it was not sent again. Anything you changed after that shows below but was not sent.',
+    copy: 'Anything changed after that was not sent.' };
+
   // W135 1: RIAC's copy for the portal runs up to about 20 minutes behind (RW), said under Go To Your Referrals after
   // Send, and over the portal's list (where it said "a little while")
   // Dan's words (1 December 2026), over Send on Review and send for a center on the system, a referral or a completion:
@@ -489,7 +494,7 @@
   window.RIAC_REF = {
     CONFIG: CONFIG, CENTRES: CENTRES, PDFS: PDFS, ADVICE_FIRST: ADVICE_FIRST, CASE_TYPES: CASE_TYPES, CHOICES: CHOICES, YNU: YNU,
     STEPS: { county: COUNTY, about: ABOUT, court: COURT, client: CLIENT, immigration: IMMIGRATION },
-    SECTIONS: SECTIONS, DOCS: DOCS, docKinds: docKinds, has: has, BOT_CHECK_FAILED: BOT_CHECK_FAILED, EMAIL_CHARS: EMAIL_CHARS, RECEIPT_JUNK: RECEIPT_JUNK, UPDATE_ABOUT: UPDATE_ABOUT,
+    SECTIONS: SECTIONS, DOCS: DOCS, docKinds: docKinds, has: has, BOT_CHECK_FAILED: BOT_CHECK_FAILED, EMAIL_CHARS: EMAIL_CHARS, RECEIPT_JUNK: RECEIPT_JUNK, ALREADY_SENT: ALREADY_SENT, UPDATE_ABOUT: UPDATE_ABOUT,
     DOC_STATES: DOC_STATES, DOC_STATES_NOTE: DOC_STATES_NOTE, CHARGES: CHARGES, INFO_NEEDED: INFO_NEEDED, STILL_NEEDED: STILL_NEEDED,
     REF_LINK: REF_LINK, COMPLETE: COMPLETE, COMPLETE_LINK: COMPLETE_LINK, PORTAL_WAIT: PORTAL_WAIT, SEND_NOTE: SEND_NOTE, LIST_WAIT: LIST_WAIT, UNSENT: UNSENT
   };

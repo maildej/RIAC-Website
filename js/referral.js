@@ -1864,6 +1864,9 @@
     Object.keys(XHRS).forEach(function (id) { var x = XHRS[id]; x.onload = x.onerror = x.onabort = null; x.abort(); });
     XHRS = {}; FILES = {}; pumping = false; clearTimeout(pumpWait); pumpWait = null; pendingSend = false; pendingNote = null;
   }
+  // Contract draft 43: the batch is "used" because the first Send arrived (its answer was lost, and an answer changed
+  // before Send was pressed again): its reference and time, or null. Then nothing is sent again.
+  function arrived(body) { var a = expired(body) && body.alreadySent; return a && typeof a === 'object' && a.reference && a.sentAt ? a : null; }
   function expired(body) { return body && body.error === 'invalid' && (body.fields || []).some(function (x) { return x.key === 'uploadId' && (x.problem === 'expired' || x.problem === 'used'); }); }
   function renderFiles() {   // redraw only the progress bars, so typing elsewhere is not interrupted
     var ae = document.activeElement, aid = ae && ae.dataset && ae.dataset.fnote ? ae.id : null, s0 = aid ? ae.selectionStart : 0, s1 = aid ? ae.selectionEnd : 0;
@@ -2241,7 +2244,7 @@
       : (opts.sent && opts.sent.delivery === 'email' ? 'Referral emailed to ' : 'Referral to ') + centreOf(rc).name }));
     // W144 2: before Send, no line here (the pinned "Not sent yet" bar says to read the answers, W134 1)
     if (opts.sent || opts.daily) sheet.appendChild(h('p', { class: 'copy-sub', text: opts.sent
-      ? 'Sent ' + fmtWhen(opts.sent.sentAt) + '.' + (opts.sent.receiptTo ? ' A receipt went to ' + opts.sent.receiptTo + '.' : '')
+      ? 'Sent ' + fmtWhen(opts.sent.sentAt) + '.' + (opts.sent.receiptTo ? ' A receipt went to ' + opts.sent.receiptTo + '.' : '') + (opts.sent.already ? ' ' + D.ALREADY_SENT.copy : '')
       : 'Your answers, to print or save and send with the intake form.' }));
     copySections().forEach(function (s) {
       var h3 = h('h3', null, [h('span', { text: s[0] })]);
@@ -2372,6 +2375,8 @@
       if (r.status === 429 && tries < 6 && !(COMPLETE && (r.retryAfter || 0) > 30)) { sendMessage(['Sending…']); setTimeout(function () { post(referral, tries + 1); }, Math.max(1, r.retryAfter || 5) * 1000); return; }
       sending = false; render();
       if (r.status === 0) { sendMessage([(COMPLETE ? 'Your answers' : 'Your referral') + ' may not have been sent: the connection failed. Check your connection and press Send again; it will not arrive twice.'], true); return; }
+      var was = r.status === 400 ? arrived(r.body) : null;
+      if (was) { sent({ reference: was.reference, sentAt: was.sentAt, delivery: !COMPLETE && modeOf(receivingCentre()) === 'email' ? 'email' : 'system', already: true }); return; }
       if (r.status === 400 && expired(r.body)) { pendingSend = true; pendingNote = COMPLETE ? D.COMPLETE.expired : 'The upload had expired. One more check that you are not a robot, then the files and the referral are sent again.'; renewBatch(); return; }
       if (r.status === 400 && r.body.error === 'invalid') { workerErrors(r.body.fields || []); return; }
       if (COMPLETE && ([401, 404, 429].indexOf(r.status) !== -1 || (r.status === 503 && r.body.error !== 'daily-limit'))) { completeRefused(r); return; }
@@ -2464,14 +2469,14 @@
   function sent(r) {
     var code = receivingCentre(), c = centreOf(code);
     var email = r.delivery === 'email';
-    var sheetData = { reference: r.reference, sentAt: r.sentAt || r.receivedAt, receiptTo: r.receiptTo, delivery: r.delivery || 'system' };
+    var sheetData = { reference: r.reference, sentAt: r.sentAt || r.receivedAt, receiptTo: r.receiptTo, delivery: r.delivery || 'system', already: r.already };
     var sheet = copySheet({ sent: sheetData });
     clearDraft();
     finished = true;   // W130: Back now leaves the form, as it always did after Send
     stopWork();
     var head = document.getElementById('page-title'), lede = document.getElementById('page-lede');
     if (head) head.textContent = COMPLETE ? D.COMPLETE.sentTitle : 'Referral Sent';
-    if (lede) lede.textContent = COMPLETE ? D.COMPLETE.sentLede : 'Your referral has gone to your regional center. Below is the full copy of what you sent.';
+    if (lede) lede.textContent = (COMPLETE ? D.COMPLETE.sentLede : 'Your referral has gone to your regional center. Below is the full copy of what you sent.').replace(r.already ? / Below is .*$/ : '', '');
     document.title = (COMPLETE ? D.COMPLETE.sentTitle : 'Referral Sent') + ' — RIAC';
     var back = document.querySelector('.complete-back'); if (back) back.parentNode.removeChild(back);   // CS250 1: this page is now the only copy (Your Referrals opens in a new tab below)
     var bar = document.querySelector('.signed-wrap'); if (bar) bar.parentNode.removeChild(bar);   // W133 1, likewise
@@ -2502,6 +2507,7 @@
     }
     var card = h('div', { class: 'sent-card' }, [h('h2', null, [h('span', { class: 'tick', 'aria-hidden': 'true', text: '✓' }), (email ? 'Emailed to ' : 'Sent to ') + c.short]),
       h('dl', { class: 'sent-facts' }, facts),
+      r.already ? h('p', { class: 'sent-note already', text: D.ALREADY_SENT.note }) : null,
       h('div', { class: 'only-copy' }, [h('p', null, [h('strong', { text: 'This page is your only copy.' }), ' Nothing is kept on this website, so once you leave or close this page it cannot be shown again.']),
         acts])]);
     if (email) {
