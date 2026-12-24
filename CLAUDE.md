@@ -1802,6 +1802,18 @@ every key and code the pages send.
   as it was ("1") and "FINGERPRINT RAP sheet" in capitals ("2"). Pictures `riac-handover\W\design\w139b\`. Checks:
   every-step (108), `w80`, `w45-portal`, `w137`, `w127`, `w109`, `w128`, `w59c`, `cs250-review`. **Live since 23
   December 2026.**
+- **CS311 3** (24 December 2026; Dan, in the case-start chat, to its picture of the first attorney's portal after
+  another attorney took over the case: "Yes, build 3"): **an attorney who sent a referral and has since been replaced
+  keeps one closed line in the portal, "Closed: attorney changed"**: the client, the reference (never the case number),
+  the day received, the day it changed where known, the court and docket, and nothing to press. The new attorney sees the
+  referral as any other. The worker says so with **`canMessage: false`**; absent or true, the line is as before. On that
+  line there is no Send a message and no Complete This Referral, and on a phone no empty strip where they would be. **An
+  emailed link to it opens the list, not Send RIAC a message**: under All, with Closed open and the line in view,
+  whatever view the tab had kept. `portal/add.html` opened for it by hand says "This referral is not in your list." The
+  status is on one line of its box from 1360 to 320 px. Closed still starts folded, as for every closed referral. Chosen
+  over the referral as it was ("1") and nothing at all ("2", recommended). Pictures `riac-handover\W\design\cs311c\`;
+  checks `tests\cs311-check.mjs` (148, the worker stood in for). **Live since 24 December 2026**, ahead of the rest: no
+  line changes until the worker and RIAC's database send it.
 - **All guidance is in italics** (the owner's instruction, 18 October 2026): every piece of grey
   guidance on the form, inside the boxes and out, the length notes, "Select any which apply" and
   the step hints included. Inside a box, the example and the instruction are then told apart by
