@@ -630,7 +630,12 @@
   // ---------- Send RIAC A Message (W6 1, W59 A, W97 1; once Add To This Referral, then Send RIAC An Update) -----------------
 
   var KINDS = ['rap-sheet', 'charging-documents', 'immigration-documents'];
-  var A = { batch: null, files: {}, list: [], pumping: false, key: null, sending: false, about: 'message', kinds: [] };
+  var A = { row: null, batch: null, files: {}, list: [], pumping: false, key: null, sending: false, about: 'message', kinds: [] };
+  function noteOf(f) { return (f.note || '').replace(/[\r\n]+/g, ' ').trim(); }
+  function docOf(f) { return { kind: f.kind, fileField: f.fileId || f.id, note: f.kind === 'other' ? noteOf(f) : null }; }
+  function batchEnded(res) { return res.status === 400 && (res.body.fields || []).some(function (f) { return f.key === 'uploadId' && (f.problem === 'expired' || f.problem === 'used'); }); }
+  // Contract drafts 43 and 45: the batch is "used" because the first Send arrived, its answer lost; nothing is sent again
+  function arrivedAt(res) { return batchEnded(res) && res.body.alreadySent && res.body.alreadySent.sentAt || null; }
   function aboutOf(code) { return D.UPDATE_ABOUT.filter(function (a) { return a.code === code; })[0] || D.UPDATE_ABOUT[0]; }
 
   // W61 a: what RIAC has of each kind of document for this referral (contract draft 22), a kind or state the page does
@@ -707,7 +712,7 @@
   // update is filed as one kind at RIAC), above the box; the box's question follows the tick. Documents follow.
   function drawAdd(r) {
     var ticks = D.UPDATE_ABOUT.filter(function (a) { return a.code !== 'message' && CFG.updateKinds.indexOf(a.code) !== -1; });
-    A.about = 'message';
+    A.about = 'message'; A.row = r;
     var msg = h('textarea', { id: 'add-message', maxlength: '6000', rows: '4' });
     var near = h('p', { class: 'near-limit', 'aria-live': 'polite' });
     msg.addEventListener('input', function () {
@@ -798,6 +803,20 @@
     red.forEach(function (wid) { var w = document.getElementById(wid); if (w) { w.classList.add('has-err'); w.querySelector('input').setAttribute('aria-invalid', 'true'); } });
     if (aid) { var el = document.getElementById(aid); if (el) { el.focus({ preventScroll: true }); try { el.setSelectionRange(s0, s1); } catch (e) { /* not a text box */ } } }
   }
+  // The upload batch lasts an hour (W-Q02): past it, a new one with the same sign-in, and any files sent into it again;
+  // the old key goes with the old batch; once a minute at most. No file goes meanwhile; done(true) once it is there.
+  function canRenew() { return !(A.renewedAt && Date.now() - A.renewedAt < 60000); }
+  function renewBatch(done) {
+    A.renewedAt = Date.now(); A.pumping = true;
+    api('POST', '/v1/uploads', {}).then(function (b) {
+      A.pumping = false;
+      if (b.status !== 201) { done(false); return; }
+      A.batch = b.body; A.key = null;
+      A.list.forEach(function (f) { if (f.state === 'done') { f.state = 'queued'; f.pct = 0; f.fileId = null; } });
+      showLimits();
+      done(true);
+    });
+  }
   function pump() {
     if (A.pumping || !A.batch) return;
     var f = A.list.filter(function (x) { return x.state === 'queued'; })[0];
@@ -817,6 +836,23 @@
     xhr.onload = function () {
       A.pumping = false;
       var b = {}; try { b = JSON.parse(xhr.responseText || '{}'); } catch (e) { /* */ }
+      if (!A.row) return;   // the message has gone meanwhile: its card stays
+      // Contract draft 45: a file added after a Send whose answer was lost learns that it arrived; "expired", that nothing
+      // did, and the files go into a new batch. While a Send is out, its own answer decides, and the file did not upload.
+      var res = { status: xhr.status, body: b };
+      if (arrivedAt(res) && !A.sending) {
+        added(A.row, { receivedAt: arrivedAt(res), already: true }, document.getElementById('add-message').value.trim(),
+          A.list.filter(function (x) { return x.state !== 'failed'; }).map(docOf), A.about);
+        return;
+      }
+      if (batchEnded(res) && res.body.fields.some(function (x) { return x.problem === 'expired'; }) && !A.sending && canRenew()) {
+        f.state = 'queued'; f.pct = 0; drawFiles();
+        renewBatch(function (made) {
+          if (!made) { f.state = 'failed'; f.error = 'Did not upload.'; }
+          drawFiles(); pump();
+        });
+        return;
+      }
       if (xhr.status === 201 && b.fileId) { f.state = 'done'; f.fileId = b.fileId; }
       else if (xhr.status === 429 && (f.waits || 0) < 6) {   // asked to wait (SR2, R2-D3-5): pause, then the same file again
         f.state = 'queued'; f.pct = 0; f.waits = (f.waits || 0) + 1; A.pumping = true; drawFiles();
@@ -847,10 +883,9 @@
       document.getElementById('add-message').setAttribute('aria-invalid', 'true');
       document.getElementById('add-message').focus();
     };
-    var noteOf = function (f) { return (f.note || '').replace(/[\r\n]+/g, ' ').trim(); };
     if (A.list.some(function (f) { return f.state === 'queued' || f.state === 'uploading'; })) { err.appendChild(h('div', { class: 'err-summary', text: 'Please wait for every file to finish uploading.' })); return; }
     if (A.list.some(function (f) { return f.state === 'failed'; })) { err.appendChild(h('div', { class: 'err-summary', text: 'Remove the files that did not upload, or choose them again.' })); return; }
-    var docs = A.list.filter(function (f) { return f.state === 'done'; }).map(function (f) { return { kind: f.kind, fileField: f.fileId, note: f.kind === 'other' ? noteOf(f) : null }; });
+    var docs = A.list.filter(function (f) { return f.state === 'done'; }).map(docOf);
     if (about !== 'message' && !message) { wordsNeeded(); return; }
     if (!message && !docs.length) { err.appendChild(h('div', { class: 'err-summary', text: 'Please write a note to RIAC, or choose at least one file.' })); return; }
     // a Something else file with no name is outlined in red, with no words (W31, as the form's Your Documents)
@@ -873,21 +908,13 @@
         btn.disabled = false; btn.textContent = 'Send To RIAC';
         if (res.status === 401) { location.replace('./'); return; }
         if (res.status === 400 && (res.body.fields || []).some(function (f) { return f.key === 'addition.message' && f.problem === 'required'; })) { wordsNeeded(); return; }
-        // Contract draft 43: the batch is "used" because the first Send arrived, its answer lost; nothing is sent again
-        var was = res.status === 400 && (res.body.fields || []).some(function (f) { return f.key === 'uploadId'; }) ? res.body.alreadySent : null;
-        if (was && was.sentAt) { added(r, { receivedAt: was.sentAt, already: true }, message, docs, about); return; }
-        // The upload batch lasts an hour (W-Q02): past it, a new one with the same sign-in, any files sent into it again,
-        // and the message sent again under a new key (the old key went with the old batch); once a minute at most
-        if (res.status === 400 && (res.body.fields || []).some(function (f) { return f.key === 'uploadId' && (f.problem === 'expired' || f.problem === 'used'); })
-          && !(A.renewedAt && Date.now() - A.renewedAt < 60000)) {
-          A.renewedAt = Date.now();
+        if (arrivedAt(res)) { added(r, { receivedAt: arrivedAt(res), already: true }, message, docs, about); return; }
+        if (batchEnded(res) && canRenew()) {   // the message goes again, under a new key, once any files have
           btn.disabled = true; btn.textContent = 'Sending…';
-          api('POST', '/v1/uploads', {}).then(function (b) {
+          renewBatch(function (made) {
             btn.disabled = false; btn.textContent = 'Send To RIAC';
-            if (b.status !== 201) { err.appendChild(h('div', { class: 'err-summary', text: 'Messages and files cannot be sent just now. Please try again in a few minutes.' })); return; }
-            A.batch = b.body; A.key = null;
-            A.list.forEach(function (f) { if (f.state === 'done') { f.state = 'queued'; f.pct = 0; f.fileId = null; } });
-            showLimits(); pump();
+            if (!made) { err.appendChild(h('div', { class: 'err-summary', text: 'Messages and files cannot be sent just now. Please try again in a few minutes.' })); return; }
+            pump();
             if (!A.list.length) sendAddition(r);
             else err.appendChild(h('div', { class: 'err-summary', text: 'Your files are being sent again. Press Send To RIAC once they have finished.' }));
           });
@@ -914,8 +941,8 @@
     clear();
     app.appendChild(h('a', { class: 'back-link', href: './', text: '‹ Back To Your Referrals' }));
     var names = docs.map(function (d) {
-      var f = A.list.filter(function (x) { return x.fileId === d.fileField; })[0];
-      return h('li', { text: (d.kind === 'other' ? 'Something else (' + d.note + ')' : D.DOCS[d.kind].name) + ': ' + (f ? f.name : '') });
+      var f = A.list.filter(function (x) { return (x.fileId || x.id) === d.fileField; })[0];
+      return h('li', { text: (d.kind === 'other' ? 'Something else' + (d.note ? ' (' + d.note + ')' : '') : D.DOCS[d.kind].name) + ': ' + (f ? f.name : '') });
     });
     app.appendChild(h('div', { class: 'add-card' }, [h('h2', null, [h('span', { class: 'tick', 'aria-hidden': 'true', text: '✓' }), 'Sent to RIAC']),
       h('div', { class: 'inner' }, [which(r), h('p', { text: 'Received ' + fmtWhen(body.receivedAt) + '.' }),
@@ -926,7 +953,7 @@
         names.length ? h('ul', { class: 'added-list' }, names) : null,
         h('div', { class: 'add-actions' }, [h('button', { type: 'button', class: 'btn btn-plain', on: { click: function () { window.print(); } } }, ['Print Or Save As PDF']),
           h('a', { class: 'btn btn-navy', href: './', text: 'Back To Your Referrals' })])])]));
-    A = { batch: null, files: {}, list: [], pumping: false, key: null, sending: false, about: 'message', kinds: [] };
+    A = { row: null, batch: null, files: {}, list: [], pumping: false, key: null, sending: false, about: 'message', kinds: [] };
   }
 
   // ---------- Start ------------------------------------------------------------------------------------------------------

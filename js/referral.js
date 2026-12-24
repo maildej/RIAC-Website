@@ -1389,7 +1389,9 @@
     var ps = portalSession();
     if (!ps) { completeRefused({ status: 401, body: {} }); return; }
     var msg = clean(S.A['complete.notMineWhy']);
-    if (!S.notMine || S.notMine.body !== msg) { S.notMine = { key: uuid(), body: msg }; save(); }
+    // Contract draft 45: an upload whose Send was never answered is tried again first, the reason changed or not
+    var old = S.notMine && S.notMine.uploadId || null;
+    if (!S.notMine || S.notMine.body !== msg) { S.notMine = { key: uuid(), body: msg, uploadId: old }; save(); }
     sending = true; render();
     // A 429 with a short wait is waited out and the same call made again, six times at most (an addition's 429 can mean
     // it is still being worked on: the same key never makes a second one); a longer wait is said in words
@@ -1400,13 +1402,23 @@
         return new Promise(function (res) { setTimeout(res, Math.max(1, r.retryAfter || 5) * 1000); }).then(function () { return waited(call, tries + 1); });
       });
     }
-    waited(function () { return api('POST', '/v1/uploads', {}, { Authorization: 'Bearer ' + ps }); }, 0).then(function (b) {
-      if (b.status !== 201) return b;
-      return waited(function () { return api('POST', '/v1/portal/referrals/' + encodeURIComponent(C.ref) + '/additions', { uploadId: b.body.uploadId, addition: { about: 'not-my-case', message: msg } },
+    function add(uploadId) {
+      S.notMine.uploadId = uploadId; save();
+      return waited(function () { return api('POST', '/v1/portal/referrals/' + encodeURIComponent(C.ref) + '/additions', { uploadId: uploadId, addition: { about: 'not-my-case', message: msg } },
         { Authorization: 'Bearer ' + ps, 'Idempotency-Key': S.notMine.key }); }, 0);
-    }).then(function (r) {
+    }
+    function addNew() {
+      return waited(function () { return api('POST', '/v1/uploads', {}, { Authorization: 'Bearer ' + ps }); }, 0).then(function (b) { return b.status === 201 ? add(b.body.uploadId) : b; });
+    }
+    (old ? add(old).then(function (r) {
+      if (r.status !== 400 || !expired(r.body) || (r.body.alreadySent && r.body.alreadySent.sentAt)) return r;
+      S.notMine.uploadId = null; save();   // it never arrived: a new upload, sent as new
+      return addNew();
+    }) : addNew()).then(function (r) {
       sending = false;
       if (r.status === 201) { notMineSent(r.body, msg); return; }
+      if (r.status === 400 && expired(r.body) && r.body.alreadySent && r.body.alreadySent.sentAt) { notMineSent({ receivedAt: r.body.alreadySent.sentAt, already: true }, msg); return; }
+      if (!old && r.status >= 400 && r.status < 500 && r.status !== 429) { S.notMine.uploadId = null; save(); }   // refused: nothing arrived
       render();
       completeRefused(r, true);
     });
@@ -1421,9 +1433,10 @@
     var card = h('div', { class: 'add-card' }, [h('h2', null, [h('span', { class: 'tick', 'aria-hidden': 'true', text: '✓' }), 'Sent to RIAC']),
       h('div', { class: 'inner' }, [
         h('p', { text: (body.receivedAt ? 'Received ' + fmtWhen(body.receivedAt) + '. ' : '') + W.notMineSent }),
+        body.already ? h('p', { class: 'sent-note already', text: D.ALREADY_SENT.note }) : null,
         body.receiptTo ? h('p', { class: 'add-receipt' }, [h('strong', { text: 'Receipt: ' }), 'emailed to ' + body.receiptTo + '.',
           h('span', { class: 'receipt-note' }, body.receiptFrom ? ['It comes from ', h('strong', { text: body.receiptFrom }), '. ' + junk] : [junk])]) : null,
-        h('p', null, [h('strong', { text: 'What you sent: ' }), h('span', { class: 'about-tag', text: W.notMineWhat })]),
+        h('p', null, [h('strong', { text: body.already ? 'Your message: ' : 'What you sent: ' }), h('span', { class: 'about-tag', text: W.notMineWhat })]),
         h('p', { class: 'copy-rows' }, [h('span', { class: 'pre', text: msg })]),
         h('div', { class: 'add-actions' }, [h('a', { class: 'btn btn-navy', href: 'portal/', text: 'Back To Your Referrals' })])])]);
     app.appendChild(card);
@@ -1702,8 +1715,11 @@
   // ---------- Step 8: Documents (W28) ----------------------------------------------------------------------------
 
   function docState(kind) { if (!S.docs[kind]) S.docs[kind] = { status: null, note: '', files: [] }; return S.docs[kind]; }
+  // Contract draft 45: an upload whose Send was never answered is not ended by this page's clock. The old upload is tried
+  // first, by Send or by a file added to it: the worker says it arrived ("used", with alreadySent), or that it never did
+  // ("expired"), and only then is a new one made. Another center chosen since is another referral: a new upload.
   function batchValid() {
-    return S.batch && S.batch.centre === receivingCentre() && new Date(S.batch.expiresAt).getTime() - Date.now() > 60000;
+    return S.batch && S.batch.centre === receivingCentre() && (S.batch.unanswered === true || new Date(S.batch.expiresAt).getTime() - Date.now() > 60000);
   }
 
   function drawDocuments(q) {
@@ -1837,7 +1853,8 @@
       delete XHRS[f.id]; pumping = false;
       var body = {}; try { body = JSON.parse(xhr.responseText || '{}'); } catch (e) { /* not JSON */ }
       if (xhr.status === 201 && body.fileId) { f.state = 'done'; f.fileId = body.fileId; f.pct = 100; }
-      else if (xhr.status === 400 && expired(body)) { f.state = 'queued'; renewBatch(); return; }
+      else if (xhr.status === 400 && arrived(body) && !sending) { f.state = 'queued'; showArrived(arrived(body)); return; }   // contract draft 45
+      else if (xhr.status === 400 && expired(body) && !sending) { f.state = 'queued'; renewBatch(); return; }   // while a Send is out, its answer decides
       else if (xhr.status === 429 && (f.waits || 0) < 6) {
         // The worker asks this address to wait before more files (security review SR2, R2-D3-5): the queue pauses for
         // the time it gives, then sends the same file again, as Send does; it fails only after six waits
@@ -1867,6 +1884,9 @@
   // Contract draft 43: the batch is "used" because the first Send arrived (its answer was lost, and an answer changed
   // before Send was pressed again): its reference and time, or null. Then nothing is sent again.
   function arrived(body) { var a = expired(body) && body.alreadySent; return a && typeof a === 'object' && a.reference && a.sentAt ? a : null; }
+  function showArrived(was) {   // the card after Send, with the first one's reference and time
+    sent({ reference: was.reference, sentAt: was.sentAt, delivery: !COMPLETE && modeOf(receivingCentre()) === 'email' ? 'email' : 'system', already: true });
+  }
   function expired(body) { return body && body.error === 'invalid' && (body.fields || []).some(function (x) { return x.key === 'uploadId' && (x.problem === 'expired' || x.problem === 'used'); }); }
   function renderFiles() {   // redraw only the progress bars, so typing elsewhere is not interrupted
     var ae = document.activeElement, aid = ae && ae.dataset && ae.dataset.fnote ? ae.id : null, s0 = aid ? ae.selectionStart : 0, s1 = aid ? ae.selectionEnd : 0;
@@ -2358,25 +2378,30 @@
     if (bytes > CFG.maxReferralBytes) { tooLong(); return; }
     var body = JSON.stringify(referral);   // the same answers keep their key, so a retry never sends twice (W-Q12)
     if (!S.send || S.send.body !== body) S.send = { key: uuid(), body: body };
+    var before = S.batch.unanswered === true;   // an earlier Send of this upload never answered (contract draft 45)
+    S.batch.unanswered = true;   // kept in the draft from now, so a reload part-way through Send remembers it
     save();
     sending = true; render();
-    post(referral, 0);
+    post(referral, 0, before);
   }
   // RW14 2 (contract draft 31): sent while signed in to the portal in this tab, the referral carries the sign-in, so the
   // portal can take the attorney's details from it. Only on the referral itself, never on the upload batch or the files
   // (a sign-in there makes an addition's batch, and the referral is then refused). An ended sign-in refuses nothing.
   function portalSession() { try { return sessionStorage.getItem(CFG.portalSessionKey) || null; } catch (e) { return null; } }
-  function post(referral, tries) {
+  function post(referral, tries, before) {
     var hd = { 'Idempotency-Key': S.send.key }, ps = portalSession();
     if (ps) hd.Authorization = 'Bearer ' + ps;
     var path = COMPLETE ? '/v1/portal/referrals/' + encodeURIComponent(C.ref) + '/completions' : '/v1/referrals';
     api('POST', path, COMPLETE ? { uploadId: S.batch.uploadId, completion: referral } : { uploadId: S.batch.uploadId, referral: referral }, hd).then(function (r) {
       if (r.status === 201) { sending = false; sent(r.body); return; }
-      if (r.status === 429 && tries < 6 && !(COMPLETE && (r.retryAfter || 0) > 30)) { sendMessage(['Sending…']); setTimeout(function () { post(referral, tries + 1); }, Math.max(1, r.retryAfter || 5) * 1000); return; }
+      if (r.status === 429 && tries < 6 && !(COMPLETE && (r.retryAfter || 0) > 30)) { sendMessage(['Sending…']); setTimeout(function () { post(referral, tries + 1, before); }, Math.max(1, r.retryAfter || 5) * 1000); return; }
+      // A plain refusal of an upload's only Send is its answer: nothing arrived, and the clock counts again. A 429 can mean
+      // the first is still being worked on, and a 5xx that its answer was lost, so neither is.
+      if (!before && S.batch && r.status >= 400 && r.status < 500 && r.status !== 429) { S.batch.unanswered = false; save(); }
       sending = false; render();
       if (r.status === 0) { sendMessage([(COMPLETE ? 'Your answers' : 'Your referral') + ' may not have been sent: the connection failed. Check your connection and press Send again; it will not arrive twice.'], true); return; }
       var was = r.status === 400 ? arrived(r.body) : null;
-      if (was) { sent({ reference: was.reference, sentAt: was.sentAt, delivery: !COMPLETE && modeOf(receivingCentre()) === 'email' ? 'email' : 'system', already: true }); return; }
+      if (was) { showArrived(was); return; }
       if (r.status === 400 && expired(r.body)) { pendingSend = true; pendingNote = COMPLETE ? D.COMPLETE.expired : 'The upload had expired. One more check that you are not a robot, then the files and the referral are sent again.'; renewBatch(); return; }
       if (r.status === 400 && r.body.error === 'invalid') { workerErrors(r.body.fields || []); return; }
       if (COMPLETE && ([401, 404, 429].indexOf(r.status) !== -1 || (r.status === 503 && r.body.error !== 'daily-limit'))) { completeRefused(r); return; }
