@@ -1814,6 +1814,18 @@ every key and code the pages send.
   over the referral as it was ("1") and nothing at all ("2", recommended). Pictures `riac-handover\W\design\cs311c\`;
   checks `tests\cs311-check.mjs` (148, the worker stood in for). **Live since 24 December 2026**, ahead of the rest: no
   line changes until the worker and RIAC's database send it.
+- **Contract draft 43, a second copy no longer sent** (24 December 2026; the worker chat, from a review; a fault, so no
+  mockup): when the connection failed at Send though the referral had arrived, and the attorney then changed an answer and
+  pressed Send again, the page renewed the upload and sent it all a second time. The worker now says so
+  (**`alreadySent`**, the first one's reference and time, beside a "used" upload), and **the page shows the card after
+  Send with that reference and time**, no receipt line, and *It had already arrived, so it was not sent again. Anything
+  you changed after that shows below but was not sent.* (`ALREADY_SENT` in `js/referral-data.js`); the printed copy says
+  so too. The same for Complete This Referral and for Send RIAC a message (its card reads "Your message:" there, not
+  "What you sent:"). Without `alreadySent` a used upload is renewed as before. **A changed message now gets a key of its
+  own**, as a changed referral had: keeping the old one, it was refused each time it was tried. **A message to a center
+  closed for now shows the worker's own words**, the message kept in its box. Pictures
+  `riac-handover\W\design\draft43c\`; checks `tests\draft43-check.mjs` (49, the worker stood in for). **Live since 24
+  December 2026**, ahead of the worker's half.
 - **All guidance is in italics** (the owner's instruction, 18 October 2026): every piece of grey
   guidance on the form, inside the boxes and out, the length notes, "Select any which apply" and
   the step hints included. Inside a box, the example and the instruction are then told apart by
