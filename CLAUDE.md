@@ -1838,8 +1838,8 @@ every key and code the pages send.
   (`notMine.uploadId`). **Send RIAC a message** never used a clock; a file added there now shows the card too, or on
   "expired" goes with the others into a new upload (it had said only "Did not upload."). Pictures
   `riac-handover\W\design\draft45c\`; checks `tests\draft45-check.mjs` (61, the worker stood in for; `ONLY=` and `TIMES=`
-  repeat one case). **Built and checked 24 December 2026, not yet published** (branch `claude/unanswered-send`). It can go
-  ahead of the worker's half: until then today's worker answers as before.
+  repeat one case). **Live since 27 December 2026** (built 24 December; the owner's "Yes, publish"). The
+  worker's half has been live since 24 December.
 - **All guidance is in italics** (the owner's instruction, 18 October 2026): every piece of grey
   guidance on the form, inside the boxes and out, the length notes, "Select any which apply" and
   the step hints included. Inside a box, the example and the instruction are then told apart by
