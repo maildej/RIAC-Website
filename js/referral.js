@@ -1143,7 +1143,29 @@
   function pdfButtons() {
     return h('div', { class: 'pdfs' }, D.PDFS.map(function (p) { return h('a', { class: 'btn btn-step', href: p.href, download: true, text: p.text }); }));
   }
-  function notOnlineCard(code) {   // W7 1; RW21, step 1: no sentence and no PDFs
+  // Contract draft 51 (RW21, step 2, "Contact details with instructions"): the center's own words, as Dan types them in RIAC's
+  // table. Always set as text, never as HTML; an email address, a telephone number or an https address in them is a link.
+  var LINKED = /https:\/\/[^\s<>"]+|[A-Za-z0-9][A-Za-z0-9._+'-]*@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+|(?:\(\d{3}\) ?|\b\d{3}[ .-])\d{3}[ .-]\d{4}\b/g;
+  function linkedLine(line) {
+    var kids = [], at = 0;
+    line.replace(LINKED, function (m, i) {
+      if (/^https:/.test(m)) { m = m.replace(/[.,;:!?'’”\]]+$/, ''); if (/\)$/.test(m) && m.indexOf('(') === -1) m = m.replace(/[).,;:!?]+$/, ''); }
+      if (m === 'https://') return;
+      kids.push(line.slice(at, i), /^https:/.test(m) ? h('a', { href: m, target: '_blank', rel: 'noopener', text: m })
+        : h('a', { href: m.indexOf('@') > 0 ? 'mailto:' + m : 'tel:+1' + m.replace(/\D/g, ''), text: m }));
+      at = i + m.length;
+    });
+    kids.push(line.slice(at));
+    return kids;
+  }
+  function ownWords(text) {   // a blank line starts a new paragraph; a single line break is kept
+    return text.trim().split(/\n\s*\n/).map(function (para) {
+      var kids = [];
+      para.split('\n').forEach(function (line, n) { if (n) kids.push(h('br')); kids = kids.concat(linkedLine(line)); });
+      return h('p', { class: 'own-words' }, kids);
+    });
+  }
+  function notOnlineCard(code) {   // W7 1; RW21, step 1: no sentence and no PDFs; step 2: the center's own words, if it has any
     var c = centreOf(code);
     var card = h('div', { class: 'elsewhere' });
     card.style.setProperty('--rc', c.colour);
@@ -1155,7 +1177,9 @@
     }
     card.appendChild(h('h3', { text: c.name }));
     var bare = atStep(code, 1);
-    if (!bare) card.appendChild(h('p', { text: 'This center does not take referrals on this website yet. Please send it the intake form, with the case documents, by email or post:' }));
+    var own = bare ? null : (listCentre(code) || {}).instructions;
+    if (typeof own === 'string' && own.trim()) ownWords(own).forEach(function (p) { card.appendChild(p); });
+    else if (!bare) card.appendChild(h('p', { text: 'This center does not take referrals on this website yet. Please send it the intake form, with the case documents, by email or post:' }));
     c.blocks.forEach(function (b) { card.appendChild(contactBlock(b)); });
     if (!bare) card.appendChild(pdfButtons());
     return card;

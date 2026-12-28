@@ -588,6 +588,7 @@ textarea.inbox:not(:placeholder-shown) + .inbox-hint { visibility: hidden; }
 .elsewhere { border: 1px solid var(--line); border-left: 5px solid var(--rc, var(--navy)); border-radius: 8px; padding: 1rem 1.2rem; font-size: var(--fs-small); margin-top: .2rem; }
 .elsewhere h3 { font-family: var(--serif); font-size: var(--fs-card); color: var(--navy); margin-bottom: .35rem; }
 .elsewhere p { margin-bottom: .6rem; }
+.elsewhere .own-words { overflow-wrap: anywhere; }   /* a center's own instructions (RW21, step 2): a long address in them breaks rather than runs out */
 .elsewhere .contact-block, .result-card .contact-block { border-top: 0; padding-top: 0; margin-bottom: .9rem; }
 .pdfs { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
 .pdfs .btn { margin: 0; text-align: center; white-space: normal; }

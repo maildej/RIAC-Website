@@ -1862,6 +1862,14 @@ every key and code the pages send.
   lists are read again, and step 1 shows the center's card instead of "will receive this referral". Checks
   `tests\center-steps-check.mjs` (86) and `tests\step4-local.mjs` (19, at 1360 and 390 px, against the worker chat's local
   worker). **Live since 28 December 2026**, ahead of the worker's half: nothing shows until it sends a step.
+- **A center's own instructions, at step 2** (28 December 2026; the owner's "Contact details with instructions (e.g. use this
+  form send to this person)"; contract draft 51): the owner types them in RIAC's table of centers, and the worker sends them
+  with the lists as `instructions`. **On the center's card they stand under its name in place of "This center does not take
+  referrals on this website yet …"**, with its details and the two PDFs below as before; with none, the card is as before. They are
+  always set as text, never as HTML (`ownWords` in `js/referral.js`): a blank line starts a paragraph, a line break is kept, and an
+  email address, a telephone number or an https address in them is a link. So a link to another site can appear there, the
+  owner's own doing. The page does not yet draw a center's own form (`formUrl`): W146. Checks `tests\own-words-check.mjs` (33,
+  1360 to 320 px), and tried against the worker chat's local worker. **Live since 28 December 2026**, ahead of the worker's half.
 - **All guidance is in italics** (the owner's instruction, 18 October 2026): every piece of grey
   guidance on the form, inside the boxes and out, the length notes, "Select any which apply" and
   the step hints included. Inside a box, the example and the instruction are then told apart by
