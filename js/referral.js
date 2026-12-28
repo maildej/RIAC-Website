@@ -127,7 +127,8 @@
   }
   function centreOf(code) { return D.CENTRES[code] || { name: code, short: code, colour: 'var(--navy)', blocks: [] }; }
   function listCentre(code) { return (LISTS && LISTS.centres || []).filter(function (c) { return c.code === code; })[0] || null; }
-  function modeOf(code) { var c = listCentre(code); return c ? c.mode : 'none'; }
+  // A mode this page does not know is "none": it never says a center will receive a referral when it may not
+  function modeOf(code) { var c = listCentre(code); return c && (c.mode === 'system' || c.mode === 'email') ? c.mode : 'none'; }
 
   // ---------- The route: which center receives the referral (W1, W7, W8, W10) -----------------------------------
 
@@ -2120,6 +2121,8 @@
       if (!caseType()) errs.push({ id: fid('case.caseType') + '-0', wid: fid('case.caseType'), empty: true, text: 'answer' });   // W90 2
       if (!S.route.outside && !S.route.county) errs.push({ id: 'f-county', empty: true, text: 'county' });
       else if ((S.route.outside || S.route.conflict) && !S.route.centre) errs.push({ id: 'f-centre', empty: true, text: 'center' });
+      // a form half filled in when its center stopped taking referrals here: Send goes back to step 1 and the center's card
+      else if (!routeReady()) errs.push({ id: S.route.outside || S.route.conflict ? 'f-centre' : 'f-county', empty: true, text: 'center' });
       return errs;
     }
     if (sid === 'people') {
@@ -2536,10 +2539,14 @@
       h('div', { class: 'only-copy' }, [h('p', null, [h('strong', { text: 'This page is your only copy.' }), ' Nothing is kept on this website, so once you leave or close this page it cannot be shown again.']),
         acts])]);
     if (email) {
-      var b = c.blocks[0] || {}, mails = [];
-      mailsOf(b).forEach(function (m, i) { if (i) mails.push(' or '); mails.push(h('a', { href: 'mailto:' + m, text: m })); });
-      card.appendChild(h('p', { class: 'sent-note' }, ['This center receives referrals by email, so this one will not appear in Your Referrals. To add to it, or to ask where it stands, contact the center: ',
-        b.phone ? h('a', { href: 'tel:' + b.tel, text: b.phone }) : '', b.ext ? ' ' + b.ext : '', b.phone ? ', ' : ''].concat(mails, ['.'])));
+      var how = [];   // every office the center has, each named where there is more than one (Long Island: Nassau, Suffolk)
+      c.blocks.forEach(function (b, n) {
+        if (n) how.push('; ');
+        if (c.blocks.length > 1) how.push(b.who + ', ');
+        if (b.phone) how.push(h('a', { href: 'tel:' + b.tel, text: b.phone }), b.ext ? ' ' + b.ext : '', ', ');
+        mailsOf(b).forEach(function (m, i) { if (i) how.push(' or '); how.push(h('a', { href: 'mailto:' + m, text: m })); });
+      });
+      card.appendChild(h('p', { class: 'sent-note' }, ['This center receives referrals by email, so this one will not appear in Your Referrals. To add to it, or to ask where it stands, contact the center: '].concat(how, ['.'])));
     }
     app.appendChild(card);
     app.appendChild(sheet);
