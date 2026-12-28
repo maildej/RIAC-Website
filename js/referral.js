@@ -1487,10 +1487,8 @@
     // the referral was found a moment ago, so a 404 now means it can no longer take answers (closed, moved, or not this attorney's)
     if (r.status === 404) { sendMessage([W.gone.replace('Your Referrals.', ''), h('a', { href: 'portal/', text: 'Your Referrals' }), '.'], true); return; }
     if (r.status === 429) { sendMessage([(notMine ? W.notMineWait : W.tooMany).replace('{wait}', waitWords(r.retryAfter))], true); return; }
-    if (r.status === 503 && r.body.error === 'daily-limit') {   // the day's limit: a completion's copy to keep; "not my case" just says so
-      if (!notMine) { showDailyLimit(); return; }
-      sendMessage(['It could not be sent just now. Please try again in a few minutes; it will not arrive twice.'], true); return;
-    }
+    // the day's limit: a completion's copy to keep; "not my case" says the worker's own words (draft 46), as the portal does
+    if (r.status === 503 && r.body.error === 'daily-limit' && !notMine) { showDailyLimit(); return; }
     if (r.status === 503) { sendMessage([typeof r.body.message === 'string' && r.body.message.length < 300 ? r.body.message : W.notOpen], true); return; }
     if (r.status === 400 && r.body.error === 'invalid') { workerErrors(r.body.fields || []); return; }
     sendMessage(['It could not be sent just now. Please try again in a few minutes; it will not arrive twice.'], true);
