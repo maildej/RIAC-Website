@@ -129,8 +129,9 @@
   function listCentre(code) { return (LISTS && LISTS.centres || []).filter(function (c) { return c.code === code; })[0] || null; }
   // A mode this page does not know is "none": it never says a center will receive a referral when it may not
   function modeOf(code) { var c = listCentre(code); return c && (c.mode === 'system' || c.mode === 'email') ? c.mode : 'none'; }
-  // Contract draft 48: Dan switches each center's step (1 to 6). Step 1, "Bare contact details": its card is the details alone
-  function bareOf(code) { var c = listCentre(code); return !!c && c.step === 1; }
+  // Contract draft 48: Dan switches each center's step (1 to 6). Step 1, "Bare contact details": its card is the details
+  // alone. Step 4 (draft 49): emailed like step 3, and shown in Your Referrals too
+  function atStep(code, n) { var c = listCentre(code); return !!c && c.step === n; }
 
   // ---------- The route: which center receives the referral (W1, W7, W8, W10) -----------------------------------
 
@@ -1153,7 +1154,7 @@
       return card;
     }
     card.appendChild(h('h3', { text: c.name }));
-    var bare = bareOf(code);
+    var bare = atStep(code, 1);
     if (!bare) card.appendChild(h('p', { text: 'This center does not take referrals on this website yet. Please send it the intake form, with the case documents, by email or post:' }));
     c.blocks.forEach(function (b) { card.appendChild(contactBlock(b)); });
     if (!bare) card.appendChild(pdfButtons());
@@ -1164,7 +1165,7 @@
     if (modeOf(code) === 'email') {
       var l = h('div', { class: 'centre-line email' }, [
         h('div', { class: 'row' }, [h('span', { class: 'dot', 'aria-hidden': 'true' }), h('span', null, [h('strong', { text: c.name }), ' will receive this referral, by email.'])]),
-        h('p', { class: 'sub', text: 'We email it to the center as you send it, and keep no copy. It will not appear in Your Referrals: to add to it later, contact the center directly.' })]);
+        h('p', { class: 'sub', text: 'We email it to the center as you send it, and keep no copy. ' + (atStep(code, 4) ? 'To' : 'It will not appear in Your Referrals: to') + ' add to it later, contact the center directly.' })]);
       l.style.setProperty('--rc', c.colour);
       return l;
     }
@@ -2536,17 +2537,17 @@
         h('span', { class: 'receipt-note' }, r.receiptFrom ? ['It comes from ', h('strong', { text: r.receiptFrom }), '. ' + junk] : [junk])]));
     }
     var print = h('button', { type: 'button', class: 'btn', on: { click: function () { window.print(); } } }, ['Print Or Save As PDF']);
-    var acts = print;
-    if (!email) {   // W114 2: Your Referrals under Print, one size; a new tab, so this page (the only copy) stays open
+    var acts = print, listed = !email || (r.inPortal === undefined ? atStep(code, 4) : r.inPortal === true);   // draft 49: step 4 is in Your Referrals
+    if (listed) {   // W114 2: Your Referrals under Print, one size; a new tab, so this page (the only copy) stays open
       var sym = symbol('advisory'); sym.className = 'tile-sym';
       // W136 (b), the owner's pick: sent signed in, the new tab opens with a copy of this tab's sign-in ("opener" copies
       // the tab's sessionStorage; "noopener", and no rel at all, copy nothing), so it does not ask again. The portal
       // drops its link back to this tab on load. Not signed in, it asks to sign in, as before.
       acts = h('div', { class: 'copy-acts' }, [print, h('a', { class: 'btn go-portal', href: 'portal/', target: '_blank', rel: portalSession() ? 'opener' : 'noopener',
-        'aria-label': 'Go To Your Referrals (opens in a new tab)', 'aria-describedby': 'portal-wait' }, [sym, 'Go To Your Referrals']),
+        'aria-label': 'Go To Your Referrals (opens in a new tab)', 'aria-describedby': email ? null : 'portal-wait' }, [sym, 'Go To Your Referrals']),
         // W135 1 (Dan: Go To Your Referrals "should warn that it may take a few minutes for a new referral to appear"):
         // RIAC's copy for the portal runs up to about 20 minutes behind (RW)
-        h('p', { class: 'wait', id: 'portal-wait', text: D.PORTAL_WAIT })]);
+        email ? null : h('p', { class: 'wait', id: 'portal-wait', text: D.PORTAL_WAIT })]);
     }
     var card = h('div', { class: 'sent-card' }, [h('h2', null, [h('span', { class: 'tick', 'aria-hidden': 'true', text: '✓' }), (email ? 'Emailed to ' : 'Sent to ') + c.short]),
       h('dl', { class: 'sent-facts' }, facts),
@@ -2561,7 +2562,7 @@
         if (b.phone) how.push(h('a', { href: 'tel:' + b.tel, text: b.phone }), b.ext ? ' ' + b.ext : '', ', ');
         mailsOf(b).forEach(function (m, i) { if (i) how.push(' or '); how.push(h('a', { href: 'mailto:' + m, text: m })); });
       });
-      card.appendChild(h('p', { class: 'sent-note' }, ['This center receives referrals by email, so this one will not appear in Your Referrals. To add to it, or to ask where it stands, contact the center: '].concat(how, ['.'])));
+      card.appendChild(h('p', { class: 'sent-note' }, [(listed ? '' : 'This center receives referrals by email, so this one will not appear in Your Referrals. ') + 'To add to it, or to ask where it stands, contact the center: '].concat(how, ['.'])));
     }
     app.appendChild(card);
     app.appendChild(sheet);
