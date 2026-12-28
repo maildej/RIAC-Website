@@ -591,6 +591,7 @@ textarea.inbox:not(:placeholder-shown) + .inbox-hint { visibility: hidden; }
 .elsewhere .own-words { overflow-wrap: anywhere; }   /* a center's own instructions (RW21, step 2): a long address in them breaks rather than runs out */
 .elsewhere .contact-block, .result-card .contact-block { border-top: 0; padding-top: 0; margin-bottom: .9rem; }
 .pdfs { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.pdfs.one { grid-template-columns: 1fr; }   /* W146 1: a center's own form */
 .pdfs .btn { margin: 0; text-align: center; white-space: normal; }
 
 .choose { border: 1px solid var(--navy); border-radius: 8px; padding: 1rem 1.2rem 1.1rem; margin-top: 1rem; background: color-mix(in srgb, var(--navy) 3%, white); }

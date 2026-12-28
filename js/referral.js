@@ -1158,6 +1158,12 @@
     kids.push(line.slice(at));
     return kids;
   }
+  function ownForm(code) {   // W146 1: a center's own form, on its own site, one button in place of the two PDFs; only an https address
+    var url = (listCentre(code) || {}).formUrl;
+    try { if (typeof url !== 'string' || new URL(url.trim()).protocol !== 'https:') return null; } catch (e) { return null; }
+    var words = 'This Center’s Intake Form';
+    return h('div', { class: 'pdfs one' }, [h('a', { class: 'btn btn-step', href: url.trim(), target: '_blank', rel: 'noopener', 'aria-label': words + ' (opens in a new tab)', text: words })]);
+  }
   function ownWords(text) {   // a blank line starts a new paragraph; a single line break is kept
     return text.trim().split(/\n\s*\n/).map(function (para) {
       var kids = [];
@@ -1181,7 +1187,7 @@
     if (typeof own === 'string' && own.trim()) ownWords(own).forEach(function (p) { card.appendChild(p); });
     else if (!bare) card.appendChild(h('p', { text: 'This center does not take referrals on this website yet. Please send it the intake form, with the case documents, by email or post:' }));
     c.blocks.forEach(function (b) { card.appendChild(contactBlock(b)); });
-    if (!bare) card.appendChild(pdfButtons());
+    if (!bare) card.appendChild(ownForm(code) || pdfButtons());
     return card;
   }
   function centreLine(code) {   // W1 1, W10 1

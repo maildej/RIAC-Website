@@ -53,7 +53,7 @@ Audience: attorneys (public defenders, assigned counsel, mandated providers) —
 | `referral.html` | **The referral form**, nine steps drawn by `js/referral.js` from `js/referral-data.js`, sent to the worker. See "The referral form and the attorney portal" |
 | `complete.html` | **Complete This Referral** (CS250 1, live since 1 December 2026, stage 2's step 4): `complete.html#<reference>`, the referral form in its completion mode (`data-mode="complete"`), opened from the portal's link for a referral whose `completion` is "wanted" or "sent". Unlisted, noindex; its menu, footer and policy are `referral.html`'s |
 | `portal/` | **Your Referrals**, the attorney portal: `index.html` (sign in by an emailed link, then the list) and `add.html` (Send RIAC A Message, W97 1; once Add To This Referral, then Send RIAC An Update), both run by `js/portal.js`. Links inside use `../` |
-| `confirm/` | **Confirm Receipt** (W145): `confirm/#r=<token>`, opened by a center's staff from the button in a referral's email, run by `js/confirm.js`. Unlisted, noindex; links inside use `../` |
+| `confirm/` | **Confirm Receipt** (W145): `confirm/#r=<token>`, opened by a center's staff from the button in a referral's email, run by `js/confirm.js`; at step 5 it sets the referral's status (W147). Unlisted, noindex; links inside use `../` |
 | `css/style.css` | All styling, shared by every page. At the top in `:root`: the brand and region colors, and the type scale (`--fs-*`) — see "Design rules" below |
 | `css/referral.css` | The form's and the portal's own styles, loaded after `style.css` by those pages only: the step bar, the questions (each step a ruled sheet, W103 3), tick tiles, document boxes, the copy and its print, the portal's list |
 | `js/referral-data.js` | **Every question on the form**: its key and choice codes exactly as the worker's contract has them, its words on screen and its guidance; the centers' contact details (a copy of `contact.html`); the "Before You Receive RIAC Advice" warnings with their advisories' titles and PDF addresses (W32 1; a copy of what `advisories.html` lists); the worker's address and the Turnstile key. Change wording here | 
@@ -1869,8 +1869,14 @@ every key and code the pages send.
   referrals on this website yet …"**, with its details and the two PDFs below as before; with none, the card is as before. They are
   always set as text, never as HTML (`ownWords` in `js/referral.js`): a blank line starts a paragraph, a line break is kept, and an
   email address, a telephone number or an https address in them is a link. So a link to another site can appear there, the
-  owner's own doing. The page does not yet draw a center's own form (`formUrl`): W146. Checks `tests\own-words-check.mjs` (33,
+  owner's own doing. Checks `tests\own-words-check.mjs` (33,
   1360 to 320 px), and tried against the worker chat's local worker. **Live since 28 December 2026**, ahead of the worker's half.
+- **W146 1, a center's own form** (28 December 2026; the same draft): where the worker sends a center's `formUrl`, **one button
+  across its card, "This Center's Intake Form", stands in place of our two PDFs** and opens the form in a new tab. It is a link to
+  another site, the owner's choice here (the address is typed in RIAC's table of centers); only an `https` address is taken, and
+  anything else leaves the two PDFs (`ownForm` in `js/referral.js`). Not at step 1 and not for New York City. Chosen over the
+  address in the center's own words with the PDFs kept ("2"). Checks `tests\own-words-check.mjs` (49). **Live since 28 December
+  2026**, ahead of the worker's half.
 - **W145 1, the Confirm Receipt page** (28 December 2026; the owner's step 4, "Referral with a basic portal (I.e. which just
   confirms receipt and the intake/case number, not the interactive parts)"; contract draft 49): a center that is emailed its
   referrals presses Confirm Receipt in the email, and **`confirm/#r=<token>`** opens: **one narrow card, as the portal's
@@ -1882,6 +1888,15 @@ every key and code the pages send.
   more than a year old says "This link cannot be used". Chosen over a wide card, the referral at the left and the number at the
   right ("2"). Checks `tests\confirm-check.mjs` (46), and tried against the worker chat's local worker. **Live since 28
   December 2026**, ahead of the worker's half: no email carries the button until it is live.
+- **W147 1, a center's status at step 5** (28 December 2026; the owner: "1 is good"; contract draft 50): the notice a step 5
+  center gets has three buttons, Received, Waiting For Documents and Advice Sent, and each opens the same page with its answer after
+  the token (`&a=documents`). The page is then headed **"Referral Status"**, and over the case number stands **"Status, shown to the
+  attorney", three choices one over another**, the one pressed in the email already picked; **Save Status** is what saves it, and a green
+  "✓ Saved: Waiting For Documents" then stands under the name. Nothing is picked when the link says none and none was given before:
+  Save Status then stops in red. The words and order of the three come from the worker (`answers`); with none (step 4) the page is
+  W145 1's, and an `&a=` is ignored. The answer goes to the worker, which lays it over the referral in Your Referrals; it is never
+  written in the center's base. Chosen over a drop-down ("2"). Checks `tests\confirm-check.mjs` (79) and `tests\step5-local.mjs` (11, at
+  1360 and 390 px, against the worker chat's local worker). **Live since 28 December 2026**; no center is on step 5 yet.
 - **All guidance is in italics** (the owner's instruction, 18 October 2026): every piece of grey
   guidance on the form, inside the boxes and out, the length notes, "Select any which apply" and
   the step hints included. Inside a box, the example and the instruction are then told apart by
