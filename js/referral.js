@@ -129,6 +129,8 @@
   function listCentre(code) { return (LISTS && LISTS.centres || []).filter(function (c) { return c.code === code; })[0] || null; }
   // A mode this page does not know is "none": it never says a center will receive a referral when it may not
   function modeOf(code) { var c = listCentre(code); return c && (c.mode === 'system' || c.mode === 'email') ? c.mode : 'none'; }
+  // Contract draft 48: Dan switches each center's step (1 to 6). Step 1, "Bare contact details": its card is the details alone
+  function bareOf(code) { var c = listCentre(code); return !!c && c.step === 1; }
 
   // ---------- The route: which center receives the referral (W1, W7, W8, W10) -----------------------------------
 
@@ -1140,7 +1142,7 @@
   function pdfButtons() {
     return h('div', { class: 'pdfs' }, D.PDFS.map(function (p) { return h('a', { class: 'btn btn-step', href: p.href, download: true, text: p.text }); }));
   }
-  function notOnlineCard(code) {   // W7 1
+  function notOnlineCard(code) {   // W7 1; RW21, step 1: no sentence and no PDFs
     var c = centreOf(code);
     var card = h('div', { class: 'elsewhere' });
     card.style.setProperty('--rc', c.colour);
@@ -1151,9 +1153,10 @@
       return card;
     }
     card.appendChild(h('h3', { text: c.name }));
-    card.appendChild(h('p', { text: 'This center does not take referrals on this website yet. Please send it the intake form, with the case documents, by email or post:' }));
+    var bare = bareOf(code);
+    if (!bare) card.appendChild(h('p', { text: 'This center does not take referrals on this website yet. Please send it the intake form, with the case documents, by email or post:' }));
     c.blocks.forEach(function (b) { card.appendChild(contactBlock(b)); });
-    card.appendChild(pdfButtons());
+    if (!bare) card.appendChild(pdfButtons());
     return card;
   }
   function centreLine(code) {   // W1 1, W10 1
@@ -2387,6 +2390,14 @@
     sending = true; render();
     post(referral, 0, before);
   }
+  // Contract draft 48: a center can be switched off while a form for it is open, and Send is then refused. Step 1 must show
+  // its card, not the lists' old "will receive this referral", so they are read again (the browser may still hold the old).
+  function centreOff() {
+    var code = receivingCentre();
+    var off = function () { var c = listCentre(code); if (c && modeOf(code) !== 'none') { c.mode = 'none'; c.step = null; } };
+    off();
+    api('GET', '/v1/lists').then(function (r) { if (r.status === 200 && r.body.centres) { LISTS.centres = r.body.centres; off(); } });
+  }
   // RW14 2 (contract draft 31): sent while signed in to the portal in this tab, the referral carries the sign-in, so the
   // portal can take the attorney's details from it. Only on the referral itself, never on the upload batch or the files
   // (a sign-in there makes an addition's batch, and the referral is then refused). An ended sign-in refuses nothing.
@@ -2406,7 +2417,11 @@
       var was = r.status === 400 ? arrived(r.body) : null;
       if (was) { showArrived(was); return; }
       if (r.status === 400 && expired(r.body)) { pendingSend = true; pendingNote = COMPLETE ? D.COMPLETE.expired : 'The upload had expired. One more check that you are not a robot, then the files and the referral are sent again.'; renewBatch(); return; }
-      if (r.status === 400 && r.body.error === 'invalid') { workerErrors(r.body.fields || []); return; }
+      if (r.status === 400 && r.body.error === 'invalid') {
+        if (!COMPLETE && (r.body.fields || []).some(function (f) { return f.problem === 'not-online'; })) centreOff();
+        workerErrors(r.body.fields || []);
+        return;
+      }
       if (COMPLETE && ([401, 404, 429].indexOf(r.status) !== -1 || (r.status === 503 && r.body.error !== 'daily-limit'))) { completeRefused(r); return; }
       // Two refusals share 413: the files too large for a centre reached by email, and the answers too long (W-Q03)
       if (r.status === 413 && ((r.body.fields || [])[0] || {}).problem === 'too-large-for-email') {
