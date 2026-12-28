@@ -33,7 +33,7 @@ Replace `USERNAME` with the GitHub username. After this, publishing future edits
 ## Step 3 — Turn on GitHub Pages
 
 1. In the repo: **Settings** → **Pages** (left sidebar).
-2. Under "Build and deployment", set Source to **Deploy from a branch**, branch **main**, folder **/ (root)**. Save.
+2. Under "Build and deployment", set Source to **GitHub Actions**. (Since 28 December 2026: only the website's own files are published, by `.github/workflows/publish.yml`. It was "Deploy from a branch".)
 3. Under "Custom domain", it should show `nyriac.com` (picked up from the CNAME file). If not, type `nyriac.com` and Save.
 4. Wait a few minutes, then tick **Enforce HTTPS** (it appears once the certificate is ready — can take up to a day after DNS is set in Step 4).
 

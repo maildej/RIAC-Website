@@ -39,7 +39,7 @@ Audience: attorneys (public defenders, assigned counsel, mandated providers) —
 ## Technical setup
 
 - **Plain static HTML/CSS.** No build step, no frameworks, no Jekyll (`.nojekyll` disables it). JavaScript is limited to small plain scripts in `js/` (the advisory search, the map tooltips, the download-request form), plus the referral form's and the portal's, which are larger but still plain JavaScript with no library and no build step. External dependencies: Google Fonts (Source Serif 4 + Source Sans 3; Inter until W119 2b) loaded via a `<link>` in each page's `<head>`, and, on the form and the portal only, Cloudflare's Turnstile bot check, loaded from `challenges.cloudflare.com` when it is needed.
-- **Hosting:** GitHub Pages, deployed from the `main` branch of a GitHub repo.
+- **Hosting:** GitHub Pages, deployed from the `main` branch of a GitHub repo. **Since 28 December 2026 only the website's own files are published** (security review SR3's R3-D5-4; the owner set Settings > Pages > Source to "GitHub Actions"): every push to `main` runs `.github/workflows/publish.yml`, which publishes what `tools/site-files.sh` copies. This file, `NOTES.md`, `SETUP.md`, `cms/` and `tools/` are not served on nyriac.com, but **the repository is public, so they can still be read on github.com**: nothing private goes in them.
 - **Domain:** `nyriac.com`, registered at **Wix**. Wix does not allow domain transfers or nameserver changes, so DNS is managed inside Wix: A records point the apex domain to GitHub Pages' IPs, and a CNAME points `www` to the GitHub Pages address. The `CNAME` file in this folder tells GitHub Pages the custom domain. See `SETUP.md` for the exact records.
 
 ## File map
@@ -67,7 +67,8 @@ Audience: attorneys (public defenders, assigned counsel, mandated providers) —
 | `tools/` | Map generator (`build-map.py` + county boundary data). **The owner can ignore this folder**; it's only needed if region/county assignments ever change. It regenerates `tools/map-inline.svg`, which is pasted into `index.html` and mirrored in `images/`. |
 | `404.html` | Shown for broken links (uses absolute `/` paths) |
 | `CNAME` | Custom domain for GitHub Pages — **do not delete or edit** |
-| `.nojekyll` | Tells GitHub Pages to serve files as-is — **do not delete** |
+| `.github/workflows/publish.yml`, `tools/site-files.sh` | **What publishes the site** (see Hosting above): the first runs on every push to `main`, the second lists what is published. **A new file or folder at the top of the repository (other than an `.html` page) must be added to one of the script's two lists**, `SITE` (published) or `KEPT` (not); until it is, the publish stops and the site stays as it was |
+| `.nojekyll` | Tells GitHub Pages to serve files as-is; it matters only if Pages is ever set back to publish from the branch — **do not delete** |
 | `SETUP.md` | One-time GitHub + Wix DNS setup instructions |
 | `NOTES.md` | Pointer file. `AIRTABLE.md` and `AIRTABLE-TODO.md` **live in the private repo `maildej/RIAC-Airtable`**, because this repository is public |
 
@@ -128,9 +129,9 @@ An unlisted, `noindex` admin page at `admin/index.html` running **Decap CMS** (l
 
 ⚠️ **Not in this repository, and deliberately so.** The staff Outlook signature is a **brand-kit
 asset, not website content.** The master copy is an HTML file in the owner's **OneDrive brand
-kit**, alongside the logo files. It is kept out of this repository because anything on `main` is
-automatically served at a nyriac.com address, and the signature has no business being on the
-public website.
+kit**, alongside the logo files. It is kept out of this repository because the repository is public
+and most of what is on `main` is served at a nyriac.com address, and the signature has no business
+being on the public website.
 
 **Do not re-add it to this repo.** If it needs changing, ask the owner for the file from OneDrive,
 edit it, and give it back — do not commit it.
@@ -200,7 +201,7 @@ The point of the command is that a chat can be closed at any moment without losi
   page that carries them**: `index.html`, `advisories.html`, `intake.html`, `contact.html`,
   `request.html`, `thanks.html`, `404.html`, `referral.html`, `complete.html`, and `portal/index.html`, `portal/add.html` and `confirm/index.html` (whose links start `../`).
 - Pages use relative links (`advisories.html`); only `404.html` uses absolute links (`/advisories.html`) because it is served from other addresses; the portal's pages, one folder down, use `../`.
-- To publish changes: commit and push to `main` (or upload the changed files via github.com); GitHub Pages redeploys automatically in ~1 minute.
+- To publish changes: commit and push to `main` (or upload the changed files via github.com); GitHub publishes it automatically in a minute or two (the run "Publish nyriac.com" under the repository's Actions tab). If that run fails, the site stays as it was: read what the run says; most likely a new top-level file is in neither list in `tools/site-files.sh`.
 - **Every public page carries a security policy** (a `<meta http-equiv="Content-Security-Policy">` right after
   the charset line): scripts only from this site, no inline scripts or styles, fonts from Google, and on
   `request.html` also Formspree. **A new page copies it, and colours or other styles go in `css/style.css`, never
@@ -2107,7 +2108,7 @@ reasoning, is rule 10 of `CLAUDE.md` in `maildej/RIAC-Airtable`.
   security and quality.md` on the desktop, routed to the website chat by the dispatcher on the owner's word. **Fixed, and
   live with W103 3 since 27 October 2026** (faults, no mockup): W-Q01 (step 6 blank for an appeal or post-conviction
   relief; **live on its own since 27 October**, from `claude/w-appeal-fix`), W-S03 (`robots.txt` keeps search engines off `CLAUDE.md`, `NOTES.md`,
-  `SETUP.md` and `tools/`, which Pages serves), W-S06 (a draft untouched for 12 hours is dropped on load: some browsers
+  `SETUP.md` and `tools/`, which Pages served until 28 December 2026), W-S06 (a draft untouched for 12 hours is dropped on load: some browsers
   bring a closed tab's storage back), W-S14 (a sign-in link that met no answer, too many tries or the worker down keeps
   the browser's secret and says to open it again), W-Q04 (the portal no longer promises a message can go when the
   upload batch cannot be made), W-Q05 (a refused answer outside the question lists named in words and found on its own
@@ -2248,7 +2249,8 @@ reasoning, is rule 10 of `CLAUDE.md` in `maildej/RIAC-Airtable`.
     waits at most), on the form and the portal; nothing on screen changes. `tests\sr2-429-check.mjs` (9). Live since 26
     November 2026 (main 7fa1413, Pages run 149). With it, R2-D3-3's page side is W129 2, also live.
   - **Notes for the owner:** R2-D5-V2, nyriac.com serves the whole repository, so `CLAUDE.md` answers on RIAC's own
-    domain (the repository is public anyway; only the site's files could be published, through a Pages workflow);
+    domain (**fixed 28 December 2026**: only the site's own files are published, see Hosting; the repository itself is
+    still public);
     R2-D5-4, four old branches still hold an old base ID that main's history keeps anyway (deleting them is tidying).
 - **Security review (CS5, 20 October 2026)**: report in `riac-handover\CS5\security-review.md` on the desktop. Done:
   findings 1 (download link) and 2 (Decap pinned), both **live** (pull requests #20 and #22); 4 (.doc refused), 6
