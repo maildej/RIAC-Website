@@ -1270,3 +1270,15 @@ mark { background: #fff3a8; color: inherit; padding: 0 .05em; }
 .trace-bar button { background: none; border: 0; padding: .1rem 0; font: inherit; font-size: var(--fs-small); font-weight: 600; color: var(--navy); cursor: pointer; text-align: left; }
 .trace-bar button:hover { text-decoration: underline; }
 .trace-bar button:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+
+/* Confirm Receipt (contract draft 49): the portal's sign-in card, with the referral's facts as a small ruled grid; green once
+   the center has confirmed */
+.confirm-card .held-grid { border: 1px solid #c3c9d2; margin: 0 0 1.1rem; }
+.confirm-card .held-grid .hf:nth-child(n) { border-left: 0; border-top: 1px solid #e1e4e9; }
+.confirm-card .held-grid .hf:first-child { border-top: 0; }
+.confirm-card .field > input { border-color: #838d9b; }   /* W108 1 */
+.confirm-card .field-err:empty { display: none; }
+.confirm-card .field.has-err > input { border-color: var(--bad); box-shadow: 0 0 0 1px var(--bad); }
+.confirm-card .btn:last-child { margin-bottom: 0; }
+.confirm-card p.c-done { background: color-mix(in srgb, var(--r2) 14%, white); border: 1px solid color-mix(in srgb, var(--r2) 45%, white); border-left: 5px solid var(--r2);
+  border-radius: 6px; color: #1d5a2a; font-weight: 600; text-align: center; padding: .45rem .8rem; margin-bottom: 1rem; }

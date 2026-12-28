@@ -53,6 +53,7 @@ Audience: attorneys (public defenders, assigned counsel, mandated providers) —
 | `referral.html` | **The referral form**, nine steps drawn by `js/referral.js` from `js/referral-data.js`, sent to the worker. See "The referral form and the attorney portal" |
 | `complete.html` | **Complete This Referral** (CS250 1, live since 1 December 2026, stage 2's step 4): `complete.html#<reference>`, the referral form in its completion mode (`data-mode="complete"`), opened from the portal's link for a referral whose `completion` is "wanted" or "sent". Unlisted, noindex; its menu, footer and policy are `referral.html`'s |
 | `portal/` | **Your Referrals**, the attorney portal: `index.html` (sign in by an emailed link, then the list) and `add.html` (Send RIAC A Message, W97 1; once Add To This Referral, then Send RIAC An Update), both run by `js/portal.js`. Links inside use `../` |
+| `confirm/` | **Confirm Receipt** (W145): `confirm/#r=<token>`, opened by a center's staff from the button in a referral's email, run by `js/confirm.js`. Unlisted, noindex; links inside use `../` |
 | `css/style.css` | All styling, shared by every page. At the top in `:root`: the brand and region colors, and the type scale (`--fs-*`) — see "Design rules" below |
 | `css/referral.css` | The form's and the portal's own styles, loaded after `style.css` by those pages only: the step bar, the questions (each step a ruled sheet, W103 3), tick tiles, document boxes, the copy and its print, the portal's list |
 | `js/referral-data.js` | **Every question on the form**: its key and choice codes exactly as the worker's contract has them, its words on screen and its guidance; the centers' contact details (a copy of `contact.html`); the "Before You Receive RIAC Advice" warnings with their advisories' titles and PDF addresses (W32 1; a copy of what `advisories.html` lists); the worker's address and the Turnstile key. Change wording here | 
@@ -197,7 +198,7 @@ The point of the command is that a chat can be closed at any moment without losi
 
 - Navigation (header) and footer are copied into each page — when editing them, update **every
   page that carries them**: `index.html`, `advisories.html`, `intake.html`, `contact.html`,
-  `request.html`, `thanks.html`, `404.html`, `referral.html`, `complete.html`, and `portal/index.html` and `portal/add.html` (whose links start `../`).
+  `request.html`, `thanks.html`, `404.html`, `referral.html`, `complete.html`, and `portal/index.html`, `portal/add.html` and `confirm/index.html` (whose links start `../`).
 - Pages use relative links (`advisories.html`); only `404.html` uses absolute links (`/advisories.html`) because it is served from other addresses; the portal's pages, one folder down, use `../`.
 - To publish changes: commit and push to `main` (or upload the changed files via github.com); GitHub Pages redeploys automatically in ~1 minute.
 - **Every public page carries a security policy** (a `<meta http-equiv="Content-Security-Policy">` right after
@@ -349,7 +350,7 @@ every key and code the pages send.
   open the page properly** (GitHub Pages cannot send the headers that forbid framing; security review CS5, finding 6).
 - **Go-live checklist** (security review CS5, finding 9), in the same step as the worker's MODE "live": **remove
   `http://localhost:8789` from `connect-src` in the policy of `referral.html`, `portal/index.html` and
-  `portal/add.html`** (and `complete.html`, once published: the held H2 branch does not know it, so give it the Send A Case menu and footer there too); the live pages then talk only to the live worker.
+  `portal/add.html`** (and `complete.html`, once published: the held H2 branch does not know it, so give it the Send A Case menu and footer there too; the same for `confirm/index.html`); the live pages then talk only to the live worker.
 - **The trial run, then the go-live** (agreed 20 October 2026 with the worker chat and the dispatcher; the full plan,
   with every check, is `riac-handover\W\trial-plan.md` on the desktop). Each step waits for the owner's yes.
   - **S0:** the deployed worker made able to take a test referral: the case-start chat's receiving side and what the
@@ -1870,6 +1871,17 @@ every key and code the pages send.
   email address, a telephone number or an https address in them is a link. So a link to another site can appear there, the
   owner's own doing. The page does not yet draw a center's own form (`formUrl`): W146. Checks `tests\own-words-check.mjs` (33,
   1360 to 320 px), and tried against the worker chat's local worker. **Live since 28 December 2026**, ahead of the worker's half.
+- **W145 1, the Confirm Receipt page** (28 December 2026; the owner's step 4, "Referral with a basic portal (I.e. which just
+  confirms receipt and the intake/case number, not the interactive parts)"; contract draft 49): a center that is emailed its
+  referrals presses Confirm Receipt in the email, and **`confirm/#r=<token>`** opens: **one narrow card, as the portal's
+  sign-in**: the center's name, the referral's reference, the client's initials and the day it was emailed in a small ruled grid,
+  then "Your case number, shown to the attorney" (optional; at least one digit, 30 characters at most) and **Confirm Receipt**.
+  Pressed, a green "✓ Received Dec 28, 2026" stands under the name; the same link can be opened again to add or change the number. The attorney sees both
+  in Your Referrals. **Opening the page only looks; the press is what confirms**, since mail programs open links by themselves. No
+  sign-in and no bot check; nothing is kept in the browser, and the token leaves the address bar at once. A link that is wrong or
+  more than a year old says "This link cannot be used". Chosen over a wide card, the referral at the left and the number at the
+  right ("2"). Checks `tests\confirm-check.mjs` (46), and tried against the worker chat's local worker. **Live since 28
+  December 2026**, ahead of the worker's half: no email carries the button until it is live.
 - **All guidance is in italics** (the owner's instruction, 18 October 2026): every piece of grey
   guidance on the form, inside the boxes and out, the length notes, "Select any which apply" and
   the step hints included. Inside a box, the example and the instruction are then told apart by
