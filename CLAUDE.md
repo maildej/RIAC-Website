@@ -1848,6 +1848,20 @@ every key and code the pages send.
   office the center has**, each named where there is more than one ("Nassau County, …; Suffolk County, …"); it had given
   Nassau's alone, to a Suffolk attorney too. A long address no longer runs past that box on the smallest phones. Checks
   `tests\center-mode-check.mjs` (67, 1360 to 320 px). **Live since 28 December 2026.**
+- **A center's step** (28 December 2026; the owner's own list of six, typed in the worker chat: "1. Bare contact details 2.
+  Contact details with instructions … 3. Referral with no portal which sends structured info to the center by email 4.
+  Referral with a basic portal (I.e. which just confirms receipt and the intake/case number, not the interactive parts) 5.
+  Referral and portal without full use of tugboat 6. Tugboat"): each center in the worker's lists carries `step` (1 to 6, or
+  null) beside its `mode` (contract drafts 48 and 49), and it can change at any time. **At step 1** the center's card on
+  the form is its contact details alone, with no sentence and no PDFs; at step 2, with no step sent, and for New York City it is
+  as W7 1 had it. **At step 4** the form says the center is emailed but no longer that the referral will not appear in Your
+  Referrals (that is said for step 3 alone, before Send by the step and after it by the answer's `inPortal`), and the card
+  after Send has Go To Your Referrals, without the 20-minutes line: such a referral is in the list at once. Its line there
+  needed no change: the client's initials, "Emailed to the center", then "Received by the center" with the center's own case
+  number once it gives one, and nothing to press. **A center switched off while a form for it is open:** Send is refused, the
+  lists are read again, and step 1 shows the center's card instead of "will receive this referral". Checks
+  `tests\center-steps-check.mjs` (86) and `tests\step4-local.mjs` (19, at 1360 and 390 px, against the worker chat's local
+  worker). **Live since 28 December 2026**, ahead of the worker's half: nothing shows until it sends a step.
 - **All guidance is in italics** (the owner's instruction, 18 October 2026): every piece of grey
   guidance on the form, inside the boxes and out, the length notes, "Select any which apply" and
   the step hints included. Inside a box, the example and the instruction are then told apart by
