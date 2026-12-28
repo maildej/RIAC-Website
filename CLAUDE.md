@@ -1847,8 +1847,7 @@ every key and code the pages send.
   its center stops taking referrals here goes back to step 1 at Send. **After an emailed referral the card gives every
   office the center has**, each named where there is more than one ("Nassau County, …; Suffolk County, …"); it had given
   Nassau's alone, to a Suffolk attorney too. A long address no longer runs past that box on the smallest phones. Checks
-  `tests\center-mode-check.mjs` (67, 1360 to 320 px). **Built and checked 28 December 2026, not yet published** (branch
-  `claude/center-mode-faults`).
+  `tests\center-mode-check.mjs` (67, 1360 to 320 px). **Live since 28 December 2026.**
 - **All guidance is in italics** (the owner's instruction, 18 October 2026): every piece of grey
   guidance on the form, inside the boxes and out, the length notes, "Select any which apply" and
   the step hints included. Inside a box, the example and the instruction are then told apart by
