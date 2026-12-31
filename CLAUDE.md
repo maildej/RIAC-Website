@@ -2104,12 +2104,15 @@ reasoning, is rule 10 of `CLAUDE.md` in `maildej/RIAC-Airtable`.
     had gained 20 Penal Law rows (18 offenses it lacked, the ON chat's; among them 125.27(1)(a)(ii-a), 195.08, 215.80, and
     400.03(8) and (9) as two tiers each) and 56 VTL rows (traffic infractions, unreviewed and named as the State's charge
     codes name them, on it since 21 December); nothing was removed or changed. 2,050 charges (1,848 Penal Law, 202 VTL) of
-    2,225 rows, 167 definitions left out; 193 KB, 20 KB as sent. **Left out too: its 8 rows under other laws** (5 Tax Law, 1
-    Social Services Law, 2 Correction Law), because the live worker takes a charge under Penal Law or VTL only and would
-    refuse the whole referral; an attorney can still add one as typed. `build-offenses.mjs` now leaves out any law not in its
-    `WORKER_LAWS`: the worker first, then a law there, with its short name in `CHARGES.law` (`js/referral-data.js`) and in the
-    search's law prefixes (`js/referral.js`). Checks `tests\offenses-1231-check.mjs` (1360 and 390 px), the two above and
-    `w101-check`. **Live since 31 December 2026.** Passed to the database chat: a note subject naming the kinds of document when an update carries
+    2,225 rows, 167 definitions left out; 193 KB, 20 KB as sent. **Live since 31 December 2026.** Its 8 rows under
+    other laws (5 Tax Law, 1 Social Services Law, 2 Correction Law) were left out that day, because the worker then took a
+    charge under Penal Law or VTL only and would have refused the whole referral. **Since 1 January 2027 the worker takes all
+    five laws (contract draft 52) and the 8 are on the form**: 2,058 charges, 194 KB. The charge search reads "tax law 1802",
+    "SSL 147" and "correction law 168-f" (`LAW_TYPED` in `js/referral.js`) and finds a name whether it spells "Fifth" or
+    "5th"; these lines name the law in full and have no Attempted tick. `build-offenses.mjs` leaves out any law not in its
+    `WORKER_LAWS`: **for a new law, the worker first, then that list and `LAW_TYPED`**. Checks `tests\three-laws-check.mjs` and
+    `tests\offenses-1231-check.mjs` (1360 and 390 px), the two above and `w101-check`. **Live since 1 January 2027**; no real
+    referral had carried a charge under the three by then. Passed to the database chat: a note subject naming the kinds of document when an update carries
   only files. **W62 a**: emailed links only for now; passkeys later, when the owner says. S3's small finding is fixed by
   **W77 1**.
   Airtable's own form is no longer public, so it is **not** linked from this site.

@@ -664,16 +664,29 @@
       src.laws[law].forEach(function (r) {
         OFFENSES.push({ law: law, statute: r[0], tier: r[1], name: r[2], cls: r[3], att: r[4], unknown: UNKNOWN_SUB.test(r[0]),
           sk: r[0].replace(UNKNOWN_SUB, '').toLowerCase().replace(/[^0-9a-z]/g, ''),
-          words: (r[2] + ' ' + (CH.law[law] || '') + ' ' + law).toLowerCase().split(/[^0-9a-z]+/).filter(Boolean) });
+          words: (r[2] + ' ' + (CH.law[law] || '') + ' ' + law).toLowerCase().split(/[^0-9a-z]+/).filter(Boolean)
+            .map(function (w) { return ORDINALS[w] || w; }) });   // as a search's own words are: "Fifth" and "5th" alike
       });
     });
     return OFFENSES;
   }
+  // The law typed before a number: "PL 120", "vtl 1192", "tax law 1802", "SSL 147", "correction law 168-f". The last three
+  // laws' short forms count only right before a number, so a name being typed ("tax fraud", "class") is not cut short.
+  var LAW_TYPED = [
+    ['Penal Law', /^(p\.?\s?l\.?|penal\s+law)(\s+|$|(?=\d))/],
+    ['VTL', /^(v\.?\s?t\.?\s?l\.?|vehicle\s+(and|&)\s+traffic\s+law)(\s+|$|(?=\d))/],
+    ['Tax Law', /^(tax\s+law(\s+|$|(?=\d))|(tax|t\.?\s?l\.?)\s*(?=\d))/],
+    ['Social Services Law', /^(social\s+services\s+law(\s+|$|(?=\d))|(social\s+services|s\.?\s?s\.?\s?l\.?)\s*(?=\d))/],
+    ['Correction Law', /^(corrections?\s+law(\s+|$|(?=\d))|(corrections?|c\.?\s?l\.?)\s*(?=\d))/]
+  ];
   // By statute number ("120.00(1)", "PL 120", "1192(3)") or by name ("assault 3", "robbery second degree", "dwi").
   function chargeMatches(text) {
     var q = text.toLowerCase().replace(/§/g, ' ').trim(), law = null;
-    var m = q.match(/^(p\.?\s?l\.?|penal\s+law|v\.?\s?t\.?\s?l\.?|vehicle\s+(and|&)\s+traffic\s+law)(\s+|$|(?=\d))/);
-    if (m) { law = /^p/.test(m[1]) ? 'Penal Law' : 'VTL'; q = q.slice(m[0].length).trim(); }
+    LAW_TYPED.some(function (l) {
+      var m = q.match(l[1]);
+      if (m) { law = l[0]; q = q.slice(m[0].length).trim(); }
+      return m;
+    });
     if (!q) return [];
     var list = offenses().filter(function (o) { return !law || o.law === law; });
     var out = [];

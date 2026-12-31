@@ -1,10 +1,10 @@
 // RIAC's list of New York offenses, for the charge picker on the referral form (W101 1a in CLAUDE.md): public law
 // only. Each row is [statute, prior-offense tier, name, class, class as an attempt], under its law. The law, statute and
 // tier are written exactly as RIAC's own list has them, so a charge chosen here is matched to one offense there; the
-// form shows them more plainly. Definitions sections are left out. Made 2026-12-31; it does not change by itself:
+// form shows them more plainly. Definitions sections are left out. Made 2027-01-01; it does not change by itself:
 // when RIAC's list changes, a chat makes this file again (riac-handover\W\tools on the owner's desktop).
 window.RIAC_OFFENSES = {
-  made: "2026-12-31",
+  made: "2027-01-01",
   laws: {
     "Penal Law": [
       ["100.00","","Criminal Solicitation 5th","Violation","Violation"],
@@ -2059,6 +2059,20 @@ window.RIAC_OFFENSES = {
       ["2257-A","","Failing to deliver a dealer registration or number plates after suspension","Unclassified Misdemeanor",""],
       ["2257-A.5","","Failing to deliver a dealer registration or number plates to a peace officer","Unclassified Misdemeanor",""],
       ["2413.4","","Failing to report a snowmobile accident","Unclassified Misdemeanor",""]
+    ],
+    "Tax Law": [
+      ["1802","","Criminal Tax Fraud In The Fifth Degree","A Misdemeanor",""],
+      ["1803","","Criminal Tax Fraud In The Fourth Degree","E Felony",""],
+      ["1805","","Criminal Tax Fraud In The Second Degree","C Felony",""],
+      ["1814(b)","","Poss or Transport or Offer for Sale Unstampd Cigarettes Subject to Tax","A Misdemeanor",""],
+      ["1814(c)(1)","","Willfully Possess/Transport/Sell 10,000 Or More Unstamped Cigarettes","E Felony",""]
+    ],
+    "Social Services Law": [
+      ["147(1)(a)(ii)","","Misuse Food Stamps:Value Greater Than $3,000","D Felony",""]
+    ],
+    "Correction Law": [
+      ["168-F(1)(a)","","Sex Offender Fail To Register Prior To Discharge/Release- 1st Offense","E Felony",""],
+      ["168-F(2)(a)","","Sex Offender Fail To Mail Verification Form In 10 Days- 1st Offense","E Felony",""]
     ]
   }
 };
