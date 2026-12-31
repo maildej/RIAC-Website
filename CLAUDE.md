@@ -2100,7 +2100,16 @@ reasoning, is rule 10 of `CLAUDE.md` in `maildej/RIAC-Airtable`.
     `tests\op-tiers-check.mjs` (1360 and 390 px) and `vtl-offenses-check.mjs`; `w101-check.mjs` updated for the new
     1192.3 tier, to run with the worker chat's local worker. **Live since 6 November 2026** (4:57 PM, the owner's "Yes,
     publish": `main` 278580c, Pages run 142; checked on nyriac.com: the file served as published, and the form's picker
-    showing 225.90(1)'s two tiers and 1192.2's four, each with its class). Passed to the database chat: a note subject naming the kinds of document when an update carries
+    showing 225.90(1)'s two tiers and 1192.2's four, each with its class). **Made again on 31 December 2026**: RIAC's list
+    had gained 20 Penal Law rows (18 offenses it lacked, the ON chat's; among them 125.27(1)(a)(ii-a), 195.08, 215.80, and
+    400.03(8) and (9) as two tiers each) and 56 VTL rows (traffic infractions, unreviewed and named as the State's charge
+    codes name them, on it since 21 December); nothing was removed or changed. 2,050 charges (1,848 Penal Law, 202 VTL) of
+    2,225 rows, 167 definitions left out; 193 KB, 20 KB as sent. **Left out too: its 8 rows under other laws** (5 Tax Law, 1
+    Social Services Law, 2 Correction Law), because the live worker takes a charge under Penal Law or VTL only and would
+    refuse the whole referral; an attorney can still add one as typed. `build-offenses.mjs` now leaves out any law not in its
+    `WORKER_LAWS`: the worker first, then a law there, with its short name in `CHARGES.law` (`js/referral-data.js`) and in the
+    search's law prefixes (`js/referral.js`). Checks `tests\offenses-1231-check.mjs` (1360 and 390 px), the two above and
+    `w101-check`. **Live since 31 December 2026.** Passed to the database chat: a note subject naming the kinds of document when an update carries
   only files. **W62 a**: emailed links only for now; passkeys later, when the owner says. S3's small finding is fixed by
   **W77 1**.
   Airtable's own form is no longer public, so it is **not** linked from this site.
