@@ -2112,7 +2112,12 @@ reasoning, is rule 10 of `CLAUDE.md` in `maildej/RIAC-Airtable`.
     "5th"; these lines name the law in full and have no Attempted tick. `build-offenses.mjs` leaves out any law not in its
     `WORKER_LAWS`: **for a new law, the worker first, then that list and `LAW_TYPED`**. Checks `tests\three-laws-check.mjs` and
     `tests\offenses-1231-check.mjs` (1360 and 390 px), the two above and `w101-check`. **Live since 1 January 2027**; no real
-    referral had carried a charge under the three by then. Passed to the database chat: a note subject naming the kinds of document when an update carries
+    referral had carried a charge under the three by then. **Made again that evening** (the ON chat's word): 265.45 and
+    265.46 change on January 19, 2027, so their rows now carry when the offense was committed as their tier ("Committed
+    Before January 19, 2027", "Committed From January 19, 2027"), and 265.51, 400.00(10)(c), 400.00(20)(c) and 400.06 are
+    new; 260.35(1) is an A misdemeanor there now. 2,065 charges (1,855 Penal Law). The picker prints the date because RIAC's
+    display name holds it, the earlier first (`tierRank` in `build-offenses.mjs`). Check `tests\jan19-check.mjs`. **Live since 1
+    January 2027** (evening). Passed to the database chat: a note subject naming the kinds of document when an update carries
   only files. **W62 a**: emailed links only for now; passkeys later, when the owner says. S3's small finding is fixed by
   **W77 1**.
   Airtable's own form is no longer public, so it is **not** linked from this site.

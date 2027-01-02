@@ -1,8 +1,9 @@
 // RIAC's list of New York offenses, for the charge picker on the referral form (W101 1a in CLAUDE.md): public law
-// only. Each row is [statute, prior-offense tier, name, class, class as an attempt], under its law. The law, statute and
-// tier are written exactly as RIAC's own list has them, so a charge chosen here is matched to one offense there; the
-// form shows them more plainly. Definitions sections are left out. Made 2027-01-01; it does not change by itself:
-// when RIAC's list changes, a chat makes this file again (riac-handover\W\tools on the owner's desktop).
+// only. Each row is [statute, tier (prior offenses, or when it was committed), name, class, class as an attempt], under
+// its law. The law, statute and tier are written exactly as RIAC's own list has them, so a charge chosen here is
+// matched to one offense there; the form shows them more plainly. Definitions sections are left out. Made 2027-01-01;
+// it does not change by itself: when RIAC's list changes, a chat makes this file again (riac-handover\W\tools on the
+// owner's desktop).
 window.RIAC_OFFENSES = {
   made: "2027-01-01",
   laws: {
@@ -1442,7 +1443,7 @@ window.RIAC_OFFENSES = {
       ["260.34(1)","","Endangering the Welfare of a Vulnerable Elderly Person, or an Incompetent or Physically Disabled Person 1st","D Felony","E Felony"],
       ["260.34(2)","","Endangering the Welfare of a Vulnerable Elderly Person, or an Incompetent or Physically Disabled Person 1st","D Felony","E Felony"],
       ["260.34 - SUBSECTION UNKNOWN","","Endangering the Welfare of a Vulnerable Elderly Person, or an Incompetent or Physically Disabled Person 1st","D Felony","E Felony"],
-      ["260.35(1)","","Misrepresentation By, or on Behalf Of, a Caregiver for a Child or Children","Specific Penalty Laid Out In Statute","Specific Penalty Laid Out In Statute"],
+      ["260.35(1)","","Misrepresentation By, or on Behalf Of, a Caregiver for a Child or Children","A Misdemeanor","B Misdemeanor"],
       ["260.35(2)","","Misrepresentation By, or on Behalf Of, a Caregiver for a Child or Children","A Misdemeanor","B Misdemeanor"],
       ["260.35 - SUBSECTION UNKNOWN","","Misrepresentation By, or on Behalf Of, a Caregiver for a Child or Children","A Misdemeanor","B Misdemeanor"],
       ["263.05","","Use of a Child in a Sexual Performance","C Felony","D Felony"],
@@ -1577,15 +1578,19 @@ window.RIAC_OFFENSES = {
       ["265.38(1)","Third Violation","Unlawful Sale of a Non-microstamping-enabled Firearm — Third Violation","A Misdemeanor","B Misdemeanor"],
       ["265.38 - SUBSECTION UNKNOWN","First or Second Violation","Unlawful Sale of a Non-microstamping-enabled Firearm — First or Second Violation","Violation","Violation"],
       ["265.38 - SUBSECTION UNKNOWN","Third Violation","Unlawful Sale of a Non-microstamping-enabled Firearm — Third Violation","A Misdemeanor","B Misdemeanor"],
-      ["265.45(1)","","Failure to Safely Store Rifles, Shotguns, and Firearms 1st","A Misdemeanor","B Misdemeanor"],
-      ["265.45(2)","","Failure to Safely Store Rifles, Shotguns, and Firearms 1st","A Misdemeanor","B Misdemeanor"],
-      ["265.45(3)","","Failure to Safely Store Rifles, Shotguns, and Firearms 1st","A Misdemeanor","B Misdemeanor"],
-      ["265.45(4)","","Failure to Safely Store Rifles, Shotguns, and Firearms 1st","A Misdemeanor","B Misdemeanor"],
-      ["265.45 - SUBSECTION UNKNOWN","","Failure to Safely Store Rifles, Shotguns, and Firearms 1st","A Misdemeanor","B Misdemeanor"],
-      ["265.46","","Failure to Safely Store Rifles, Shotguns, and Firearms 2nd","Specific Penalty Laid Out In Statute","Specific Penalty Laid Out In Statute"],
+      ["265.45(1)","Committed Before January 19, 2027","Failure to Safely Store Rifles, Shotguns, and Firearms 1st — Committed Before January 19, 2027","A Misdemeanor","B Misdemeanor"],
+      ["265.45(1)","Committed From January 19, 2027","Failure to Safely Store Rifles, Shotguns, and Firearms — Committed From January 19, 2027","Violation",""],
+      ["265.45(2)","Committed Before January 19, 2027","Failure to Safely Store Rifles, Shotguns, and Firearms 1st — Committed Before January 19, 2027","A Misdemeanor","B Misdemeanor"],
+      ["265.45(2)","Committed From January 19, 2027","Failure to Safely Store Rifles, Shotguns, and Firearms — Committed From January 19, 2027","Violation",""],
+      ["265.45(3)","Committed Before January 19, 2027","Failure to Safely Store Rifles, Shotguns, and Firearms 1st — Committed Before January 19, 2027","A Misdemeanor","B Misdemeanor"],
+      ["265.45(4)","Committed Before January 19, 2027","Failure to Safely Store Rifles, Shotguns, and Firearms 1st — Committed Before January 19, 2027","A Misdemeanor","B Misdemeanor"],
+      ["265.45 - SUBSECTION UNKNOWN","Committed Before January 19, 2027","Failure to Safely Store Rifles, Shotguns, and Firearms 1st — Committed Before January 19, 2027","A Misdemeanor","B Misdemeanor"],
+      ["265.45 - SUBSECTION UNKNOWN","Committed From January 19, 2027","Failure to Safely Store Rifles, Shotguns, and Firearms — Committed From January 19, 2027","Violation",""],
+      ["265.46","Committed Before January 19, 2027","Failure to Safely Store Rifles, Shotguns, and Firearms 2nd — Committed Before January 19, 2027","Specific Penalty Laid Out In Statute","Specific Penalty Laid Out In Statute"],
       ["265.50(1)","","Criminal Manufacture, Sale, or Transport of an Undetectable Firearm, Rifle or Shotgun","D Felony","E Felony"],
       ["265.50(2)","","Criminal Manufacture, Sale, or Transport of an Undetectable Firearm, Rifle or Shotgun","D Felony","E Felony"],
       ["265.50 - SUBSECTION UNKNOWN","","Criminal Manufacture, Sale, or Transport of an Undetectable Firearm, Rifle or Shotgun","D Felony","E Felony"],
+      ["265.51","Committed From January 19, 2027","Failure to Safely Store Rifles, Shotguns, and Firearms When Accessible by a Minor or Prohibited Person — Committed From January 19, 2027","A Misdemeanor","B Misdemeanor"],
       ["265.55(1)","","Criminal Possession of an Undetectable Firearm, Rifle or Shotgun","E Felony","A Misdemeanor"],
       ["265.55(2)","","Criminal Possession of an Undetectable Firearm, Rifle or Shotgun","E Felony","A Misdemeanor"],
       ["265.55 - SUBSECTION UNKNOWN","","Criminal Possession of an Undetectable Firearm, Rifle or Shotgun","E Felony","A Misdemeanor"],
@@ -1663,12 +1668,15 @@ window.RIAC_OFFENSES = {
       ["280.05(1)","","Unlawful Use of a Drone","A Misdemeanor","B Misdemeanor"],
       ["280.05(2)","","Unlawful Use of a Drone","A Misdemeanor","B Misdemeanor"],
       ["280.05 - SUBSECTION UNKNOWN","","Unlawful Use of a Drone","A Misdemeanor","B Misdemeanor"],
+      ["400.00(10)(c)","","Failing to Renew a Semiautomatic Rifle License","Violation",""],
       ["400.00(15)","","Violating the Firearm License Provisions","A Misdemeanor","B Misdemeanor"],
       ["400.00(16-a)(c)","","Failing to Register an Assault Weapon","A Misdemeanor","B Misdemeanor"],
+      ["400.00(20)(c)","","Gunsmith or Dealer Failing to Post or Hand Out Firearm Warnings","Violation",""],
       ["400.03(8)","First Offense","Selling Ammunition Without Registering — First Offense","Violation",""],
       ["400.03(8)","Subsequent Offense","Selling Ammunition Without Registering — Subsequent Offense","A Misdemeanor","B Misdemeanor"],
       ["400.03(9)","First Offense","Failing to Keep Ammunition Sale Records — First Offense","Violation",""],
       ["400.03(9)","Subsequent Offense","Failing to Keep Ammunition Sale Records — Subsequent Offense","B Misdemeanor","B Misdemeanor"],
+      ["400.06","","Dealer Failing to Run a Background Check","A Misdemeanor","B Misdemeanor"],
       ["400.10(1)(a)","","Failing to Report the Theft or Loss of a Firearm","A Misdemeanor","B Misdemeanor"],
       ["405.12","","Unpermitted Use of Indoor Pyrotechnics 2nd","A Misdemeanor","B Misdemeanor"],
       ["405.14","","Unpermitted Use of Indoor Pyrotechnics 1st","E Felony","A Misdemeanor"],
