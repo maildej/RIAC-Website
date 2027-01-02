@@ -2131,7 +2131,12 @@ reasoning, is rule 10 of `CLAUDE.md` in `maildej/RIAC-Airtable`.
     Before January 19, 2027", "Committed From January 19, 2027"), and 265.51, 400.00(10)(c), 400.00(20)(c) and 400.06 are
     new; 260.35(1) is an A misdemeanor there now. 2,065 charges (1,855 Penal Law). The picker prints the date because RIAC's
     display name holds it, the earlier first (`tierRank` in `build-offenses.mjs`). Check `tests\jan19-check.mjs`. **Live since 1
-    January 2027** (evening). Passed to the database chat: a note subject naming the kinds of document when an update carries
+    January 2027** (evening). **Made again on 2 January 2027** (the ON chat's ON39, ON43 1 and ON44 1, Dan's picks there): 134
+    Penal Law entries that are definitions, exceptions or defenses, not crimes, came off, with three old rows (265.09 with no
+    subdivision; 265.07's and 490.28's "subdivision not known"); 265.10 is 20 rows, one for each subdivision and class, and its
+    "subdivision not known"; 221.05 and 221.10 (marihuana, repealed March 31, 2021) are on it for old convictions, their names
+    saying so. 1,950 charges (1,740 Penal Law). The one row under the Workers' Compensation Law is left out until the worker takes
+    that law. Check `tests\on44-check.mjs`. **Live since 2 January 2027.** Passed to the database chat: a note subject naming the kinds of document when an update carries
   only files. **W62 a**: emailed links only for now; passkeys later, when the owner says. S3's small finding is fixed by
   **W77 1**.
   Airtable's own form is no longer public, so it is **not** linked from this site.
