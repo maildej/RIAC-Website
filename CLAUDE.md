@@ -1911,7 +1911,7 @@ every key and code the pages send.
   this repository is public. The films are .webm; an older iPhone shows a picture instead. **Dan was told the pictures would be
   public; giving the address to a center, or emailing one, is his own step.** Checks `tests\centers-check.mjs` (`SITE=` the folder
   `tools/site-files.sh` makes; `WORKER=1` with the worker chat's local worker; `LIVE=1` looks at nyriac.com and sends
-  nothing). **On nyriac.com since 2 January 2027, ahead of the worker's half**: until that is live Send says "Not sent".
+  nothing). **Live since 2 January 2027**, the worker's half the same day (12:53 PM). No real Send had been made by then.
 - **All guidance is in italics** (the owner's instruction, 18 October 2026): every piece of grey
   guidance on the form, inside the boxes and out, the length notes, "Select any which apply" and
   the step hints included. Inside a box, the example and the instruction are then told apart by
