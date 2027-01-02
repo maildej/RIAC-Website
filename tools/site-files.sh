@@ -4,7 +4,7 @@
 # A new file or folder at the top of the repository must be put in SITE or KEPT: until it is, this stops and
 # nothing is published, so a new page is never left out unnoticed. Usage: sh tools/site-files.sh <an empty folder>
 set -eu
-SITE="admin advisories confirm css images intake-forms js portal CNAME robots.txt"   # and every .html file at the top
+SITE="admin advisories centers confirm css images intake-forms js portal CNAME robots.txt"   # and every .html file at the top
 KEPT="CLAUDE.md NOTES.md SETUP.md cms tools"
 out=$1
 mkdir -p "$out"
